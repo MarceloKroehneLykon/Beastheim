@@ -15,14 +15,14 @@ Em Beastheim, todo personagem pode se transformar na forma animal associada ao r
 **Classe de sinergia:** Ladino
 
 - **Mestre da Infiltração:** Recebe bônus em Furtividade.
-- **Mordida Pestilenta:** Seus ataques causam dano adicional por doença.
+- **Mordida Pestilenta:** Seus ataques de mordida causam dano adicional por doença 2d8. Role teste de Fortitude do alvo contra a CD do rato, não pode ser aplicado mais vezes caso o alvo já tenha falhado.
 - **Roedor Implacável:** Pode roer madeira e paredes de pedra comum para abrir passagens; paredes de pedra exigem consideravelmente mais tempo.
 
 ## Ovelha — Alvura
 
 **Classe de sinergia:** Clérigo
 
-- **Lã Protetora:** Recebe bônus em Defesa, Reflexos e Constituição.
+- **Lã Protetora:** Recebe bônus +2 em Defesa, Reflexos e Fortitude.
 - **Absorção Arcana:** Ao receber um ataque mágico e passar no teste de resistência, absorve a magia em seu pelo e pode liberá-la à vontade até o final de seu próximo turno.
 
 ## Lobo — Uivo-Negro
@@ -40,7 +40,7 @@ Em Beastheim, todo personagem pode se transformar na forma animal associada ao r
 
 **Classe de sinergia:** Guerreiro
 
-- **Colosso da Montanha:** Recebe bônus em Pontos de Vida (PV), Força e Defesa.
+- **Colosso da Montanha:** Recebe bônus +2 por nível em Pontos de Vida (PV), +2 em Luta ou pontaria e Defesa.
 - **Investida Obstinada:** Ao errar um ataque, pode tentar atacar novamente no mesmo turno, sofrendo -2 no modificador de ataque a cada nova tentativa. A sequência termina assim que acertar ou quando o modificador de ataque chegar a 0.
 
 ## Gato — Veludo
@@ -56,4 +56,4 @@ Em Beastheim, todo personagem pode se transformar na forma animal associada ao r
 **Classe de sinergia:** Mago, Feiticeiro ou Bruxo
 
 - **Predador Noturno:** Possui Visão Noturna e capacidade de Voar.
-- **Mordida Sifão:** Ao morder um alvo com sucesso, pode drenar seus Pontos de Vida (PV) ou Pontos de Mana (PM).
+- **Mordida Sifão:** Ao morder um alvo com sucesso, pode drenar 2d6 de seus Pontos de Vida (PV) ou Pontos de Mana (PM).
