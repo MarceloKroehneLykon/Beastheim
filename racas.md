@@ -48,7 +48,7 @@ Em Beastheim, todo personagem pode se transformar na forma animal associada ao r
 **Classe de sinergia:** Bardo
 
 - **Presença Hipnótica:** Possui a habilidade de causar Fascínio.
-- **Esquiva Felina:** Quando é alvo de um ataque físico ou mágico, há 20% de chance de o ataque errar automaticamente. Essa habilidade não funciona contra ataques de outro gato.
+- **Beleza Felina:** Quando é alvo de um ataque físico ou mágico, há 20% de chance de o ataque não acontecer, por achar o alvo belo ou fofo demais. Essa habilidade não funciona contra ataques de outro gato.
 - **Queda Suave:** Recebe apenas metade do dano de queda.
 
 ## Morcego — Nocturna
