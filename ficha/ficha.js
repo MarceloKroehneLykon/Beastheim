@@ -76,8 +76,26 @@
     var powerBlank = document.createElement("option"); powerBlank.value = ""; powerBlank.textContent = "Selecione um poder"; powerSelect.appendChild(powerBlank);
     powerLabel.appendChild(powerSelect);
     var powerState = document.createElement("span"); powerState.className = "power-state"; powerState.setAttribute("aria-live", "polite");
-    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); classPowerContainer.appendChild(powerRow);
-    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, index: powerIndex });
+    var detailLabel = document.createElement("label"); detailLabel.hidden = true; detailLabel.textContent = "Escolha para este poder";
+    var detailInput = document.createElement("input"); detailInput.type = "text"; detailInput.maxLength = 100;
+    detailInput.dataset.field = "poder_detalhe_" + powerIndex; detailLabel.appendChild(detailInput);
+    var history = document.createElement("details"); history.className = "power-history no-print";
+    var summary = document.createElement("summary"); summary.textContent = "Histórico no " + (powerIndex + 1) + "º nível"; history.appendChild(summary);
+    attributes.forEach(function (item) {
+      var label = document.createElement("label"); label.textContent = item[1] + " total";
+      var field = document.createElement("input"); field.type = "number"; field.dataset.field = "historico_" + powerIndex + "_" + item[0];
+      label.appendChild(field); history.appendChild(label);
+    });
+    [["treinos", "Perícias treinadas (separadas por vírgula)"], ["proficiencias", "Proficiências (separadas por vírgula)"], ["magias", "Magias conhecidas (separadas por vírgula)"]].forEach(function (item) {
+      var label = document.createElement("label"); label.textContent = item[1];
+      var field = document.createElement("input"); field.type = "text"; field.dataset.field = "historico_" + powerIndex + "_" + item[0];
+      label.appendChild(field); history.appendChild(label);
+    });
+    var historyLabel = document.createElement("label"); historyLabel.textContent = "Histórico conferido";
+    var historyCheck = document.createElement("input"); historyCheck.type = "checkbox"; historyCheck.dataset.field = "historico_" + powerIndex + "_confirmado";
+    historyLabel.appendChild(historyCheck); history.appendChild(historyLabel);
+    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); powerRow.appendChild(detailLabel); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
+    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, detail: detailLabel, index: powerIndex });
   }
   var weapons = document.getElementById("weapons");
   for (var i = 1; i <= 4; i++) {
@@ -194,7 +212,7 @@
     var level = Math.max(1, Math.min(20, Math.floor(Number(v.nivel) || 1)));
     var allowed = T20Rules.classPowerSlots(v.classe, level);
     var classOptions = (T20_DATA.classPowers[v.classe] || []).slice();
-    var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || []);
+    var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || [], T20_DATA.generalTormenta || []);
     var featureData = T20_DATA.classFeatures.find(function (item) { return item.class === v.classe; });
     var automaticFeatures = new Set(featureData ? featureData.features.map(function (feature) { return feature.nome; }) : []);
     classOptions = classOptions.filter(function (power) {
@@ -202,7 +220,7 @@
     });
     var attributes = {};
     ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) { attributes[attribute] = Number(result[attribute + "_total"]) || 0; });
-    var validPowers = [];
+    var validPowers = [], validChoices = [];
     var knownSpells = String(v.magias || "").split(/[\n,;]+/).map(function (spell) {
       return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
     }).filter(Boolean);
@@ -227,14 +245,39 @@
       var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione um poder"; entry.select.appendChild(blank);
       var choiceLevel = entry.index + 1;
       var features = featureData ? featureData.features.filter(function (feature) { return feature.nivel <= choiceLevel; }).map(function (feature) { return feature.nome; }) : [];
+      var historyPrefix = "historico_" + entry.index + "_";
+      var confirmed = v[historyPrefix + "confirmado"] === true;
+      var historicalAttributes = {}, historyMissing = [];
+      ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) {
+        var value = v[historyPrefix + attribute];
+        if (value === "") historyMissing.push(attribute.toUpperCase());
+        else historicalAttributes[attribute] = Number(value);
+      });
+      function entries(name) {
+        return String(v[historyPrefix + name] || "").split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean);
+      }
+      var historicalSkills = [];
+      entries("treinos").forEach(function (name) {
+        var skill = Beast.skills.find(function (item) {
+          return T20Rules.normalize(item[1]) === T20Rules.normalize(name) || item[0] === T20Rules.normalize(name);
+        });
+        if (skill) historicalSkills.push(skill[0]);
+        else historyMissing.push("perícia desconhecida: " + name);
+      });
+      var historyComplete = confirmed && historyMissing.length === 0;
       var context = {
-        classe: v.classe, nivel: choiceLevel, attributes: attributes, trained: plan.selected,
-        proficiencies: (T20_DATA.classes[v.classe] || {}).proficiencies || [],
-        patrono: v.patrono, powers: validPowers.concat(knownSpells), features: features
+        classe: v.classe, nivel: choiceLevel, attributes: historyComplete ? historicalAttributes : attributes,
+        trained: historyComplete ? historicalSkills : plan.selected,
+        proficiencies: historyComplete ? entries("proficiencias") : (T20_DATA.classes[v.classe] || {}).proficiencies || [],
+        patrono: v.patrono, powers: validPowers.concat(historyComplete ? entries("magias") : knownSpells), features: features,
+        spells: historyComplete ? entries("magias") : knownSpells,
+        tormentaCount: validPowers.filter(function (name) {
+          return T20_DATA.generalTormenta.some(function (power) { return power.name === name; });
+        }).length
       };
-      var acquired = validPowers.concat(plan.origin.powers, v.poder ? [v.poder] : []);
+      var acquired = validChoices.concat(plan.origin.powers, v.poder ? [v.poder] : []);
       options.forEach(function (power) {
-        var status = T20Rules.powerChoiceStatus(power, context, acquired);
+        var status = T20Rules.powerChoiceStatus(power, context, acquired, "", true);
         var option = document.createElement("option");
         option.value = power.name;
         option.disabled = !status.valid && power.name !== selected;
@@ -244,6 +287,7 @@
         entry.select.appendChild(option);
       });
       var selectedPower = options.find(function (power) { return power.name === selected; });
+      entry.detail.hidden = !selectedPower || !T20Rules.repeatablePowers[selectedPower.name];
       if (selected && !selectedPower) {
         var missingOption = document.createElement("option"); missingOption.value = selected; missingOption.textContent = selected + " — incompatível com a classe"; missingOption.disabled = true; entry.select.appendChild(missingOption);
       }
@@ -258,7 +302,14 @@
           entry.state.className = "power-state invalid";
           invalidCount++;
         } else {
-          var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired);
+          var selectedDetail = v["poder_detalhe_" + entry.index];
+          var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired, selectedDetail, false);
+          if ((selectedPower.requirements || ["Proficiência", "Foco em Perícia", "Treinamento em Perícia"].indexOf(selectedPower.name) !== -1) && !historyComplete) {
+            selectedStatus.valid = false;
+            selectedStatus.unsupported.push(confirmed && historyMissing.length
+              ? "histórico incompleto: " + historyMissing.join(", ")
+              : "preencha e confirme o histórico do " + choiceLevel + "º nível");
+          }
           if (!selectedStatus.valid) {
             var issues = selectedStatus.missing.map(function (item) { return "falta " + item; })
               .concat(selectedStatus.unsupported.map(function (item) { return "requisito não automatizado: " + item; }));
@@ -266,9 +317,11 @@
             entry.state.className = "power-state invalid";
             invalidCount++;
           } else {
-            entry.state.textContent = "Requisitos atuais atendidos; confira atributos e treinamentos no " + choiceLevel + "º nível.";
+            entry.state.textContent = historyComplete ? "Requisitos conferidos no histórico informado." : "Requisitos de nível e poderes anteriores atendidos.";
+            if (T20Rules.repeatablePowers[selectedPower.name]) entry.state.textContent += " Confira a escolha específica e seus efeitos manualmente.";
             entry.state.className = "power-state valid";
             validPowers.push(selected);
+            validChoices.push({ name: selected, choice: selectedDetail });
           }
         }
       } else {

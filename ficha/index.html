@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=historico-1">
   <script defer src="dados.js"></script>
-  <script defer src="regras_t20_dados.js?v=poderes-1"></script>
+  <script defer src="regras_t20_dados.js?v=historico-1"></script>
   <script defer src="regras.js"></script>
-  <script defer src="regras_t20.js?v=poderes-1"></script>
-  <script defer src="ficha.js?v=poderes-1"></script>
+  <script defer src="regras_t20.js?v=historico-1"></script>
+  <script defer src="ficha.js?v=historico-1"></script>
 </head>
 <body>
 <div class="page">
@@ -149,7 +149,8 @@
       <p class="hint">Algumas habilidades e poderes alteram os totais automaticamente; consulte o guia para a lista. Os demais efeitos e pré-requisitos precisam ser conferidos no livro; não inclua bônus automáticos no campo “Outros”.</p>
       <div class="class-powers">
         <div class="class-powers-heading"><h3>Poderes de classe</h3><span id="class-power-count" aria-live="polite"></span></div>
-        <p class="hint">A primeira escolha corresponde ao 2º nível, a segunda ao 3º e assim por diante. A ficha verifica o nível da escolha, mas atributos, treinos e magias são os atuais: confira o histórico. Repetições com escolhas diferentes ainda exigem registro manual.</p>
+        <p class="hint">Cada escolha corresponde a um nível, a partir do 2º. Para conferir pré-requisitos, preencha os atributos totais, perícias, proficiências e magias que possuía naquele nível e marque o histórico como conferido. Separe os nomes com vírgulas. Para poderes repetíveis, registre a escolha específica e confira seus efeitos manualmente.</p>
+        <p class="hint">Poderes da Tormenta: a ficha verifica os poderes de classe anteriores, mas não conta poderes vindos de outras fontes nem aplica perda de Carisma e outros efeitos. Confira e registre-os manualmente.</p>
         <div id="class-power-choices"></div>
         <p id="class-power-status" class="rule-status" aria-live="polite"></p>
       </div>
