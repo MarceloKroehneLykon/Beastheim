@@ -60,6 +60,8 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18p
 .choice-card h3 { margin: 0; color: #f4dfb9; font: 700 15px Arial, sans-serif; }
 .choice-card .hint { margin: 8px 0; }
 .choice-count, .power-info { color: #f0d093; font: 13px/1.5 Arial, sans-serif; }
+.rule-status.invalid { color: #ff9384; }
+.rule-status { font: 13px/1.5 Arial, sans-serif; }
 .choice-card .training-controls { margin-top: 12px; }
 .skill-source { display: block; color: var(--muted); font: 11px/1.35 Arial, sans-serif; }
 .spell-controls, .spell-circles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }

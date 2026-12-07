@@ -182,6 +182,7 @@ assert.equal(T20.arcanistPath({ classe: "Mago", magias_caminho: "Bruxo" }), "Bru
 assert.equal(T20.arcanistPath({ classe: "Bardo", magias_caminho: "Feiticeiro" }), "");
 for (const [level, circle, wizardSpells, witchSpells, sorcererSpells] of [
   [1, 1, 4, 3, 3], [2, 1, 5, 4, 3], [3, 1, 6, 5, 4],
+vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_magias.js", "utf8"), t20Context);
   [5, 2, 9, 7, 5], [9, 3, 14, 11, 7], [17, 5, 24, 19, 11]
 ]) {
   for (const [path, spells] of [["Mago", wizardSpells], ["Bruxo", witchSpells], ["Feiticeiro", sorcererSpells]]) {
@@ -193,6 +194,93 @@ for (const [level, circle, wizardSpells, witchSpells, sorcererSpells] of [
 for (const [path, attribute, expected] of [["Mago", "int", 19], ["Bruxo", "int", 19], ["Feiticeiro", "car", 22]]) {
   const values = { classe: "Mago", magias_caminho: path, nivel: 3, int: 1, car: 4 };
   assert.equal(T20.applyClassEffects(values, Beast.calculate(values, data), []).pm_max, expected);
+assert.deepEqual(Array.from(T20.spellSchools()), ["Abjuração", "Adivinhação", "Conjuração", "Encantamento", "Evocação", "Ilusão", "Necromancia", "Transmutação"]);
+for (const [level, circle] of [[1, 1], [5, 1], [6, 2], [9, 2], [10, 3], [14, 4], [20, 4]]) {
+  assert.equal(T20.spellCircleAtLevel({ classe: "Bardo", nivel: level }), circle);
+}
+for (const [level, circle] of [[1, 1], [5, 2], [9, 3], [13, 4], [17, 5], [20, 5]]) {
+  assert.equal(T20.spellCircleAtLevel({ classe: "Clérigo", nivel: level }), circle);
+}
+const bardSpellStatus = T20.spellValidation({
+  classe: "Bardo", nivel: 6, bardo_escola_1: "Evocação", bardo_escola_2: "Abjuração", bardo_escola_3: "Ilusão",
+  magias_circulo_1: "Luz", magias_circulo_2: "Bola de Fogo"
+}, []);
+assert.equal(bardSpellStatus.valid, true);
+assert.equal(T20.spellValidation({
+  classe: "Bardo", nivel: 5, bardo_escola_1: "Evocação", bardo_escola_2: "Abjuração", bardo_escola_3: "Ilusão",
+  magias_circulo_2: "Bola de Fogo"
+}, []).issues.some(issue => issue.severity === "invalid" && issue.message.includes("círculo máximo")), true);
+assert.equal(T20.spellValidation({
+  classe: "Bardo", nivel: 6, bardo_escola_1: "Evocação", bardo_escola_2: "Abjuração", bardo_escola_3: "Ilusão",
+  magias_circulo_1: "Sono"
+}, []).issues.some(issue => issue.message.includes("escola não escolhida")), true);
+assert.equal(T20.spellValidation({
+  classe: "Bardo", nivel: 6, bardo_escola_1: "Evocação", bardo_escola_2: "Evocação", bardo_escola_3: "Ilusão",
+  magias_circulo_1: "Luz"
+}, []).issues.some(issue => issue.message.includes("três escolas")), true);
+assert.equal(T20.spellValidation({
+  classe: "Clérigo", nivel: 1, magias_circulo_1: "Luz"
+}, []).valid, true);
+assert.equal(T20.spellValidation({
+  classe: "Clérigo", nivel: 1, magias_circulo_1: "Bola de Fogo"
+}, []).issues.some(issue => issue.message.includes("lista de magias")), true);
+assert.equal(T20.spellValidation({
+  classe: "Paladino", nivel: 1, magias_circulo_1: "Luz"
+}, [{ name: "Orar", choice: "Luz" }]).valid, true);
+assert.equal(T20.spellValidation({
+  classe: "Paladino", nivel: 1, magias_circulo_1: "Bola de Fogo"
+}, [{ name: "Orar", choice: "Luz" }]).issues.some(issue => issue.message.includes("lista de magias")), true);
+assert.equal(T20.spellValidation({
+  classe: "Mago", magias_caminho: "Bruxo", nivel: 1, magias_circulo_1: "Santuário"
+}, []).issues.some(issue => issue.message.includes("lista de magias")), true);
+assert.equal(T20.spellValidation({
+  classe: "Mago", magias_caminho: "Feiticeiro", nivel: 3, magias_circulo_2: "Bola de Fogo"
+}, []).issues.some(issue => issue.message.includes("círculo máximo")), true);
+assert.equal(T20.spellValidation({
+  classe: "Mago", magias_caminho: "Bruxo", nivel: 5, magias_circulo_2: "Bola de Fogo"
+}, []).valid, true);
+assert.equal(T20.spellValidation({
+  classe: "Guerreiro", nivel: 1, magias_outra_fonte: "Sim",
+  magias_lista_externa: "arcana", magias_circulo_maximo: "2", magias_circulo_1: "Luz"
+}, []).valid, true);
+assert.equal(T20.spellValidation({
+  classe: "Guerreiro", nivel: 1, magias_outra_fonte: "Sim",
+  magias_lista_externa: "arcana", magias_circulo_maximo: "1", magias_circulo_2: "Bola de Fogo"
+}, []).issues.some(issue => issue.message.includes("círculo máximo")), true);
+assert.equal(T20.spellValidation({
+  classe: "Guerreiro", nivel: 1, magias_outra_fonte: "Sim",
+  magias_lista_externa: "divina", magias_circulo_maximo: "2", magias_circulo_2: "Bola de Fogo"
+}, []).issues.some(issue => issue.message.includes("lista de magias")), true);
+assert.equal(T20.spellValidation({
+  classe: "Guerreiro", nivel: 1, magias_circulo_1: "Magia Inexistente"
+}, []).manual, true);
+assert.equal(T20.spellChoiceIssues(["Luz"], {
+  classe: "Paladino", nivel: 1
+}, "Orar").length, 0);
+assert.equal(T20.spellChoiceIssues(["Bola de Fogo"], {
+  classe: "Paladino", nivel: 1
+}, "Orar").some(issue => issue.severity === "invalid"), true);
+assert.equal(T20.spellChoiceIssues(["Bênção", "Luz"], {
+  classe: "Bardo", nivel: 6, bardoSchools: ["Encantamento", "Evocação", "Abjuração"]
+}, "Aumentar Repertório").length, 0);
+assert.equal(T20.spellChoiceIssues(["Bênção", "Luz"], {
+  classe: "Bardo", nivel: 6, bardoSchools: ["Evocação", "Ilusão", "Abjuração"]
+}, "Aumentar Repertório").some(issue => issue.severity === "invalid"), true);
+assert.equal(T20.spellChoiceIssues(["Luz", "Sono"], {
+  classe: "Bardo", nivel: 6, bardoSchools: ["Evocação", "Encantamento", "Abjuração"]
+}, "Conhecimento Mágico").length, 0);
+assert.equal(T20.spellChoiceIssues(["Luz", "Sono"], {
+  classe: "Bardo", nivel: 6, bardoSchools: ["Evocação", "Ilusão", "Abjuração"]
+}, "Conhecimento Mágico").some(issue => issue.severity === "invalid"), true);
+assert.equal(T20.spellChoiceIssues(["Magia Inexistente"], {
+  classe: "Mago", caminho: "Feiticeiro", nivel: 1
+}, "Herança Feérica").some(issue => issue.severity === "manual"), true);
+assert.equal(T20.spellChoiceIssues(["Sono"], {
+  classe: "Mago", caminho: "Feiticeiro", nivel: 1
+}, "Herança Feérica").length, 0);
+assert.equal(T20.spellChoiceIssues(["Bola de Fogo"], {
+  classe: "Mago", caminho: "Feiticeiro", nivel: 1
+}, "Herança Feérica").some(issue => issue.severity === "invalid"), true);
 }
 const draconicValues = { classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Dracônica", arcano_car_pv_inicial: "3", nivel: 3, con: 1 };
 assert.equal(T20.applyArcanistEffects(draconicValues, Beast.calculate(draconicValues, data), []).pv_max, 18);
@@ -222,6 +310,50 @@ assert.equal(bonusSpellStatus.duplicateCount, 1);
 assert.deepEqual(Array.from(T20.arcanistSpellStatus({
   classe: "Mago", magias_caminho: "Mago", nivel: 5,
   magias_circulo_1: "Luz\nLuz", magias_circulo_3: "Voo"
+const progressionPowers = [
+  "Antenas",
+  { name: "Aumento de Atributo", choice: "Força", level: 2 },
+  { name: "Treinamento em Perícia", choice: "Furtividade", level: 3 },
+  { name: "Proficiência", choice: "Armas Marciais", level: 4 },
+  { name: "Aumento de Atributo", choice: "Destreza", level: 5, source: "external" }
+];
+const beforeTrainingPower = T20.derivePowerHistory({
+  classe: "Guerreiro", nivel: 5, arcano_linhagem: ""
+}, { for: 1, des: 2, con: 0, int: 1, sab: 0, car: 0 }, ["luta"], progressionPowers, 3,
+["Armas Simples"]);
+assert.equal(beforeTrainingPower.attributes.for, 2);
+assert.equal(beforeTrainingPower.attributes.car, -1);
+assert.deepEqual(Array.from(beforeTrainingPower.trained), ["luta"]);
+assert.deepEqual(Array.from(beforeTrainingPower.proficiencies), ["Armas Simples"]);
+assert.equal(beforeTrainingPower.powerNames.includes("Treinamento em Perícia"), false);
+const afterExternalPower = T20.derivePowerHistory({
+  classe: "Guerreiro", nivel: 5, arcano_linhagem: ""
+}, { for: 1, des: 2, con: 0, int: 1, sab: 0, car: 0 }, ["luta"], progressionPowers, 5,
+["Armas Simples"]);
+assert.equal(afterExternalPower.attributes.des, 3);
+assert.equal(afterExternalPower.trained.includes("furtividade"), true);
+assert.deepEqual(Array.from(afterExternalPower.proficiencies), ["Armas Simples", "Armas Marciais"]);
+const progressionContext = {
+  classe: "Guerreiro", nivel: 3, attributes: beforeTrainingPower.attributes,
+  trained: beforeTrainingPower.trained.concat("cura"), proficiencies: beforeTrainingPower.proficiencies,
+  patrono: "", powers: beforeTrainingPower.powerNames, features: [], spells: [], tormentaCount: 1
+};
+assert.equal(T20.powerChoiceStatus({
+  name: "Foco em Perícia", requirements: "Força 2"
+}, progressionContext, beforeTrainingPower.powers, "Cura").valid, true);
+assert.equal(T20.powerChoiceStatus({
+  name: "Foco em Perícia", requirements: "Força 2"
+}, { ...progressionContext, trained: [] }, beforeTrainingPower.powers, "Cura").valid, false);
+const redProgression = T20.derivePowerHistory({
+  classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Rubra",
+  arcano_perda_1: "for"
+}, { for: 2, des: 1, con: 0, int: 1, sab: 0, car: 2 }, [], [
+  { name: "Antenas", level: 2 },
+  { name: "Carapaça", level: 4 },
+  { name: "Herança Superior", level: 5, tormentaHeranca: true }
+], 6, []);
+assert.equal(redProgression.attributes.for, 1);
+assert.equal(redProgression.attributes.car, 2);
 }).unavailableCircles), [3]);
 assert.equal(T20.arcanistSpellStatus({
   classe: "Mago", magias_caminho: "Mago", nivel: 5,
@@ -493,6 +625,9 @@ assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3,
 assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3, powers: ["Anatomia Insana"] }, []).valid, true);
 for (const [powers, penalty] of [
   [[], 0], [["Antenas"], 1], [["Antenas", "Carapaça"], 1],
+assert.equal(T20.powerChoiceStatus(focusSpell, {
+  ...warriorContext, features: ["Magias"], spells: ["Luz"], knownSpellsAtLevel: []
+}, [], "Luz").valid, false);
   [["Antenas", "Carapaça", "Mãos Membranosas"], 2],
   [["Antenas", "Carapaça", "Mãos Membranosas", "Olhos Vermelhos"], 2],
   [["Antenas", "antenas"], 1]

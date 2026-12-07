@@ -113,16 +113,147 @@ var T20Rules = (function () {
     return 10 + Math.floor(level / 2) + number(result[attribute + "_total"]);
   }
   function knownSpells(values) {
+    return spellEntries(values).map(function (entry) { return entry.name; });
+  }
+  function spellNamesFromText(text) {
+    var spells = [];
+    String(text || "").split(/\n/).forEach(function (line) {
+      line.split(/[—–]/)[0].split(/[,;]+/).forEach(function (spell) {
+        var name = spell.split(/\s*(?:\(|-)\s*/)[0].trim();
+        if (name) spells.push(name);
+      });
+    });
+    return spells;
+  }
+  function spellEntries(values) {
     return ["magias", "magias_circulo_1", "magias_circulo_2", "magias_circulo_3", "magias_circulo_4", "magias_circulo_5"]
-      .reduce(function (spells, field) {
-        String(values[field] || "").split(/\n/).forEach(function (line) {
-          line.split(/[—–]/)[0].split(/[,;]+/).forEach(function (spell) {
-            var name = spell.split(/\s*(?:\(|-)\s*/)[0].trim();
-            if (name) spells.push(name);
-          });
+      .reduce(function (entries, field) {
+        var circleMatch = field.match(/^magias_circulo_(\d)$/);
+        spellNamesFromText(values[field]).forEach(function (name) {
+          entries.push({ name: name, circle: circleMatch ? Number(circleMatch[1]) : 0, field: field });
         });
-        return spells;
+        return entries;
       }, []);
+  }
+  function spellSchools() {
+    return Array.from(new Set((T20_SPELLS || []).map(function (spell) { return spell[2]; })));
+  }
+  function spellCircleAtLevel(values) {
+    var level = Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1)));
+    if (values.classe === "Mago") return arcanistProgress(values).circle;
+    if (values.classe === "Bardo") return level >= 14 ? 4 : level >= 10 ? 3 : level >= 6 ? 2 : 1;
+    if (values.classe === "Clérigo") return Math.min(5, 1 + Math.floor((level - 1) / 4));
+    return 0;
+  }
+  function bardoSchools(values) {
+    return ["bardo_escola_1", "bardo_escola_2", "bardo_escola_3"]
+      .map(function (field) { return String(values[field] || ""); }).filter(Boolean);
+  }
+  function spellProfiles(values, powers) {
+    var circle = spellCircleAtLevel(values);
+    if (values.classe === "Mago") return [{ lists: ["arcana"], maxCircle: circle }];
+    if (values.classe === "Bardo") return [{ lists: ["arcana"], maxCircle: circle, schools: bardoSchools(values) }];
+    if (values.classe === "Clérigo") return [{ lists: ["divina"], maxCircle: circle }];
+    var hasPrayer = (powers || []).some(function (power) {
+      return (typeof power === "string" ? power : power.name) === "Orar";
+    });
+    var profiles = hasPrayer ? [{ lists: ["divina"], maxCircle: 1 }] : [];
+    if (values.magias_outra_fonte === "Sim") {
+      var selectedList = values.magias_lista_externa;
+      var lists = selectedList === "ambas" ? ["arcana", "divina"]
+        : ["arcana", "divina"].indexOf(selectedList) !== -1 ? [selectedList] : [];
+      var maxCircle = Math.max(0, Math.min(5, Math.floor(number(values.magias_circulo_maximo))));
+      if (lists.length && maxCircle) profiles.push({ lists: lists, maxCircle: maxCircle });
+    }
+    return profiles;
+  }
+  function spellRecords(name) {
+    var normalized = normalize(name);
+    return (T20_SPELLS || []).filter(function (spell) { return normalize(spell[0]) === normalized; });
+  }
+  function spellEntryIssue(entry, profiles) {
+    var records = spellRecords(entry.name);
+    if (!records.length) return { severity: "manual", field: entry.field, message: "“" + entry.name + "” não consta no catálogo básico; confira lista, círculo e escola com o mestre." };
+    if (!profiles.length) return { severity: "manual", field: entry.field, message: "“" + entry.name + "”: informe uma fonte mágica reconhecida para validar lista, círculo e escola." };
+    var matchingList = records.filter(function (spell) {
+      return profiles.some(function (profile) { return profile.lists.indexOf(spell[3]) !== -1; });
+    });
+    if (!matchingList.length) return { severity: "invalid", field: entry.field, message: "“" + entry.name + "” não pertence à lista de magias desta classe ou fonte." };
+    var matchingSchool = matchingList.filter(function (spell) {
+      return profiles.some(function (profile) {
+        return profile.lists.indexOf(spell[3]) !== -1 && (!profile.schools || !profile.schools.length || profile.schools.indexOf(spell[2]) !== -1);
+      });
+    });
+    if (!matchingSchool.length) return { severity: "invalid", field: entry.field, message: "“" + entry.name + "” pertence a uma escola não escolhida para esta classe." };
+    var matchingCircle = matchingSchool.filter(function (spell) {
+      return !entry.circle || spell[1] === entry.circle;
+    });
+    if (!matchingCircle.length) {
+      var availableCircles = matchingSchool.map(function (spell) { return spell[1]; }).sort();
+      return { severity: "invalid", field: entry.field, message: "“" + entry.name + "” pertence ao " + availableCircles.join("º/") + "º círculo, não ao " + entry.circle + "º." };
+    }
+    if (!matchingCircle.some(function (spell) {
+      return profiles.some(function (profile) { return profile.lists.indexOf(spell[3]) !== -1 && spell[1] <= profile.maxCircle; });
+    })) {
+      return { severity: "invalid", field: entry.field, message: "“" + entry.name + "” excede o círculo máximo acessível no nível atual." };
+    }
+    return null;
+  }
+  function spellValidation(values, powers) {
+    var entries = spellEntries(values);
+    var profiles = spellProfiles(values, powers);
+    var issues = [];
+    if (values.classe === "Bardo") {
+      var schools = bardoSchools(values);
+      if (schools.length !== 3 || new Set(schools).size !== 3 || schools.some(function (school) { return spellSchools().indexOf(school) === -1; })) {
+        issues.push({ severity: "invalid", field: "bardo_escola_1", message: "Bardo precisa escolher três escolas de magia diferentes para validar sua lista." });
+      }
+    }
+    if (!entries.length) return { issues: issues, valid: !issues.length, manual: false };
+    if (!profiles.length) {
+      issues.push({ severity: "manual", field: "magias_outra_fonte", message: "A ficha não reconhece uma fonte mágica ou progressão para esta classe; confirme suas magias manualmente." });
+    }
+    entries.forEach(function (entry) {
+      var issue = spellEntryIssue(entry, profiles);
+      if (issue) issues.push(issue);
+    });
+    var seen = new Set();
+    entries.forEach(function (entry) {
+      var name = normalize(entry.name);
+      if (seen.has(name)) issues.push({ severity: "invalid", field: entry.field, message: "“" + entry.name + "” está registrada mais de uma vez." });
+      seen.add(name);
+    });
+    return {
+      issues: issues,
+      valid: !issues.some(function (issue) { return issue.severity === "invalid"; }),
+      manual: issues.some(function (issue) { return issue.severity === "manual"; })
+    };
+  }
+  function spellChoiceIssues(names, context, powerName) {
+    var profile = null;
+    var circle = spellCircleAtLevel({ classe: context.classe, caminho: context.caminho, magias_caminho: context.caminho, nivel: context.nivel });
+    if (powerName === "Orar" && context.classe === "Paladino") profile = { lists: ["divina"], maxCircle: 1 };
+    else if (powerName === "Conhecimento Mágico" && context.classe === "Clérigo") profile = { lists: ["divina"], maxCircle: circle };
+    else if (powerName === "Conhecimento Mágico" && context.classe === "Bardo") {
+      profile = { lists: ["arcana"], maxCircle: circle, schools: context.bardoSchools || [] };
+    }
+    else if (powerName === "Conhecimento Mágico" && context.classe === "Mago") profile = { lists: ["arcana"], maxCircle: circle };
+    else if (powerName === "Aumentar Repertório" && context.classe === "Bardo") {
+      profile = { lists: ["arcana", "divina"], maxCircle: circle, schools: context.bardoSchools || [] };
+    } else if (powerName === "Herança Feérica" && context.classe === "Mago"
+      && arcanistPath({ classe: context.classe, magias_caminho: context.caminho }) === "Feiticeiro") {
+      profile = { lists: ["arcana", "divina"], maxCircle: 1, schools: ["Encantamento", "Ilusão"] };
+    }
+    if (["Conhecimento Mágico", "Aumentar Repertório"].indexOf(powerName) !== -1
+      && context.classe === "Bardo" && profile && profile.schools && (profile.schools.length !== 3
+      || new Set(profile.schools).size !== 3
+      || profile.schools.some(function (school) { return spellSchools().indexOf(school) === -1; }))) {
+      return [{ severity: "invalid", message: "selecione três escolas de magia diferentes antes de usar este poder" }];
+    }
+    return names.map(function (name) {
+      var issue = spellEntryIssue({ name: name, circle: 0, field: "" }, profile ? [profile] : []);
+      return issue;
+    }).filter(Boolean);
   }
   function classFeatures(classe, level) {
     var entries = T20_DATA.classFeatures.find(function (item) { return item.class === classe; });
@@ -175,6 +306,48 @@ var T20Rules = (function () {
     return Math.ceil(tormentaNames(powers.filter(function (power) {
       return typeof power === "string" || !power.tormentaHeranca;
     })).length / 2);
+  }
+  function derivePowerHistory(values, attributes, trained, powers, choiceLevel, proficiencies) {
+    var earlier = (powers || []).filter(function (power) {
+      if (typeof power === "string") return true;
+      var level = Number(power.level) || 1;
+      return power.source === "external" ? level <= choiceLevel : level < choiceLevel;
+    });
+    var derivedAttributes = Object.assign({}, attributes || {});
+    var derivedSkills = (trained || []).slice();
+    var derivedProficiencies = (proficiencies || []).slice();
+    earlier.forEach(function (power) {
+      if (typeof power === "string") return;
+      if (power.name === "Aumento de Atributo") {
+        var attribute = attributeId(power.choice);
+        if (attribute) derivedAttributes[attribute] = number(derivedAttributes[attribute]) + 1;
+      } else if (power.name === "Treinamento em Perícia") {
+        var skill = skillId(power.choice);
+        if (skill && derivedSkills.indexOf(skill) === -1) derivedSkills.push(skill);
+      } else if (power.name === "Proficiência" && power.choice
+        && derivedProficiencies.map(normalize).indexOf(normalize(power.choice)) === -1) {
+        derivedProficiencies.push(power.choice);
+      }
+    });
+    var names = earlier.map(function (power) { return typeof power === "string" ? power : power.name; });
+    if (arcanistPath(values) === "Feiticeiro" && values.arcano_linhagem === "Feérica"
+      && names.indexOf("Herança Superior") !== -1) {
+      derivedAttributes.car = number(derivedAttributes.car) + 2;
+    }
+    var losses = tormentaPenalty(earlier);
+    for (var index = 1; index <= losses; index++) {
+      var target = arcanistPath(values) === "Feiticeiro" && values.arcano_linhagem === "Rubra"
+        ? values["arcano_perda_" + index] || "car" : "car";
+      derivedAttributes[target] = number(derivedAttributes[target]) - 1;
+    }
+    return {
+      level: choiceLevel,
+      attributes: derivedAttributes,
+      trained: derivedSkills,
+      proficiencies: derivedProficiencies,
+      powers: earlier,
+      powerNames: names
+    };
   }
   function applyTormentaEffects(values, result, powers) {
     var names = tormentaNames(powers);
@@ -582,7 +755,10 @@ var T20Rules = (function () {
     var names = String(value || "").split(";").map(function (name) { return name.trim(); }).filter(Boolean);
     return names.length === 2 && normalize(names[0]) !== normalize(names[1]) ? names : [];
   }
-  var specialtyPowers = Object.assign({ "Mestre em Arma": "arma" }, repeatablePowers);
+  var specialtyPowers = Object.assign({
+    "Mestre em Arma": "arma", "Especialista em Escola": "escola",
+    "Mestre em Escola": "escola", "Orar": "magia divina de 1º círculo"
+  }, repeatablePowers);
   function attributeId(name) { return attributeNames[normalize(name)] || ""; }
   function levelTier(level) { return level < 5 ? 1 : level < 11 ? 2 : level < 17 ? 3 : 4; }
   var weaponGroups = {
@@ -673,7 +849,30 @@ var T20Rules = (function () {
       else if (spells.some(function (spell) {
         return (context.spells || []).some(function (known) { return normalize(known) === normalize(spell); });
       })) result.missing.push("magia já conhecida no histórico");
-      if (!context.spellChoiceConfirmed) result.unsupported.push("confirme as magias, escolas e círculos com o mestre");
+      else {
+        spellChoiceIssues(spells, context, power.name).forEach(function (issue) {
+          if (issue.severity === "invalid") result.missing.push(issue.message);
+          else if (!context.spellChoiceConfirmed) result.unsupported.push("“" + issue.message.replace(/[“”]/g, "") + "” exige conferência manual com o mestre");
+        });
+      }
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
+    }
+    if (power.name === "Orar" && !preview && String(choice || "").trim()) {
+      var prayerSpells = spellNamesFromText(choice);
+      if (prayerSpells.length !== 1) result.missing.push("informe uma única magia divina de 1º círculo");
+      else if ((context.spells || []).some(function (known) { return normalize(known) === normalize(prayerSpells[0]); })) result.missing.push("magia já conhecida no histórico");
+      else spellChoiceIssues(prayerSpells, context, power.name).forEach(function (issue) {
+        if (issue.severity === "invalid") result.missing.push(issue.message);
+        else if (!context.spellChoiceConfirmed) result.unsupported.push("“" + issue.message.replace(/[“”]/g, "") + "” exige conferência manual com o mestre");
+      });
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
+    }
+    if (["Especialista em Escola", "Mestre em Escola"].indexOf(power.name) !== -1 && !preview && String(choice || "").trim()) {
+      if (spellSchools().indexOf(choice) === -1) result.missing.push("escola de magia desconhecida");
+      if (power.name === "Mestre em Escola" && !acquired.some(function (entry) {
+        return typeof entry !== "string" && normalize(entry.name) === normalize("Especialista em Escola")
+          && normalize(entry.choice) === normalize(choice);
+      })) result.missing.push("Especialista em Escola com a mesma escola");
       result.valid = result.missing.length === 0 && result.unsupported.length === 0;
     }
     if ((weaponFocus || power.name === "Especialização em Arma" || power.name === "Mestre em Arma") && !preview && String(choice || "").trim()) {
@@ -722,9 +921,10 @@ var T20Rules = (function () {
       else if (power.name === "Treinamento em Perícia" && context.trained.indexOf(skill) !== -1) result.missing.push("perícia já treinada");
       result.valid = result.missing.length === 0 && result.unsupported.length === 0;
     }
+    var historicalSpells = context.knownSpellsAtLevel || context.spells || [];
     if (power.name === "Foco em Magia" && !preview && String(choice || "").trim()
-      && !(context.spells || []).some(function (spell) { return normalize(spell) === normalize(choice); })) {
-      result.missing.push("magia escolhida não registrada no histórico");
+      && !historicalSpells.some(function (spell) { return normalize(spell) === normalize(choice); })) {
+      result.missing.push("magia escolhida não registrada como conhecida naquele nível; informe o histórico manual");
       result.valid = false;
     }
     if (acquired.some(function (entry) {
@@ -764,11 +964,17 @@ var T20Rules = (function () {
     spellAttribute: spellAttribute,
     spellDC: spellDC,
     knownSpells: knownSpells,
+    spellSchools: spellSchools,
+    spellCircleAtLevel: spellCircleAtLevel,
+    spellValidation: spellValidation,
+    spellChoiceIssues: spellChoiceIssues,
+    spellEntries: spellEntries,
     originPlan: originPlan,
     skillId: skillId,
     externalPowerPlan: externalPowerPlan,
     tormentaNames: tormentaNames,
     tormentaPenalty: tormentaPenalty,
+    derivePowerHistory: derivePowerHistory,
     applyTormentaEffects: applyTormentaEffects,
     tormentaSummary: tormentaSummary,
     powerChoiceStatus: powerChoiceStatus,

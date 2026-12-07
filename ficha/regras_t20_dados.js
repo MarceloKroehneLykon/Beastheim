@@ -1475,7 +1475,7 @@ var T20_DATA = {
       },
       {
         "name": "Mestre em Escola",
-        "requirements": "",
+        "requirements": "Especialista em Escola, 8º nível de arcanista",
         "path": ""
       },
       {
