@@ -81,6 +81,26 @@ class PlayerGuideTests(unittest.TestCase):
             self.assertTrue(any(compact(effect) in compact(page.get_text()) for page in self.pdf),
                             f"Maldição dividida ou ausente: {name}/{deity}")
 
+    def test_siphon_bite_optional_dark_caress_in_both_guides(self):
+        baseline = "pode drenar 2d6 de seus Pontos de Vida (PV) ou Pontos de Mana (PM)"
+        upgrade = ("Se possuir o poder Carícia Sombria, pode gastar 1 PM para aumentar "
+                   "o dano e a drenagem de PV para 4d6, em vez de 2d6.")
+        for html, pdf in (
+            (FOLDER / "guia_do_jogador.html", self.pdf_path),
+            (ROOT / "guia_mestre" / "guia_do_mestre.html",
+             ROOT / "guia_mestre" / "Beastheim-Guia-do-Mestre.pdf"),
+        ):
+            soup = BeautifulSoup(html.read_text(encoding="utf-8"), "html.parser")
+            bite = next(item for item in soup.select("li")
+                        if item.strong and item.strong.get_text() == "Mordida Sifão:")
+            text = bite.get_text(" ", strip=True)
+            for expected in (baseline, upgrade, "A drenagem de PM permanece em 2d6."):
+                self.assertIn(expected, text)
+            with pymupdf.open(pdf) as document:
+                self.assertTrue(any(compact(text) in compact(page.get_text()) for page in document),
+                                f"Mordida Sifão ausente ou dividida: {pdf}")
+            self.assertIn("sem custo de PM, salvo indicação contrária na habilidade", soup.get_text())
+
     def test_deities_public_history_myth_and_editorial_are_complete(self):
         intro, gods = sections(ROOT / "Deuses" / "deuses.md")
         self.assert_coverage(BeautifulSoup(markdown.markdown(intro), "html.parser"), self.soup)

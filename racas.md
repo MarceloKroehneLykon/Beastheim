@@ -16,7 +16,7 @@ Em Beastheim, todo personagem pode se transformar na forma animal associada ao r
 | Híbrida | Sim | Sim | Sim | 9 m |
 | Animal | Não | Não | Sim | 12 m |
 
-Armas e magias continuam sujeitas aos requisitos e custos normais do personagem. Na forma humana, as habilidades raciais listadas abaixo não podem ser usadas; na híbrida, podem ser combinadas com armas e magias. Na forma animal, não é possível usar armas nem lançar magias, mas as habilidades raciais continuam disponíveis, sem custo de PM em ambas as formas que as permitem.
+Armas e magias continuam sujeitas aos requisitos e custos normais do personagem. Na forma humana, as habilidades raciais listadas abaixo não podem ser usadas; na híbrida, podem ser combinadas com armas e magias. Na forma animal, não é possível usar armas nem lançar magias, mas as habilidades raciais continuam disponíveis, sem custo de PM, salvo indicação contrária na habilidade.
 
 A proibição de lançar magias na forma animal não impede usar uma habilidade racial com efeito mágico, como Absorção Arcana da ovelha: ela continua podendo absorver e liberar a magia conforme o texto da habilidade.
 
@@ -90,4 +90,4 @@ Os modificadores de raça são somados aos atributos base do personagem, indepen
 **Classe de sinergia:** Mago, Feiticeiro ou Bruxo
 
 - **Predador Noturno:** Possui Visão Noturna e capacidade de Voar.
-- **Mordida Sifão:** Ao morder um alvo com sucesso, pode drenar 2d6 de seus Pontos de Vida (PV) ou Pontos de Mana (PM).
+- **Mordida Sifão:** Ao morder um alvo com sucesso, pode drenar 2d6 de seus Pontos de Vida (PV) ou Pontos de Mana (PM). Se possuir o poder Carícia Sombria, pode gastar 1 PM para aumentar o dano e a drenagem de PV para 4d6, em vez de 2d6. A drenagem de PM permanece em 2d6.
