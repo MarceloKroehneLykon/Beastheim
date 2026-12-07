@@ -13,9 +13,9 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 **Obrigações e Restrições:** Deve sempre agir com honra declarada, nunca atacar inimigos desprevenidos ou pelas costas e intervir se presenciar uma injustiça flagrante.
 
 **Poderes disponíveis (escolha 1):**
-- Espada Solar (ou Fulgor Solar)
+- Espada Solar
+- Fulgor Solar
 - Coragem Total
-- Fé Guerreira
 
 ## Vexis, a Senhora dos Cacos
 
@@ -28,9 +28,9 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 **Obrigações e Restrições:** Jamais pode ostentar riquezas públicas ou desperdiçar recursos úteis; deve sempre manter uma rota de fuga ou um plano reserva antes de agir.
 
 **Poderes disponíveis (escolha 1):**
-- Farsa do Fingidor (ou Golpista Divino)
-- Esquiva (ou Evasão)
-- Sortudo
+- Golpista Divino
+- Sorte dos Loucos
+- Liberdade Divina
 
 ## Lânis, a Pastora Silenciosa
 
@@ -43,9 +43,9 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 **Obrigações e Restrições:** Não pode desferir o primeiro golpe letal em seres inteligentes e deve oferecer cura ou abrigo a qualquer ferido que peça socorro sem armas em punho.
 
 **Poderes disponíveis (escolha 1):**
-- Cura Gentil (ou Aura Restauradora)
 - Aura de Paz
-- Vitalidade (ou Compreender os Ermos)
+- Aura Restauradora
+- Cura Gentil
 
 ## Kragor, o Senhor das Quatro Luas
 
@@ -59,8 +59,8 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Poderes disponíveis (escolha 1):**
 - Fúria Divina
-- Sentidos Aguçados
-- Ataque Poderoso
+- Kiai Divino
+- Poder Oculto
 
 ## Brundor, o Pilar de Granito
 
@@ -74,8 +74,8 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Poderes disponíveis (escolha 1):**
 - Sangue de Ferro
-- Encouraçado
-- Vontade de Ferro
+- Urro Divino
+- Armas da Ambição
 
 ## Miravelle, a Dama do Espelho Dourado
 
@@ -89,8 +89,8 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Poderes disponíveis (escolha 1):**
 - Talento Artístico
-- Atraente
-- Acrobático
+- Farsa do Fingidor
+- Voz da Civilização
 
 ## Nyxar, o Tecelão do Véu Noturno
 
@@ -103,6 +103,6 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 **Obrigações e Restrições:** Deve registrar ou preservar todo conhecimento mágico raro que encontrar e jamais revelar os segredos de seu pacto ou grimório a não iniciados.
 
 **Poderes disponíveis (escolha 1):**
-- Manto da Penumbra (ou Visão nas Trevas)
-- Bênção do Mana (ou Centelha Mágica)
-- Foco em Magia
+- Bênção do Mana
+- Conhecimento Enciclopédico
+- Carícia Sombria
