@@ -156,9 +156,47 @@ var T20Rules = (function () {
     }
     return out;
   }
+  function originPlan(values, fixedClassSkills) {
+    var origin = T20_DATA.origins.find(function (item) { return item.name === values.origem; });
+    var result = { skills: [], powers: [], reasons: [], selected: 0 };
+    if (!origin) return result;
+    var amnesic = origin.name === "Amnésico";
+    var skillOptions = amnesic ? Beast.skills.map(function (skill) { return skill[0]; }) : origin.skillOptions;
+    var powerOptions = T20_DATA.originPowers[origin.name] || [];
+    var seen = [];
+    for (var index = 1; index <= (amnesic ? 1 : 2); index++) {
+      var choice = values["origem_beneficio_" + index] || "";
+      if (!choice) continue;
+      result.selected++;
+      if (seen.indexOf(choice) !== -1) {
+        result.reasons.push("Escolha benefícios de origem diferentes.");
+        continue;
+      }
+      seen.push(choice);
+      if (choice.indexOf("pericia:") === 0 && skillOptions.indexOf(choice.slice(8)) !== -1) {
+        var skill = choice.slice(8);
+        if (fixedClassSkills.indexOf(skill) !== -1) result.reasons.push(displaySkill(skill) + " já é obrigatória da classe; revise a escolha.");
+        else result.skills.push(skill);
+      } else if (!amnesic && choice.indexOf("poder:") === 0 && powerOptions.indexOf(choice.slice(6)) !== -1) {
+        var power = choice.slice(6);
+        if (/\(escolha\)$/.test(power)) {
+          if (!String(values.origem_poder_escolhido || "").trim()) result.reasons.push("Informe o poder escolhido para a origem.");
+          else result.powers.push(String(values.origem_poder_escolhido).trim());
+        } else result.powers.push(power);
+      } else result.reasons.push("Benefício incompatível com a origem; escolha novamente.");
+    }
+    if (amnesic) {
+      result.powers.push("Lembranças Graduais");
+      if (String(values.origem_poder_escolhido || "").trim()) {
+        result.powers.push(String(values.origem_poder_escolhido).trim());
+        result.selected++;
+      }
+    }
+    if (result.selected < 2) result.reasons.push(amnesic ? "Registre a perícia e o poder escolhidos pelo mestre." : "Escolha dois benefícios de origem.");
+    return result;
+  }
   function trainingPlan(values) {
-    var rule = T20_DATA.classes[values.classe];
-    if (!rule) return { fixed: [], slots: 0, selected: [], limit: 0, classSelections: [], otherSelections: [], valid: true, reasons: [] };
+    var rule = T20_DATA.classes[values.classe] || { skills: [], skillChoiceGroups: [], freeSkills: 0, classSkills: [] };
     var reasons = [];
     var fixed = rule.skills.slice();
     rule.skillChoiceGroups.forEach(function (group, index) {
@@ -166,25 +204,9 @@ var T20Rules = (function () {
       if (group.indexOf(selected) !== -1) fixed.push(selected);
       else reasons.push("Escolha uma perícia obrigatória da classe.");
     });
-    var origin = T20_DATA.origins.find(function (item) { return item.name === values.origem; });
-    var originSelections = [];
-    if (origin && origin.skillOptions.length) {
-      for (var originIndex = 1; originIndex <= 2; originIndex++) {
-        var choice = values["origem_pericia_" + originIndex];
-        if (choice) originSelections.push(choice);
-      }
-      if (originSelections.length < Math.min(2, origin.skillOptions.length)) reasons.push("Escolha as perícias da origem.");
-    }
-    if (new Set(originSelections).size !== originSelections.length) reasons.push("Escolha duas perícias diferentes para a origem.");
-    var replacementBudget = origin ? origin.skillOptions.filter(function (skill) { return fixed.indexOf(skill) !== -1; }).length : 0;
-    var replacements = 0;
-    originSelections.forEach(function (skill) {
-      if (fixed.indexOf(skill) !== -1) reasons.push("A perícia da origem " + displaySkill(skill) + " já é treinada por outra fonte; escolha uma substituição.");
-      if (origin && origin.skillOptions.indexOf(skill) === -1) {
-        replacements++;
-        if (replacements > replacementBudget) reasons.push("A perícia " + displaySkill(skill) + " não é uma opção desta origem ou excede as substituições permitidas.");
-      }
-    });
+    var origin = originPlan(values, fixed);
+    var originSelections = origin.skills;
+    reasons = reasons.concat(origin.reasons);
     var fixedAll = fixed.concat(originSelections);
     var manual = Beast.skills.filter(function (skill) {
       return values[skill[0] + "_treino"] === true || values[skill[0] + "_treino"] === "true";
@@ -199,11 +221,12 @@ var T20Rules = (function () {
     var allowedOther = intBonus + extra;
     if (classSelections.length + otherSelections.length > allowedManual) reasons.push("As perícias escolhidas excedem o limite de " + allowedManual + " treinamentos livres da classe, Inteligência e poderes.");
     if (otherSelections.length > allowedOther) reasons.push("Perícias fora da lista da classe excedem os " + intBonus + " treinamentos por Inteligência e " + extra + " extra(s).");
-    var originSlots = origin && origin.skillOptions.length ? Math.min(2, origin.skillOptions.length) : 0;
+    var originSlots = originSelections.length;
     var slots = rule.skills.length + rule.skillChoiceGroups.length + rule.freeSkills + intBonus + originSlots + extra;
     var selected = Array.from(new Set(fixedAll.concat(manual)));
     return {
       fixed: Array.from(new Set(fixed.concat(originSelections))),
+      origin: origin,
       slots: slots,
       selected: selected,
       limit: slots,
@@ -305,6 +328,7 @@ var T20Rules = (function () {
     normalize: normalize,
     attributePoints: attributePoints,
     canAdjustAttribute: canAdjustAttribute,
+    originPlan: originPlan,
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,

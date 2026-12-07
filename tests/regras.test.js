@@ -254,12 +254,33 @@ assert.equal(T20.trainingPlan(mixedTraining).valid, true);
 mixedTraining.furtividade_treino = true;
 assert.equal(T20.trainingPlan(mixedTraining).valid, false);
 const originTraining = {
-  classe: "Clérigo", int: "0", raca: "", origem: "Acólito",
-  origem_pericia_1: "cura", origem_pericia_2: "pontaria"
+  classe: "Bardo", int: "0", raca: "", origem: "Acólito",
+  origem_beneficio_1: "pericia:cura", origem_beneficio_2: "pericia:vontade"
 };
 assert.equal(T20.trainingPlan(originTraining).valid, true);
-originTraining.origem_pericia_1 = "religiao";
+assert.deepEqual(Array.from(T20.trainingPlan(originTraining).origin.skills), ["cura", "vontade"]);
+originTraining.origem_beneficio_2 = "poder:Medicina";
+assert.equal(T20.trainingPlan(originTraining).valid, true);
+assert.deepEqual(Array.from(T20.trainingPlan(originTraining).origin.powers), ["Medicina"]);
+originTraining.origem_beneficio_1 = "poder:Membro da Igreja";
+assert.equal(T20.trainingPlan(originTraining).valid, true);
+assert.equal(T20.trainingPlan(originTraining).origin.skills.length, 0);
+assert.equal(T20.trainingPlan(originTraining).origin.powers.length, 2);
+originTraining.origem_beneficio_1 = "poder:Medicina";
 assert.equal(T20.trainingPlan(originTraining).valid, false);
+originTraining.origem_beneficio_1 = "pericia:religiao";
+assert.equal(T20.trainingPlan({ ...originTraining, classe: "Clérigo" }).valid, false);
+originTraining.origem_beneficio_1 = "pericia:pontaria";
+assert.equal(T20.trainingPlan(originTraining).valid, false);
+const amnesic = { classe: "Bárbaro", origem: "Amnésico", origem_beneficio_1: "pericia:cura", origem_poder_escolhido: "Sortudo" };
+const amnesicPlan = T20.trainingPlan(amnesic);
+assert.equal(amnesicPlan.valid, true);
+assert.deepEqual(Array.from(amnesicPlan.origin.powers), ["Lembranças Graduais", "Sortudo"]);
+assert.equal(T20.trainingPlan({ ...amnesic, origem_poder_escolhido: "" }).valid, false);
+const wildcard = { classe: "Bárbaro", origem: "Capanga", origem_beneficio_1: "pericia:intimidacao", origem_beneficio_2: "poder:Poder de combate (escolha)" };
+assert.equal(T20.trainingPlan(wildcard).valid, false);
+assert.equal(T20.trainingPlan({ ...wildcard, origem_poder_escolhido: "Esquiva" }).valid, true);
+assert.ok(t20Context.T20_DATA.originPowers["Herói Camponês"].includes("Coração Heroico"));
 
 const fighterPower = t20Context.T20_DATA.classPowers.Guerreiro.find(power => power.name === "Mestre em Arma");
 const warriorContext = { classe: "Guerreiro", nivel: 11, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: [] };
