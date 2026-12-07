@@ -56,6 +56,25 @@ var T20Rules = (function () {
     var result = attributePoints(next);
     return result.valid && (result.remaining >= 0 || result.spent < current.spent);
   }
+  function spellAttribute(values) {
+    if (pointBuyAttributes.indexOf(values.magias_atributo) !== -1) return values.magias_atributo;
+    if (values.classe === "Mago") return values.magias_caminho === "Feiticeiro" ? "car" : "int";
+    return { "Bardo": "car", "Clérigo": "sab" }[values.classe] || "";
+  }
+  function spellDC(values, result) {
+    var attribute = spellAttribute(values);
+    if (!attribute) return "";
+    var level = Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1)));
+    return 10 + Math.floor(level / 2) + number(result[attribute + "_total"]);
+  }
+  function knownSpells(values) {
+    return ["magias", "magias_circulo_1", "magias_circulo_2", "magias_circulo_3", "magias_circulo_4", "magias_circulo_5"]
+      .reduce(function (spells, field) {
+        return spells.concat(String(values[field] || "").split(/[\n,;]+/).map(function (spell) {
+          return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
+        }).filter(Boolean));
+      }, []);
+  }
   function classFeatures(classe, level) {
     var entries = T20_DATA.classFeatures.find(function (item) { return item.class === classe; });
     if (!entries) return [];
@@ -657,6 +676,9 @@ var T20Rules = (function () {
     normalize: normalize,
     attributePoints: attributePoints,
     canAdjustAttribute: canAdjustAttribute,
+    spellAttribute: spellAttribute,
+    spellDC: spellDC,
+    knownSpells: knownSpells,
     originPlan: originPlan,
     skillId: skillId,
     externalPowerPlan: externalPowerPlan,

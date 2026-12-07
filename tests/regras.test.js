@@ -168,6 +168,16 @@ const t20Context = { Beast };
 vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_dados.js", "utf8"), t20Context);
 vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20.js", "utf8"), t20Context);
 const T20 = t20Context.T20Rules;
+for (const [classe, caminho, expected] of [
+  ["Mago", "Mago", 17], ["Mago", "Bruxo", 17], ["Mago", "Feiticeiro", 19],
+  ["Bardo", "", 19], ["Clérigo", "", 16]
+]) {
+  const values = { classe, magias_caminho: caminho, nivel: 7 };
+  assert.equal(T20.spellDC(values, { int_total: 4, car_total: 6, sab_total: 3 }), expected);
+}
+assert.equal(T20.spellDC({ classe: "Mago", magias_caminho: "Feiticeiro", magias_atributo: "sab", nivel: 2 }, { sab_total: -1 }), 10);
+assert.equal(T20.spellDC({ classe: "Guerreiro", nivel: 1 }, {}), "");
+assert.deepEqual(Array.from(T20.knownSpells({ magias: "Luz (nota)", magias_circulo_1: "Sono\nNévoa", magias_circulo_3: "Voo" })), ["Luz", "Sono", "Névoa", "Voo"]);
 assert.equal(T20.classPowerSlots("Bárbaro", 1), 0);
 const emptyAttributes = { for: "0", des: "0", con: "0", int: "0", sab: "0", car: "0" };
 assert.equal(T20.attributePoints(emptyAttributes).remaining, 10);

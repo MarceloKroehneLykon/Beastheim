@@ -315,9 +315,7 @@
         } else externalValid.push(entry);
       }
     }
-    var knownSpells = String(v.magias || "").split(/[\n,;]+/).map(function (spell) {
-      return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
-    }).filter(Boolean);
+    var knownSpells = T20Rules.knownSpells(v);
     var selectedCount = 0, invalidCount = 0;
     classPowerRows.forEach(function (entry) {
       var field = entry.select.dataset.field, selected = v[field] || "";
@@ -574,6 +572,20 @@
       : "";
     result = T20Rules.applyClassEffects(currentValues, result, effectPowers);
     result = T20Rules.applyTormentaEffects(currentValues, result, powerPlan.allPowers);
+    var spellAttribute = T20Rules.spellAttribute(currentValues);
+    var spellNames = { for: "Força", des: "Destreza", con: "Constituição", int: "Inteligência", sab: "Sabedoria", car: "Carisma" };
+    var classCaster = ["Mago", "Clérigo", "Bardo"].indexOf(currentValues.classe) !== -1;
+    var hasSpellNotes = ["magias", "magias_circulo_1", "magias_circulo_2", "magias_circulo_3", "magias_circulo_4", "magias_circulo_5"].some(function (field) {
+      return String(currentValues[field] || "").trim();
+    });
+    document.getElementById("other-magic-option").hidden = classCaster;
+    document.getElementById("spell-card").hidden = !classCaster && currentValues.magias_outra_fonte !== "Sim" && !hasSpellNotes;
+    document.getElementById("spell-path-option").hidden = currentValues.classe !== "Mago";
+    document.getElementById("spell-path-status").hidden = currentValues.classe !== "Mago";
+    result.magias_cd = T20Rules.spellDC(currentValues, result);
+    document.getElementById("spell-cd-status").textContent = spellAttribute
+      ? "CD = 10 + metade do nível + " + spellNames[spellAttribute] + " total. Bônus e ajustes específicos devem ser aplicados manualmente."
+      : "Selecione o atributo de conjuração para calcular a CD.";
     document.getElementById("power-spells").textContent = powerPlan.allPowers.reduce(function (spells, power) {
       return typeof power !== "string" && T20Rules.isSpellLearningPower(power.name)
         ? spells.concat(T20Rules.spellChoices(power.choice)) : spells;
@@ -596,6 +608,26 @@
     }).filter(Boolean).join("\n");
     var trainingStatus = document.getElementById("training-status");
     var classRule = T20_DATA.classes[currentValues.classe];
+    function skillNames(ids) {
+      return ids.map(function (id) {
+        var skill = Beast.skills.find(function (item) { return item[0] === id; });
+        return skill ? skill[1] : id;
+      }).join(", ");
+    }
+    document.getElementById("skill-options-class").textContent = classRule
+      ? "Classe " + currentValues.classe + ": obrigatórias " + (skillNames(classRule.skills) || "nenhuma") + ". "
+        + classRule.skillChoiceGroups.map(function (group) { return "Escolha obrigatória: " + skillNames(group) + "."; }).join(" ")
+        + " Escolha " + classRule.freeSkills + " da lista da classe; Inteligência e extras concedem até " + training.allowedOther + " escolhas adicionais."
+      : "Selecione uma classe para consultar as perícias disponíveis.";
+    document.getElementById("skill-options-list").textContent = classRule
+      ? "Lista da classe (excluídas as já concedidas): " + (skillNames(classRule.classSkills.filter(function (id) {
+        return training.fixed.indexOf(id) === -1;
+      })) || "nenhuma disponível") + "." : "";
+    var originRule = T20_DATA.origins.find(function (origin) { return origin.name === currentValues.origem; });
+    document.getElementById("skill-options-origin").textContent = originRule
+      ? "Origem " + originRule.name + ": perícias entre os benefícios possíveis: " + skillNames(originRule.name === "Amnésico"
+        ? Beast.skills.map(function (skill) { return skill[0]; }) : originRule.skillOptions) + ". Confira os benefícios e duplicações na origem."
+      : "Selecione uma origem para consultar seus benefícios de perícia.";
     document.getElementById("class-training-count").textContent = classRule ? " · " + training.manualCount + "/" + training.allowedManual + " escolhas livres; " + training.otherSelections.length + "/" + training.allowedOther + " fora da classe" : "";
     trainingStatus.textContent = training.reasons.length
       ? training.reasons.join(" ")
