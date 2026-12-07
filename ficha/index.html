@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css?v=criacao-1">
+  <link rel="stylesheet" href="estilo.css?v=escolhas-1">
   <script defer src="dados.js?v=correcoes-2"></script>
   <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
   <script defer src="regras.js?v=maldicoes-1"></script>
-  <script defer src="regras_t20.js?v=magias-1"></script>
-  <script defer src="ficha.js?v=criacao-1"></script>
+  <script defer src="regras_t20.js?v=escolhas-1"></script>
+  <script defer src="ficha.js?v=escolhas-1"></script>
 </head>
 <body>
 <div class="page">
@@ -63,6 +63,7 @@
           <label class="wide">Sinergia de reino<input data-output="sinergia" readonly></label>
         </div>
         <div id="origin-benefit-choices"></div>
+        <p id="origin-choice-count" class="choice-count" aria-live="polite"></p>
         <p id="origin-status" class="rule-status" aria-live="polite"></p>
         <div id="origin-legacy" class="migration-notice" hidden>
           <p>Benefícios da ficha anterior (podem exceder o permitido): <span id="origin-legacy-text"></span>. Escolha novamente os benefícios e confira os treinamentos.</p>
@@ -118,6 +119,7 @@
         <label>Forma animal ativa<select data-field="animal"><option value="Não">Não</option><option value="Sim">Sim</option></select></label>
         <label id="urso-opcao" hidden>Urso: bônus de ataque em<select data-field="urso_pericia"><option value="">Selecione</option><option value="luta">Luta</option><option value="pontaria">Pontaria</option></select></label>
       </div>
+      <p id="divine-choice-count" class="choice-count" aria-live="polite"></p>
       <p id="poder2-status" class="rule-status invalid" aria-live="polite"></p>
       <div class="curse"><span class="overline">Punição divina · referência da tabela</span><p data-output-text="punicao">Selecione raça e deidade.</p>
         <p id="curse-skill-status" class="hint" aria-live="polite"></p>
@@ -145,12 +147,12 @@
         <p id="skill-options-list" class="hint"></p>
         <p id="skill-options-origin" class="hint"></p>
         <p class="hint">Marque os treinamentos livres na tabela abaixo. Inteligência e treinamentos extras permitem escolhas fora da lista da classe; benefícios de origem são escolhidos em “Mais detalhes de identidade e reino”.</p>
-      </div>
-      <div class="training-controls">
-        <div id="class-skill-choices"></div>
-        <label>Outros treinamentos extras não automatizados<input data-field="treinos_extra" type="number" min="0" max="20" step="1" value="0"></label>
-        <p id="training-status" class="rule-status" aria-live="polite"></p>
-        <p id="power-crafts" class="tormenta-effects" aria-live="polite"></p>
+        <div class="training-controls">
+          <div id="class-skill-choices"></div>
+          <label>Outros treinamentos extras não automatizados<input data-field="treinos_extra" type="number" min="0" max="20" step="1" value="0"></label>
+          <p id="training-status" class="rule-status" aria-live="polite"></p>
+          <p id="power-crafts" class="tormenta-effects" aria-live="polite"></p>
+        </div>
       </div>
       <div class="skill-head"><span>Perícia</span><span>Treino</span><span>Atr.</span><span>Outros</span><span>Total</span></div>
       <div id="skills"></div>
@@ -229,6 +231,7 @@
         <p id="spell-cd-status" class="hint" aria-live="polite"></p>
         <p id="spell-path-status" class="hint" hidden>Esta referência altera apenas o padrão da CD. A ficha ainda automatiza as demais regras de arcanista como Mago; confira o caminho e seus efeitos com o mestre.</p>
         <p class="hint">Custo base por lançamento, sem aprimoramentos ou modificadores. Registre uma magia por linha; confira acesso aos círculos, listas e escolas com o mestre.</p>
+        <p class="hint">Para lembrar o efeito, escreva <strong>nome da magia — resumo</strong> em cada linha. A ficha não possui catálogo de descrições de magias; consulte o livro e o mestre.</p>
         <div class="spell-circles">
           <label>1º círculo · 1 PM<textarea data-field="magias_circulo_1" rows="4"></textarea></label>
           <label>2º círculo · 3 PM<textarea data-field="magias_circulo_2" rows="4"></textarea></label>

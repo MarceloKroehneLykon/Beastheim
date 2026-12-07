@@ -64,6 +64,7 @@
   Beast.skills.forEach(function (skill) {
     var row = document.createElement("div"); row.className = "skill-row";
     var name = document.createElement("span"); name.textContent = skill[1] + (skill[3] ? " †" : "") + (skill[4] ? " *" : "");
+    var source = document.createElement("small"); source.className = "skill-source"; source.dataset.skillSource = skill[0]; name.appendChild(source);
     var train = document.createElement("input"); train.type = "checkbox"; train.dataset.field = skill[0] + "_treino"; train.setAttribute("aria-label", "Treino em " + skill[1]);
     var attr = document.createElement("input"); attr.readOnly = true; attr.dataset.output = skill[0] + "_atributo"; attr.setAttribute("aria-label", "Atributo de " + skill[1]);
     var other = document.createElement("input"); other.type = "number"; other.defaultValue = "0"; other.value = "0"; other.dataset.field = skill[0] + "_outros"; other.setAttribute("aria-label", "Outros bônus de " + skill[1]);
@@ -79,6 +80,11 @@
     var powerBlank = document.createElement("option"); powerBlank.value = ""; powerBlank.textContent = "Selecione um poder"; powerSelect.appendChild(powerBlank);
     powerLabel.appendChild(powerSelect);
     var powerState = document.createElement("span"); powerState.className = "power-state"; powerState.setAttribute("aria-live", "polite");
+    var powerInfo = document.createElement("p"); powerInfo.className = "power-info"; powerInfo.setAttribute("aria-live", "polite");
+    var powerNotesLabel = document.createElement("label"); powerNotesLabel.textContent = "Resumo do efeito (opcional)";
+    powerNotesLabel.hidden = true;
+    var powerNotes = document.createElement("textarea"); powerNotes.rows = 2; powerNotes.dataset.field = "poder_resumo_" + powerIndex;
+    powerNotesLabel.appendChild(powerNotes);
     var detailLabel = document.createElement("label"); detailLabel.hidden = true; detailLabel.textContent = "Escolha para este poder";
     var detailInput = document.createElement("input"); detailInput.type = "text"; detailInput.maxLength = 100;
     detailInput.dataset.field = "poder_detalhe_" + powerIndex; detailLabel.appendChild(detailInput);
@@ -117,8 +123,8 @@
     var historyLabel = document.createElement("label"); historyLabel.textContent = "Histórico conferido";
     var historyCheck = document.createElement("input"); historyCheck.type = "checkbox"; historyCheck.dataset.field = "historico_" + powerIndex + "_confirmado";
     historyLabel.appendChild(historyCheck); history.appendChild(historyLabel);
-    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); powerRow.appendChild(detailLabel); powerRow.appendChild(spellConfirmation); powerRow.appendChild(strikeBuilder); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
-    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, detail: detailLabel, spellConfirmation: spellConfirmation, strikeBuilder: strikeBuilder, strikeCost: strikeCost, index: powerIndex });
+    powerRow.appendChild(powerLabel); powerRow.appendChild(powerInfo); powerRow.appendChild(powerState); powerRow.appendChild(powerNotesLabel); powerRow.appendChild(detailLabel); powerRow.appendChild(spellConfirmation); powerRow.appendChild(strikeBuilder); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
+    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, info: powerInfo, notes: powerNotesLabel, detail: detailLabel, spellConfirmation: spellConfirmation, strikeBuilder: strikeBuilder, strikeCost: strikeCost, index: powerIndex });
   }
   var weapons = document.getElementById("weapons");
   for (var i = 1; i <= 4; i++) {
@@ -318,7 +324,7 @@
       }
     }
     var knownSpells = T20Rules.knownSpells(v);
-    var selectedCount = 0, invalidCount = 0;
+    var selectedCount = 0, filledSlots = 0, invalidCount = 0;
     classPowerRows.forEach(function (entry) {
       var field = entry.select.dataset.field, selected = v[field] || "";
       var inProgression = entry.index <= allowed;
@@ -334,6 +340,7 @@
       });
       entry.row.hidden = !inProgression && !selected;
       if (!entry.row.hidden) selectedCount += selected ? 1 : 0;
+      if (inProgression && selected) filledSlots++;
       entry.select.disabled = false;
       entry.select.replaceChildren();
       var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione um poder"; entry.select.appendChild(blank);
@@ -388,6 +395,24 @@
         entry.select.appendChild(option);
       });
       var selectedPower = options.find(function (power) { return power.name === selected; });
+      var source = selected === "Aumento de Atributo" ? "progressão de classe" :
+        classOptions.some(function (power) { return power.name === selected; }) ? "classe " + v.classe :
+        (T20_DATA.generalCombat || []).some(function (power) { return power.name === selected; }) ? "poder geral de combate" :
+        (T20_DATA.generalDestiny || []).some(function (power) { return power.name === selected; }) ? "poder geral de destino" :
+        (T20_DATA.generalMagic || []).some(function (power) { return power.name === selected; }) ? "poder geral de magia" :
+        (T20_DATA.generalTormenta || []).some(function (power) { return power.name === selected; }) ? "poder da Tormenta" :
+        divineOptions.some(function (power) { return power.name === selected; }) ? "divindade " + v.patrono : "";
+      var summaries = {
+        "Aumento de Atributo": "Aumenta em 1 o atributo escolhido; a repetição depende do patamar.",
+        "Treinamento em Perícia": "Concede treinamento na perícia escolhida, quando a escolha é válida.",
+        "Conhecimento Mágico": "Permite registrar duas magias diferentes; confira círculos e listas com o mestre.",
+        "Aumentar Repertório": "Permite registrar duas magias diferentes; confira círculos e escolas com o mestre."
+      };
+      entry.info.textContent = selectedPower
+        ? "Fonte: " + source + " · " + (selectedPower.requirements ? "Pré-requisitos: " + selectedPower.requirements + "." : "Sem pré-requisitos registrados no catálogo.")
+          + " " + (summaries[selected] || "O efeito não está descrito no catálogo da ficha; consulte o livro e registre um resumo abaixo.")
+        : selected ? "Poder não encontrado nas opções atuais; confira a escolha." : "";
+      entry.notes.hidden = !selected;
       entry.detail.hidden = !selectedPower || !T20Rules.specialtyPowers[selectedPower.name];
       entry.spellConfirmation.hidden = !T20Rules.isSpellLearningPower(selected);
       if (T20Rules.isSpellLearningPower(selected)) entry.detail.firstChild.textContent = "Duas magias diferentes, separadas por ponto e vírgula";
@@ -449,7 +474,8 @@
     addExternalThrough(level);
     document.getElementById("external-power-status").textContent = external.reasons.join(" ");
     document.getElementById("external-power-status").classList.toggle("invalid", external.reasons.length > 0);
-    document.getElementById("class-power-count").textContent = allowed + " escolha(s) permitida(s) · " + selectedCount + " selecionada(s)";
+    document.getElementById("class-power-count").textContent = "Progressão de classe: " + Math.max(0, allowed - filledSlots) + " escolha(s) por preencher de " + allowed
+      + " · " + selectedCount + " selecionada(s), inclusive inválidas ou fora da progressão.";
     document.getElementById("class-power-status").textContent = invalidCount
       ? invalidCount + " escolha(s) precisam de correção; seleções sem pré-requisitos válidos não contam para liberar outros poderes."
       : "";
@@ -486,6 +512,12 @@
     var duplicateDivine = hasSecondDivine && currentValues.poder && currentValues.poder === currentValues.poder2;
     document.getElementById("poder2-status").textContent = duplicateDivine
       ? "Escolha dois poderes concedidos diferentes; a segunda escolha duplicada não está aplicada." : "";
+    var divineSlots = hasSecondDivine ? 2 : 1;
+    var divineCount = currentValues.poder ? 1 : 0;
+    if (hasSecondDivine && currentValues.poder2 && !duplicateDivine) divineCount++;
+    document.getElementById("divine-choice-count").textContent = currentValues.patrono
+      ? "Divindade " + currentValues.patrono + ": " + (divineSlots - divineCount) + " poder(es) por escolher de " + divineSlots + "."
+      : "Selecione uma divindade para escolher seus poderes concedidos.";
     document.querySelectorAll("[data-curse-race]").forEach(function (control) {
       control.hidden = control.dataset.curseRace !== currentValues.raca || control.dataset.curseGod !== currentValues.patrono;
     });
@@ -499,6 +531,9 @@
       currentValues.origem ? "Escolha dois benefícios: perícias, poderes ou um de cada." : "";
     if (training.origin.powers.length) originStatus.textContent += " Poderes: " + training.origin.powers.join(", ") + ". Confira pré-requisitos e efeitos não automatizados com o mestre.";
     originStatus.classList.toggle("invalid", training.origin.reasons.length > 0);
+    document.getElementById("origin-choice-count").textContent = currentValues.origem
+      ? "Origem " + currentValues.origem + ": " + Math.max(0, 2 - training.origin.selected) + " benefício(s) por preencher de 2; escolhas preenchidas ainda precisam ser válidas."
+      : "";
     var legacyOriginChoices = [currentValues.origem_pericia_1, currentValues.origem_pericia_2, currentValues.origem_poder].filter(Boolean);
     document.getElementById("origin-legacy").hidden = !legacyOriginChoices.length;
     document.getElementById("origin-legacy-text").textContent = legacyOriginChoices.join(", ");
@@ -630,7 +665,33 @@
       ? "Origem " + originRule.name + ": perícias entre os benefícios possíveis: " + skillNames(originRule.name === "Amnésico"
         ? Beast.skills.map(function (skill) { return skill[0]; }) : originRule.skillOptions) + ". Confira os benefícios e duplicações na origem."
       : "Selecione uma origem para consultar seus benefícios de perícia.";
-    document.getElementById("class-training-count").textContent = classRule ? " · " + training.manualCount + "/" + training.allowedManual + " escolhas livres; " + training.otherSelections.length + "/" + training.allowedOther + " fora da classe" : "";
+    var extraTraining = Math.max(0, Math.floor(Number(currentValues.treinos_extra) || 0));
+    var remainingTraining = Math.max(0, training.allowedManual - training.manualCount);
+    var remainingOutside = Math.min(remainingTraining, Math.max(0, training.allowedOther - training.otherSelections.length));
+    document.getElementById("class-training-count").textContent = classRule
+      ? " · " + remainingTraining + " por preencher de " + training.allowedManual
+        + " (classe " + classRule.freeSkills + ", Inteligência " + (training.allowedOther - extraTraining)
+        + ", extras " + extraTraining + "); até " + remainingOutside + " fora da lista da classe."
+      : "";
+    Beast.skills.forEach(function (skill) {
+      var id = skill[0], label = document.querySelector('[data-skill-source="' + id + '"]');
+      var classFixed = classRule && (classRule.skills.indexOf(id) !== -1 || classRule.skillChoiceGroups.some(function (group, index) {
+        return group.indexOf(id) !== -1 && currentValues["classe_pericia_escolha_" + (index + 1)] === id;
+      }));
+      var isOrigin = training.origin.skills.some(function (chosen) {
+        return chosen === id || (id === "oficio" && chosen === T20Rules.skillId("Ofício (" + currentValues.oficio_nome + ")"));
+      });
+      var isPower = powerSkills.some(function (chosen) {
+        return chosen === id || (id === "oficio" && chosen === T20Rules.skillId("Ofício (" + currentValues.oficio_nome + ")"));
+      });
+      var sources = [];
+      if (classFixed) sources.push("classe");
+      if (isOrigin) sources.push("origem");
+      if (isPower) sources.push("poder");
+      label.textContent = training.fixed.indexOf(id) !== -1
+        ? "Automática: " + (sources.join(", ") || "treinamento")
+        : classRule ? classRule.classSkills.indexOf(id) !== -1 ? "Lista da classe" : "Fora da classe: Inteligência / extras" : "";
+    });
     trainingStatus.textContent = training.reasons.length
       ? training.reasons.join(" ")
       : classRule ? "Treinadas: " + training.selected.length + " · limite: " + training.limit + " (classe, Inteligência, origem e extras)." : "Selecione uma classe para calcular os treinamentos.";

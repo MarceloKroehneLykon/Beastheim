@@ -178,6 +178,10 @@ for (const [classe, caminho, expected] of [
 assert.equal(T20.spellDC({ classe: "Mago", magias_caminho: "Feiticeiro", magias_atributo: "sab", nivel: 2 }, { sab_total: -1 }), 10);
 assert.equal(T20.spellDC({ classe: "Guerreiro", nivel: 1 }, {}), "");
 assert.deepEqual(Array.from(T20.knownSpells({ magias: "Luz (nota)", magias_circulo_1: "Sono\nNévoa", magias_circulo_3: "Voo" })), ["Luz", "Sono", "Névoa", "Voo"]);
+assert.deepEqual(Array.from(T20.knownSpells({
+  magias: "Luz, Névoa",
+  magias_circulo_1: "Sono — efeito, duração; alcance\nNévoa – área, duração"
+})), ["Luz", "Névoa", "Sono", "Névoa"]);
 assert.equal(T20.classPowerSlots("Bárbaro", 1), 0);
 const emptyAttributes = { for: "0", des: "0", con: "0", int: "0", sab: "0", car: "0" };
 assert.equal(T20.attributePoints(emptyAttributes).remaining, 10);

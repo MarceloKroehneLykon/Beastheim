@@ -70,9 +70,13 @@ var T20Rules = (function () {
   function knownSpells(values) {
     return ["magias", "magias_circulo_1", "magias_circulo_2", "magias_circulo_3", "magias_circulo_4", "magias_circulo_5"]
       .reduce(function (spells, field) {
-        return spells.concat(String(values[field] || "").split(/[\n,;]+/).map(function (spell) {
-          return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
-        }).filter(Boolean));
+        String(values[field] || "").split(/\n/).forEach(function (line) {
+          line.split(/[—–]/)[0].split(/[,;]+/).forEach(function (spell) {
+            var name = spell.split(/\s*(?:\(|-)\s*/)[0].trim();
+            if (name) spells.push(name);
+          });
+        });
+        return spells;
       }, []);
   }
   function classFeatures(classe, level) {
