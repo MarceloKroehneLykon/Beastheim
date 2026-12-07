@@ -282,6 +282,15 @@ var T20Rules = (function () {
       seen.push(choice);
       if (choice.indexOf("pericia:") === 0 && skillOptions.indexOf(choice.slice(8)) !== -1) {
         var skill = choice.slice(8);
+        if (skill === "oficio") {
+          var fixedCrafts = { "Assistente de Laboratório": "alquimista", "Fazendeiro": "fazendeiro", "Minerador": "minerador" };
+          var craft = fixedCrafts[origin.name] || normalize(values.oficio_nome);
+          if (!craft) {
+            result.reasons.push("Informe a especialidade de Ofício no campo Ofício 1.");
+            continue;
+          }
+          skill = "oficio:" + craft;
+        }
         if (fixedClassSkills.indexOf(skill) !== -1) result.reasons.push(displaySkill(skill) + " já é obrigatória da classe; revise a escolha.");
         else result.skills.push(skill);
       } else if (!amnesic && choice.indexOf("poder:") === 0 && powerOptions.indexOf(choice.slice(6)) !== -1) {
@@ -303,27 +312,33 @@ var T20Rules = (function () {
     return result;
   }
   function trainingPlan(values, powerSkills) {
+    var hasClass = Boolean(T20_DATA.classes[values.classe]);
     var rule = T20_DATA.classes[values.classe] || { skills: [], skillChoiceGroups: [], freeSkills: 0, classSkills: [] };
     var reasons = [];
     var fixed = rule.skills.slice();
     rule.skillChoiceGroups.forEach(function (group, index) {
       var selected = values["classe_pericia_escolha_" + (index + 1)];
-      if (group.indexOf(selected) !== -1) fixed.push(selected);
+      if (group.indexOf(selected) !== -1 && fixed.indexOf(selected) === -1) fixed.push(selected);
       else reasons.push("Escolha uma perícia obrigatória da classe.");
     });
     var origin = originPlan(values, fixed);
-    var originSelections = origin.skills;
+    var originCrafts = origin.skills.filter(function (skill) { return skill.indexOf("oficio:") === 0; });
+    var originSelections = origin.skills.filter(function (skill) { return skill.indexOf("oficio:") !== 0; });
     reasons = reasons.concat(origin.reasons);
     var powerSpecialties = Array.from(new Set((powerSkills || []).filter(function (skill) {
       return skill.indexOf("oficio:") === 0;
-    })));
+    }))).filter(function (skill) { return originCrafts.indexOf(skill) === -1; });
     var primaryCraft = normalize(values.oficio_nome);
-    var matchingCraft = primaryCraft && powerSpecialties.indexOf("oficio:" + primaryCraft) !== -1;
+    var allCrafts = originCrafts.concat(powerSpecialties);
+    var matchingCraft = primaryCraft && allCrafts.indexOf("oficio:" + primaryCraft) !== -1;
     var baseHasCraft = fixed.indexOf("oficio") !== -1 || originSelections.indexOf("oficio") !== -1;
     var powerTraining = Array.from(new Set((powerSkills || []).filter(function (skill) {
       return Beast.skills.some(function (item) { return item[0] === skill; });
     }))).filter(function (skill) { return fixed.indexOf(skill) === -1 && originSelections.indexOf(skill) === -1; });
-    if (matchingCraft && !baseHasCraft && powerTraining.indexOf("oficio") === -1) powerTraining.push("oficio");
+    if (matchingCraft && !baseHasCraft && powerTraining.indexOf("oficio") === -1) {
+      if (originCrafts.indexOf("oficio:" + primaryCraft) !== -1) originSelections.push("oficio");
+      else powerTraining.push("oficio");
+    }
     var fixedAll = fixed.concat(originSelections, powerTraining);
     var manual = Beast.skills.filter(function (skill) {
       return values[skill[0] + "_treino"] === true || values[skill[0] + "_treino"] === "true";
@@ -332,18 +347,21 @@ var T20Rules = (function () {
     });
     var classSelections = manual.filter(function (skill) { return rule.classSkills.indexOf(skill) !== -1; });
     var otherSelections = manual.filter(function (skill) { return rule.classSkills.indexOf(skill) === -1; });
-    var intBonus = Math.max(0, number(values.int) + number((Beast.racialAttributes[values.raca] || {}).int));
+    var intBonus = hasClass ? Math.max(0, number(values.int) + number((Beast.racialAttributes[values.raca] || {}).int)) : 0;
     var extra = Math.max(0, Math.floor(number(values.treinos_extra)));
     var allowedManual = rule.freeSkills + intBonus + extra;
     var allowedOther = intBonus + extra;
     if (classSelections.length + otherSelections.length > allowedManual) reasons.push("As perícias escolhidas excedem o limite de " + allowedManual + " treinamentos livres da classe, Inteligência e poderes.");
     if (otherSelections.length > allowedOther) reasons.push("Perícias fora da lista da classe excedem os " + intBonus + " treinamentos por Inteligência e " + extra + " extra(s).");
+    var validManual = hasClass && manual.length <= allowedManual && otherSelections.length <= allowedOther;
+    if (!hasClass && manual.length) reasons.push("Selecione uma classe para validar as perícias livres.");
+    if (!validManual && manual.length) reasons.push("As escolhas livres permanecem marcadas para revisão, mas não recebem bônus de treinamento até corrigir os limites.");
     var originSlots = originSelections.length;
-    var additionalCrafts = powerSpecialties.filter(function (skill) {
+    var additionalCrafts = allCrafts.filter(function (skill) {
       return !(matchingCraft && skill === "oficio:" + primaryCraft);
     });
     var slots = rule.skills.length + rule.skillChoiceGroups.length + rule.freeSkills + intBonus + originSlots + extra + powerTraining.length + additionalCrafts.length;
-    var selected = Array.from(new Set(fixedAll.concat(manual, additionalCrafts)));
+    var selected = Array.from(new Set(fixedAll.concat(validManual ? manual : [], additionalCrafts)));
     return {
       fixed: Array.from(new Set(fixedAll)),
       origin: origin,
@@ -353,6 +371,7 @@ var T20Rules = (function () {
       classSelections: classSelections,
       otherSelections: otherSelections,
       manualCount: classSelections.length + otherSelections.length,
+      validManual: validManual,
       allowedManual: allowedManual,
       allowedOther: allowedOther,
       valid: reasons.length === 0,

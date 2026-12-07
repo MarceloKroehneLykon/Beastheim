@@ -180,7 +180,6 @@ var T20_DATA = {
         "diplomacia",
         "fortitude",
         "iniciativa",
-        "intimidacao",
         "intuicao",
         "luta",
         "misticismo",

@@ -197,7 +197,9 @@
       var skillOptions = origin ? (amnesic ? Beast.skills.map(function (skill) { return skill[0]; }) : origin.skillOptions) : [];
       var options = skillOptions.map(function (id) {
         var skill = Beast.skills.find(function (entry) { return entry[0] === id; });
-        return { id: "pericia:" + id, label: "Perícia: " + (skill ? skill[1] : id) };
+        var crafts = { "Assistente de Laboratório": "alquimista", "Fazendeiro": "fazendeiro", "Minerador": "minerador" };
+        var suffix = id === "oficio" && crafts[current.origem] ? " (" + crafts[current.origem] + ")" : "";
+        return { id: "pericia:" + id, label: "Perícia: " + (skill ? skill[1] : id) + suffix };
       });
       if (origin && !amnesic) (T20_DATA.originPowers[origin.name] || []).forEach(function (power) {
         options.push({ id: "poder:" + power, label: "Poder: " + power });
@@ -471,10 +473,10 @@
       control.decrease.disabled = !T20Rules.canAdjustAttribute(currentValues, control.id, -1);
       control.increase.disabled = !T20Rules.canAdjustAttribute(currentValues, control.id, 1);
     });
-    var training = T20Rules.trainingPlan(currentValues);
+    var training = T20Rules.trainingPlan(currentValues, activePowerSkills);
     syncFixedSkillCheckboxes(training);
     currentValues = values();
-    training = T20Rules.trainingPlan(currentValues);
+    training = T20Rules.trainingPlan(currentValues, activePowerSkills);
     var originStatus = document.getElementById("origin-status");
     originStatus.textContent = training.origin.reasons.length ? training.origin.reasons.join(" ") :
       currentValues.origem === "Amnésico" ? "Lembranças Graduais é concedido além da perícia e do poder escolhidos pelo mestre." :
@@ -523,6 +525,9 @@
     var penalty = T20Rules.tormentaPenalty(powerPlan.allPowers);
     var adjustedValues = withIncreases(currentValues);
     adjustedValues.car = String((Number(adjustedValues.car) || 0) - penalty);
+    Beast.skills.forEach(function (skill) {
+      adjustedValues[skill[0] + "_treino"] = training.selected.indexOf(skill[0]) !== -1;
+    });
     result = Beast.calculate(adjustedValues, BEAST_DATA);
     document.getElementById("attribute-powers-status").textContent = Object.keys(increases).length
       ? "Aumentos de atributo aplicados: " + Object.keys(increases).map(function (id) {
@@ -560,13 +565,18 @@
     var craftPowers = powerPlan.allPowers.filter(function (power) {
       return typeof power !== "string" && power.name === "Treinamento em Perícia"
         && T20Rules.skillId(power.choice).indexOf("oficio:") === 0;
+    }).map(function (power) { return { skill: T20Rules.skillId(power.choice), label: power.choice }; });
+    training.origin.skills.filter(function (skill) { return skill.indexOf("oficio:") === 0; }).forEach(function (skill) {
+      if (!craftPowers.some(function (craft) { return craft.skill === skill; })) {
+        craftPowers.push({ skill: skill, label: "Ofício (" + skill.slice(7) + ")" });
+      }
     });
-    document.getElementById("power-crafts").textContent = craftPowers.map(function (power) {
-      var skill = T20Rules.skillId(power.choice);
+    document.getElementById("power-crafts").textContent = craftPowers.map(function (craft) {
+      var skill = craft.skill;
       if (currentValues.oficio_nome && skill === T20Rules.skillId("Ofício (" + currentValues.oficio_nome + ")")) return "";
       var trainedBonus = level < 7 ? 2 : level < 15 ? 4 : 6;
-      var total = result.oficio_total - (Number(currentValues.oficio_outros) || 0) + (currentValues.oficio_treino ? 0 : trainedBonus);
-      return power.choice + ": " + total + " (sem outros modificadores específicos).";
+      var total = result.oficio_total - (Number(currentValues.oficio_outros) || 0) + (adjustedValues.oficio_treino ? 0 : trainedBonus);
+      return craft.label + ": " + total + " (sem outros modificadores específicos).";
     }).filter(Boolean).join("\n");
     var trainingStatus = document.getElementById("training-status");
     var classRule = T20_DATA.classes[currentValues.classe];
