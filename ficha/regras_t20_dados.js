@@ -1054,7 +1054,7 @@ var T20_DATA = {
       },
       {
         "name": "Fuga Formidável",
-        "requirements": "Int 13",
+        "requirements": "Int 1",
         "path": ""
       },
       {
