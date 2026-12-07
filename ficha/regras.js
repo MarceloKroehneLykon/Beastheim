@@ -1,0 +1,93 @@
+/* Motor compartilhado pela ficha web e pelo PDF AcroForm. */
+var Beast = (function () {
+  var classes = {
+    "Bárbaro": [24, 6, 3], "Paladino": [20, 5, 3],
+    "Guerreiro": [20, 5, 3], "Ladino": [12, 3, 4],
+    "Bardo": [12, 3, 4], "Mago": [8, 2, 6], "Clérigo": [16, 4, 5]
+  };
+  var races = {
+    "Leão": ["Solária", "Aureon", "Paladino"],
+    "Rato": ["Escória", "Vexis", "Ladino"],
+    "Ovelha": ["Alvura", "Lânis", "Clérigo"],
+    "Lobo": ["Uivo-Negro", "Kragor", "Bárbaro"],
+    "Urso": ["Forja-Funda", "Brundor", "Guerreiro"],
+    "Gato": ["Veludo", "Miravelle", "Bardo"],
+    "Morcego": ["Nocturna", "Nyxar", "Mago"]
+  };
+  // id, nome, atributo, exige treinamento, penalidade de armadura
+  var skills = [
+    ["acrobacia", "Acrobacia", "des", false, true],
+    ["adestramento", "Adestramento", "car", true, false],
+    ["atletismo", "Atletismo", "for", false, false],
+    ["atuacao", "Atuação", "car", true, false],
+    ["cavalgar", "Cavalgar", "des", false, false],
+    ["conhecimento", "Conhecimento", "int", true, false],
+    ["cura", "Cura", "sab", false, false],
+    ["diplomacia", "Diplomacia", "car", false, false],
+    ["enganacao", "Enganação", "car", false, false],
+    ["fortitude", "Fortitude", "con", false, false],
+    ["furtividade", "Furtividade", "des", false, true],
+    ["guerra", "Guerra", "int", true, false],
+    ["iniciativa", "Iniciativa", "des", false, false],
+    ["intimidacao", "Intimidação", "car", false, false],
+    ["intuicao", "Intuição", "sab", false, false],
+    ["investigacao", "Investigação", "int", false, false],
+    ["jogatina", "Jogatina", "car", true, false],
+    ["ladinagem", "Ladinagem", "des", true, true],
+    ["luta", "Luta", "for", false, false],
+    ["misticismo", "Misticismo", "int", true, false],
+    ["nobreza", "Nobreza", "int", true, false],
+    ["oficio", "Ofício 1", "int", true, false],
+    ["oficio2", "Ofício 2", "int", true, false],
+    ["percepcao", "Percepção", "sab", false, false],
+    ["pilotagem", "Pilotagem", "des", true, false],
+    ["pontaria", "Pontaria", "des", false, false],
+    ["reflexos", "Reflexos", "des", false, false],
+    ["religiao", "Religião", "sab", true, false],
+    ["sobrevivencia", "Sobrevivência", "sab", false, false],
+    ["vontade", "Vontade", "sab", false, false]
+  ];
+  function number(v) {
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+  function enabled(v) { return v === true || v === "Sim" || v === "Yes" || v === "1"; }
+  function calculate(v, data) {
+    var level = Math.max(1, Math.min(20, Math.floor(number(v.nivel) || 1)));
+    var classe = classes[v.classe], race = races[v.raca];
+    var con = number(v.con), dex = number(v.des);
+    var animal = enabled(v.animal);
+    var half = Math.floor(level / 2), training = level < 7 ? 2 : level < 15 ? 4 : 6;
+    var dexDefense = v.limite_dex === "" || v.limite_dex == null ? dex : Math.min(dex, number(v.limite_dex));
+    var bear = animal && v.raca === "Urso", sheep = animal && v.raca === "Ovelha";
+    var out = {
+      metade: half,
+      reino: race ? race[0] : "",
+      criador: race ? race[1] : "",
+      sinergia: race ? race[2] + (v.classe === race[2] ? " — sinergia natural" : " — classe sugerida; escolha livre") : "",
+      pv_max: classe ? Math.max(1, classe[0] + con) + (level - 1) * Math.max(1, classe[1] + con) + number(v.pv_extra) + (bear ? 2 * level : 0) : "",
+      pm_max: classe ? classe[2] * level + number(v.pm_extra) : "",
+      defesa: 10 + dexDefense + number(v.armadura) + number(v.escudo) + number(v.defesa_extra) + (bear || sheep ? 2 : 0),
+      desloc_total: number(v.deslocamento) + number(v.desloc_extra),
+      punicao: "",
+      poder_opcoes: data.powers[v.patrono] ? data.powers[v.patrono].join(" • ") : ""
+    };
+    if (race && v.patrono) {
+      if (race[1] === v.patrono) out.punicao = "Mesmo criador: sem punição divina.";
+      else {
+        var curse = data.curses[race[0] + "|" + v.patrono];
+        out.punicao = curse ? "Nível " + curse.level + " — " + curse.name + ": " + curse.effect : "Combinação não encontrada na tabela de punições.";
+      }
+    }
+    for (var i = 0; i < skills.length; i++) {
+      var skill = skills[i], id = skill[0], trained = enabled(v[id + "_treino"]);
+      var racial = sheep && (id === "fortitude" || id === "reflexos") ? 2 : 0;
+      if (bear && id === v.urso_pericia) racial += 2;
+      out[id + "_atributo"] = number(v[skill[2]]);
+      out[id + "_total"] = half + number(v[skill[2]]) + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) : 0);
+    }
+    return out;
+  }
+  return { classes: classes, races: races, skills: skills, calculate: calculate };
+}());
+if (typeof module !== "undefined" && module.exports) module.exports = Beast;

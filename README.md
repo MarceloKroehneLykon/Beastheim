@@ -16,7 +16,9 @@ Todo personagem pode assumir a forma animal associada ao reino de sua origem. As
 | Veludo | Gato | Bardo | Duque Cassian Mirel | Solária | Escória |
 | Nocturna | Morcego | Mago, Feiticeiro ou Bruxo | Arconte Malakor | Escória | Solária |
 
-As regras das formas animais estão em [Raças e Formas Animais](racas.md); divindades, dogmas e poderes estão em [Os Sete Deuses](deuses.md).
+As regras das formas animais estão em [Raças e Formas Animais](racas.md); divindades, dogmas e poderes estão em [Os Sete Deuses](Deuses/deuses.md).
+
+Crie seu personagem na [ficha web interativa](ficha/index.html) ou use a [ficha PDF preenchível](ficha/Beastheim-Ficha-Editavel.pdf). Consulte as [instruções da ficha](ficha/README.md) para detalhes de uso e compatibilidade.
 
 ## A crise
 
