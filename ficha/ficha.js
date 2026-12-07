@@ -4,6 +4,7 @@
   var reviewAttributes = false;
   var creation = { ativa: true, etapa: 0 };
   var creationSteps = Array.prototype.slice.call(document.querySelectorAll("[data-wizard-step]"));
+  var pendingContext = null;
   var activeIncreases = {}, activePowerSkills = [];
   var attributes = [["for", "Força"], ["des", "Destreza"], ["con", "Constituição"], ["int", "Inteligência"], ["sab", "Sabedoria"], ["car", "Carisma"]];
   var attrs = document.getElementById("attributes");
@@ -719,6 +720,93 @@
     racial.style.height = "auto";
     racial.style.height = (racial.scrollHeight + 2) + "px";
     printFields.forEach(function (el) { el.nextElementSibling.textContent = el.value || "\u00a0"; });
+    pendingContext = { values: currentValues, training: training, points: pointStatus, level: level };
+    renderPending();
+  }
+  function renderPending() {
+    if (!pendingContext) return;
+    var v = pendingContext.values, training = pendingContext.training, level = pendingContext.level;
+    var list = document.getElementById("pending-list"), count = 0;
+    list.replaceChildren();
+    function add(message, target, openHistory) {
+      if (!target) return;
+      count++;
+      var item = document.createElement("li"), button = document.createElement("button");
+      button.type = "button"; button.textContent = message;
+      button.addEventListener("click", function () {
+        var panel = target.closest("[data-creation-step]");
+        if (creation.ativa && panel) {
+          creation.etapa = Number(panel.dataset.creationStep);
+          renderCreation(false);
+          save();
+        }
+        var parent = target.parentElement;
+        while (parent) {
+          if (parent.tagName === "DETAILS") parent.open = true;
+          parent = parent.parentElement;
+        }
+        if (openHistory) {
+          var history = target.closest(".class-power-row").querySelector(".power-history");
+          history.open = true;
+        }
+        target.focus();
+      });
+      item.appendChild(button); list.appendChild(item);
+    }
+    function field(name) { return document.querySelector('[data-field="' + name + '"]'); }
+    inputs.filter(function (input) { return input.type === "number" && !input.validity.valid; }).forEach(function (input) {
+      add("Corrija o campo numérico: " + (input.getAttribute("aria-label") || input.closest("label").firstChild.textContent.trim()), input);
+    });
+    if (!v.raca) add("Escolha a raça.", field("raca"));
+    if (!v.classe) add("Escolha a classe.", field("classe"));
+    if (!v.origem) add("Escolha a origem.", field("origem"));
+    if (!v.patrono) add("Escolha a divindade.", field("patrono"));
+    if (v.metodo_atributos === "pontos" && (!pendingContext.points.valid || pendingContext.points.remaining < 0)) {
+      add("Corrija a compra por pontos.", field("metodo_atributos"));
+    } else if (v.metodo_atributos === "pontos" && pendingContext.points.remaining > 0) {
+      add("Há " + pendingContext.points.remaining + " ponto(s) de atributo não distribuídos.", field("metodo_atributos"));
+    }
+    if (reviewAttributes) add("Revise os atributos da ficha anterior.", document.getElementById("migration-confirm"));
+    if (!document.getElementById("origin-legacy").hidden) add("Revise os benefícios de origem anteriores.", document.getElementById("origin-legacy-confirm"));
+    if (v.origem && document.getElementById("origin-status").classList.contains("invalid")) {
+      var originTarget = originBenefitSelects.find(function (select) { return !select.closest("label").hidden && !select.value; }) || originBenefitSelects[0];
+      var needsCraft = training.origin.reasons.some(function (reason) { return reason.indexOf("especialidade de Ofício") !== -1; });
+      var special = field("origem_poder_escolhido");
+      if (needsCraft) originTarget = field("oficio_nome");
+      else if (!document.getElementById("origin-special-label").hidden && !special.value.trim()) originTarget = special;
+      add("Revise os benefícios da origem: " + document.getElementById("origin-status").textContent, originTarget);
+    }
+    if (v.patrono) {
+      if (!v.poder) add("Escolha o poder concedido pela divindade.", field("poder"));
+      if ((v.classe === "Clérigo" || v.classe === "Paladino") && (!v.poder2 || v.poder === v.poder2)) {
+        add(v.poder2 ? "Escolha um segundo poder concedido diferente." : "Escolha o segundo poder concedido.", field("poder2"));
+      }
+    }
+    var rule = T20_DATA.classes[v.classe];
+    if (rule) {
+      var fixed = rule.skills.slice();
+      rule.skillChoiceGroups.forEach(function (group, index) {
+        var choice = v["classe_pericia_escolha_" + (index + 1)];
+        if (group.indexOf(choice) === -1 || fixed.indexOf(choice) !== -1) add("Escolha uma perícia obrigatória da classe.", classChoiceSelects[index]);
+        else fixed.push(choice);
+      });
+      var trainingTarget = skills.querySelector('input[type="checkbox"]:not(:disabled)');
+      if (!training.validManual && training.manualCount) add("Corrija os treinamentos livres que excedem os limites.", trainingTarget);
+      else if (training.manualCount < training.allowedManual) add("Escolha " + (training.allowedManual - training.manualCount) + " treinamento(s) livre(s).", trainingTarget);
+    }
+    classPowerRows.forEach(function (entry) {
+      var selected = v[entry.select.dataset.field];
+      if (entry.state.classList.contains("invalid")) add("Revise o poder do " + (entry.index + 1) + "º nível: " + entry.state.textContent, entry.select, true);
+      else if (entry.index <= T20Rules.classPowerSlots(v.classe, level) && !selected) add("Escolha o poder do " + (entry.index + 1) + "º nível.", entry.select);
+    });
+    if (document.getElementById("external-power-status").classList.contains("invalid")) {
+      add("Revise os poderes de outras fontes: " + document.getElementById("external-power-status").textContent, field("poderes_outras_fontes"));
+    }
+    if (!document.getElementById("spell-card").hidden && !T20Rules.spellAttribute(v)) {
+      add("Escolha o atributo usado na CD das magias.", field("magias_atributo"));
+    }
+    document.getElementById("pending-count").textContent = "· " + count;
+    document.getElementById("pending-empty").hidden = count > 0;
   }
   function save() {
     try { localStorage.setItem(key, JSON.stringify(record())); status.textContent = "Salvo neste navegador"; }
@@ -830,6 +918,7 @@
   function validNumbers() {
     var invalid = inputs.find(function (el) { return el.type === "number" && !el.validity.valid; });
     if (invalid) {
+      renderPending();
       var label = invalid.closest("label");
       status.textContent = "Corrija o campo numérico: " + (label ? label.textContent.trim() : invalid.getAttribute("aria-label") || invalid.dataset.field);
       return false;
