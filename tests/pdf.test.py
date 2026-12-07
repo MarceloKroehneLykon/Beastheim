@@ -5,17 +5,19 @@ from pypdf import PdfReader
 
 root = Path(__file__).resolve().parent.parent
 reader = PdfReader(root / "ficha/Beastheim-Ficha-Editavel.pdf")
-assert len(reader.pages) == 4
+assert len(reader.pages) == 5
 form = reader.trailer["/Root"]["/AcroForm"].get_object()
 fields = {str(ref.get_object()["/T"]): ref.get_object() for ref in form["/Fields"]}
-assert len(fields) == 200
+assert len(fields) == 201
 assert fields["urso_pericia"]["/F"] & 2
 assert fields["urso_rotulo"]["/F"] & 2
 assert list(fields["classe"]["/Opt"]) == [
     "Selecione", "Bárbaro", "Paladino", "Guerreiro", "Ladino", "Bardo", "Mago", "Clérigo"
 ]
 outputs = [ref.get_object() for ref in form["/CO"]]
-assert len(outputs) == 81
+assert fields["poder"]["/FT"] == "/Ch"
+assert len(fields["poder"]["/Opt"]) == 22
+assert len(outputs) == 82
 for page in reader.pages:
     widgets = [ref.get_object() for ref in page.get("/Annots", []) if ref.get_object().get("/Subtype") == "/Widget"]
     for i, first in enumerate(widgets):
@@ -35,10 +37,14 @@ const vm = require("node:vm"), assert = require("node:assert/strict");
 let payload = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
 let values = { nivel: "7", classe: "Guerreiro", raca: "Urso", patrono: "Miravelle",
   animal: "Sim", con: "3", des: "4", armadura: "5", limite_dex: "2",
-  urso_pericia: "luta", luta_treino: "Sim", luta_outros: "1" };
+  urso_pericia: "luta", luta_treino: "Sim", luta_outros: "1", poder: "Talento Artístico" };
 let fieldObjects = {};
 let context = {event: {}, display: {visible: 0, hidden: 1}, app: {alert: () => {}}, getField: name => {
-  if (!fieldObjects[name]) fieldObjects[name] = {get value() { return values[name] || ""; }};
+  if (!fieldObjects[name]) fieldObjects[name] = {
+    get value() { return values[name] || ""; },
+    set value(value) { values[name] = value; },
+    setItems(items) { this.items = Array.from(items); values[name] = this.items[0]; }
+  };
   return fieldObjects[name];
 }};
 vm.createContext(context);
@@ -50,13 +56,35 @@ assert.equal(calc("pv_max"), 92);
 assert.equal(calc("pm_max"), 21);
 assert.equal(calc("defesa"), 19);
 assert.equal(calc("luta_total"), 12);
-assert.match(calc("punicao"), /^Nível 5 — Ouro Sagrado:/);
+assert.match(calc("punicao"), /^Ouro Sagrado:/);
+assert.match(calc("poderes_raciais"), /Colosso da Montanha/);
+assert.deepEqual(fieldObjects.poder.items, ["Selecione", "Talento Artístico", "Farsa do Fingidor", "Voz da Civilização"]);
+assert.equal(values.poder, "Talento Artístico");
+values.poder = "Farsa do Fingidor";
+calc("pv_max");
+assert.equal(values.poder, "Farsa do Fingidor");
+values.patrono = "Vexis";
+calc("punicao");
+assert.deepEqual(fieldObjects.poder.items, ["Selecione", "Golpista Divino", "Sorte dos Loucos", "Liberdade Divina"]);
+assert.equal(values.poder, "Selecione");
+for (const [god, options] of Object.entries(context.BEAST_DATA.powers)) {
+  values.patrono = god;
+  calc("punicao");
+  assert.deepEqual(fieldObjects.poder.items, ["Selecione", ...options]);
+  values.poder = options[0];
+  calc("pv_max");
+  assert.equal(values.poder, options[0]);
+}
 values.nivel = "15";
 assert.equal(calc("luta_total"), 18);
 assert.equal(calc("pv_max"), 180);
 assert.equal(fieldObjects.urso_pericia.display, 0);
 values.raca = "Rato";
 assert.equal(calc("des_total"), 7);
+assert.match(calc("poderes_raciais"), /bônus \+2 em Furtividade/);
+assert.equal(calc("furtividade_total"), 16);
+values.animal = "Não";
+assert.equal(calc("furtividade_total"), 14);
 assert.equal(fieldObjects.urso_pericia.display, 1);
 assert.equal(fieldObjects.urso_rotulo.display, 1);
 function valid(name, value) { context.event = {value, rc: true}; vm.runInContext(payload.validators[name], context); return context.event.rc; }

@@ -161,7 +161,8 @@ choice("urso_pericia", "", 473, 330, 84, ["luta", "pontaria"], force_border=Fals
 
 heading("Devoção", 313)
 field("poder_opcoes", "PODERES DISPONÍVEIS", 38, 275, 330, readonly=True, font_size=9)
-field("poder", "PODER ESCOLHIDO", 378, 275, 179)
+all_powers = list(dict.fromkeys(power for choices in data["powers"].values() for power in choices))
+choice("poder", "PODER ESCOLHIDO", 378, 275, 179, all_powers)
 field("punicao", "PUNIÇÃO DIVINA — REFERÊNCIA", 38, 180, 519, height=73, multiline=True, readonly=True, font_size=9)
 field("punicao_nota", "PUNIÇÃO ATIVA / OBSERVAÇÕES", 38, 108, 519, height=48, multiline=True, font_size=10)
 c.showPage()
@@ -190,14 +191,19 @@ for i in range(1, 5):
                                   ("dano", "DANO", 264, 76), ("critico", "CRÍTICO", 348, 60),
                                   ("alcance", "ALCANCE / NOTAS", 416, 141)]:
         field("arma" + str(i) + "_" + name, label, x, y, width)
-heading("Herança e poderes", 443)
-field("habilidades_raca", "HABILIDADES RACIAIS / FORMA ANIMAL", 38, 315, 250, height=105, multiline=True, font_size=9)
-field("habilidades_classe", "HABILIDADES DE CLASSE / PODERES", 307, 315, 250, height=105, multiline=True, font_size=9)
-field("magias", "MAGIAS, CDs E RECURSOS", 38, 155, 250, height=130, multiline=True, font_size=9)
-field("obrigacoes", "OBRIGAÇÕES E RESTRIÇÕES", 307, 155, 250, height=130, multiline=True, font_size=9)
+heading("Poderes da forma animal", 443)
+field("poderes_raciais", "PODERES PREENCHIDOS PELA RAÇA", 38, 254, 519, height=166, multiline=True, readonly=True, font_size=9)
+field("habilidades_raca", "ANOTAÇÕES RACIAIS / FORMA ANIMAL", 38, 100, 519, height=130, multiline=True, font_size=10)
 c.showPage()
 
-header("Equipamento e jornada", 4)
+header("Poderes e magias", 4)
+heading("Herança e poderes", H - 125)
+field("habilidades_classe", "HABILIDADES DE CLASSE / PODERES", 38, 437, 519, height=245, multiline=True, font_size=10)
+field("magias", "MAGIAS, CDs E RECURSOS", 38, 110, 250, height=285, multiline=True, font_size=10)
+field("obrigacoes", "OBRIGAÇÕES E RESTRIÇÕES", 307, 110, 250, height=285, multiline=True, font_size=10)
+c.showPage()
+
+header("Equipamento e jornada", 5)
 heading("Equipamento e jornada", H - 125)
 field("jogador", "JOGADOR", 38, 673, 250)
 field("origem", "ORIGEM", 307, 673, 250)
@@ -224,9 +230,14 @@ writer.clone_document_from_reader(reader)
 doc_js = (HERE / "regras.js").read_text(encoding="utf-8") + "\n" + data_source
 doc_js += "\nfunction beastVisibility(doc) { var race=doc.getField('raca'); var names=['urso_pericia','urso_rotulo'];"
 doc_js += " for (var i=0;i<names.length;i++){var field=doc.getField(names[i]); if(field) field.display = race && race.value === 'Urso' ? display.visible : display.hidden; } }\n"
-doc_js += "\nfunction beastCalculate(doc, key) { beastVisibility(doc); var v = {}; var names = " + json.dumps(list(fields), ensure_ascii=False) + ";"
+doc_js += "\nvar beastPreviousGod = null;\nfunction beastPowers(doc) { var patron = doc.getField('patrono'), power = doc.getField('poder');"
+doc_js += " if (!patron || !power) return; var god=String(patron.value); if (god === beastPreviousGod) return; beastPreviousGod=god;"
+doc_js += " var options=BEAST_DATA.powers[god] || [], previous=String(power.value), chosen='Selecione';"
+doc_js += " for (var i=0;i<options.length;i++) if (options[i] === previous) chosen=previous;"
+doc_js += " power.setItems(['Selecione'].concat(options)); power.value=chosen; }\n"
+doc_js += "\nfunction beastCalculate(doc, key) { beastVisibility(doc); beastPowers(doc); var v = {}; var names = " + json.dumps(list(fields), ensure_ascii=False) + ";"
 doc_js += " for (var i=0;i<names.length;i++){var f=doc.getField(names[i]); if(f) v[names[i]]=f.value;}"
-doc_js += " return Beast.calculate(v, BEAST_DATA)[key]; }\nbeastVisibility(this); if (this.calculateNow) this.calculateNow();\n"
+doc_js += " return Beast.calculate(v, BEAST_DATA)[key]; }\nbeastVisibility(this); beastPowers(this); if (this.calculateNow) this.calculateNow();\n"
 writer.add_open_action(JavaScript(doc_js))
 acro = writer._root_object["/AcroForm"].get_object()
 references = {}

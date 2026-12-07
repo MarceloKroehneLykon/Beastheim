@@ -51,12 +51,12 @@ assert.equal(animal.pm_max, 21);
 assert.equal(animal.defesa, 19);
 assert.equal(animal.luta_total, 11);
 assert.equal(animal.desloc_total, 10.5);
-assert.match(animal.punicao, /^Nível 5 — Ouro Sagrado:/);
+assert.match(animal.punicao, /^Ouro Sagrado:/);
 const sheep = Beast.calculate({ raca: "Ovelha", animal: "Sim", con: 2, des: 1 }, data);
 assert.equal(sheep.defesa, 13);
 assert.equal(sheep.fortitude_total, 5);
 assert.equal(sheep.reflexos_total, 3);
-assert.equal(Beast.calculate({ raca: "Ovelha", patrono: "Aureon" }, data).punicao.startsWith("Nível 0 — Sem consequência"), true);
+assert.equal(Beast.calculate({ raca: "Ovelha", patrono: "Aureon" }, data).punicao.startsWith("Sem consequência:"), true);
 assert.equal(Beast.calculate({ raca: "Ovelha", patrono: "Lânis" }, data).punicao, "Mesmo criador: sem punição divina.");
 for (const [race, [realm, creator]] of Object.entries(Beast.races)) {
   for (const god of Object.keys(data.powers)) {
@@ -65,4 +65,34 @@ for (const [race, [realm, creator]] of Object.entries(Beast.races)) {
   }
 }
 assert.equal(Object.values(data.powers).every(powers => powers.length === 3), true);
+const expectedPowers = {
+  "Leão": ["Ataques em Cone", "Guardião da Matilha", "Limite de Vigor"],
+  "Rato": ["Mestre da Infiltração", "Mordida Pestilenta", "Roedor Implacável"],
+  "Ovelha": ["Lã Protetora", "Absorção Arcana"],
+  "Lobo": ["Sentidos de Caçador", "Poder das Quatro Luas", "Lua Nova", "Lua Crescente", "Lua Minguante", "Lua Cheia"],
+  "Urso": ["Colosso da Montanha", "Investida Obstinada"],
+  "Gato": ["Presença Hipnótica", "Beleza Felina", "Queda Suave"],
+  "Morcego": ["Predador Noturno", "Mordida Sifão"]
+};
+for (const [race, names] of Object.entries(expectedPowers)) {
+  const result = Beast.calculate({ raca: race }, data).poderes_raciais;
+  for (const name of names) assert.ok(result.includes(name + ":"), race + "/" + name);
+}
+assert.match(Beast.calculate({ raca: "Lobo" }, data).poderes_raciais, /Lua Cheia/);
+assert.match(Beast.calculate({ raca: "Rato" }, data).poderes_raciais, /bônus \+2 em Furtividade/);
+const rat = { raca: "Rato", nivel: 3, des: 1, furtividade_treino: true, penalidade: -1 };
+assert.equal(Beast.calculate(rat, data).furtividade_total, 6);
+assert.equal(Beast.calculate({ ...rat, animal: "Sim" }, data).furtividade_total, 8);
+assert.equal(Beast.calculate({ ...rat, animal: "Não" }, data).furtividade_total, 6);
+assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Não", con: 2, des: 1 }, data).fortitude_total, 3);
+assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Não", con: 2, des: 1 }, data).defesa, 11);
+assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Sim", con: 2, des: 1 }, data).reflexos_total, 3);
+const bearWithoutForm = Beast.calculate({ raca: "Urso", animal: "Não", des: 1, urso_pericia: "luta" }, data);
+const bearWithForm = Beast.calculate({ raca: "Urso", animal: "Sim", des: 1, urso_pericia: "luta" }, data);
+assert.equal(bearWithForm.defesa - bearWithoutForm.defesa, 2);
+assert.equal(bearWithForm.luta_total - bearWithoutForm.luta_total, 2);
+assert.equal(bearWithForm.pontaria_total, bearWithoutForm.pontaria_total);
+const bearRanged = Beast.calculate({ raca: "Urso", animal: "Sim", des: 1, urso_pericia: "pontaria" }, data);
+assert.equal(bearRanged.pontaria_total - bearWithoutForm.pontaria_total, 2);
+assert.equal(bearRanged.luta_total, bearWithoutForm.luta_total);
 console.log("Regras e 49 combinações de devoção verificadas.");
