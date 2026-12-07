@@ -138,7 +138,7 @@
       var input = document.createElement("input"); input.dataset.field = "item_" + itemIndex + "_" + field[0]; input.type = field[2];
       if (field[2] === "number") {
         input.min = "0";
-        input.step = field[0] === "quantidade" ? "1" : "0.1";
+        input.step = field[0] === "quantidade" ? "1" : "any";
         input.value = field[0] === "quantidade" ? "1" : "";
         input.defaultValue = field[0] === "quantidade" ? "1" : "";
       } else input.maxLength = field[0] === "nome" ? 100 : 240;
@@ -161,13 +161,15 @@
     inputs.forEach(function (el) { result[el.dataset.field] = el.type === "checkbox" ? el.checked : el.value; });
     return result;
   }
-  function refreshPowers(selected) {
-    var select = document.getElementById("poder");
+  function refreshPowers(selected, selectedSecond) {
     var powers = BEAST_DATA.powers[document.getElementById("patrono").value] || [];
-    select.replaceChildren();
-    var blank = document.createElement("option"); blank.value = ""; blank.textContent = powers.length ? "Selecione um poder" : "Selecione a deidade"; select.appendChild(blank);
-    powers.forEach(function (power) { var option = document.createElement("option"); option.value = power; option.textContent = power; select.appendChild(option); });
-    if (powers.indexOf(selected) !== -1) select.value = selected;
+    [document.getElementById("poder"), document.getElementById("poder2")].forEach(function (select, index) {
+      var value = index === 0 ? selected : selectedSecond;
+      select.replaceChildren();
+      var blank = document.createElement("option"); blank.value = ""; blank.textContent = powers.length ? "Selecione um poder" : "Selecione a deidade"; select.appendChild(blank);
+      powers.forEach(function (power) { var option = document.createElement("option"); option.value = power; option.textContent = power; select.appendChild(option); });
+      if (powers.indexOf(value) !== -1) select.value = value;
+    });
   }
   function setSelectOptions(select, entries, blankLabel, selected, getLabel) {
     select.replaceChildren();
@@ -276,7 +278,9 @@
     var racialPattern = /•\s*([^:\n]+):/g;
     while ((racialMatch = racialPattern.exec(racialText))) racialPowers.push(racialMatch[1].trim());
     function acquiredPowers() {
-      return racialPowers.concat(originPowers, v.poder ? [v.poder] : [], externalValid, validChoices);
+      var initialDivine = v.poder ? [v.poder] : [];
+      if ((v.classe === "Clérigo" || v.classe === "Paladino") && v.poder2 && v.poder2 !== v.poder) initialDivine.push(v.poder2);
+      return racialPowers.concat(originPowers, initialDivine, externalValid, validChoices);
     }
     function addExternalThrough(choiceLevel) {
       while (externalIndex < external.entries.length && external.entries[externalIndex].level <= choiceLevel) {
@@ -383,9 +387,6 @@
         option.textContent = power.name + (issues.length ? " — " + issues.join("; ") : "");
         entry.select.appendChild(option);
       });
-      addExternalThrough(level);
-      document.getElementById("external-power-status").textContent = external.reasons.join(" ");
-      document.getElementById("external-power-status").classList.toggle("invalid", external.reasons.length > 0);
       var selectedPower = options.find(function (power) { return power.name === selected; });
       entry.detail.hidden = !selectedPower || !T20Rules.specialtyPowers[selectedPower.name];
       entry.spellConfirmation.hidden = !T20Rules.isSpellLearningPower(selected);
@@ -445,6 +446,9 @@
         entry.state.className = "power-state";
       }
     });
+    addExternalThrough(level);
+    document.getElementById("external-power-status").textContent = external.reasons.join(" ");
+    document.getElementById("external-power-status").classList.toggle("invalid", external.reasons.length > 0);
     document.getElementById("class-power-count").textContent = allowed + " escolha(s) permitida(s) · " + selectedCount + " selecionada(s)";
     document.getElementById("class-power-status").textContent = invalidCount
       ? invalidCount + " escolha(s) precisam de correção; seleções sem pré-requisitos válidos não contam para liberar outros poderes."
@@ -454,7 +458,8 @@
   }
   function refresh() {
     var selected = document.getElementById("poder").value;
-    refreshPowers(selected);
+    var selectedSecond = document.getElementById("poder2").value;
+    refreshPowers(selected, selectedSecond);
     refreshRuleSelectors();
     var currentValues = values();
     var pointMode = currentValues.metodo_atributos === "pontos";
@@ -476,6 +481,11 @@
     var training = T20Rules.trainingPlan(currentValues, activePowerSkills);
     syncFixedSkillCheckboxes(training);
     currentValues = values();
+    var hasSecondDivine = currentValues.classe === "Clérigo" || currentValues.classe === "Paladino";
+    document.getElementById("poder2-opcao").hidden = !hasSecondDivine;
+    var duplicateDivine = hasSecondDivine && currentValues.poder && currentValues.poder === currentValues.poder2;
+    document.getElementById("poder2-status").textContent = duplicateDivine
+      ? "Escolha dois poderes concedidos diferentes; a segunda escolha duplicada não está aplicada." : "";
     training = T20Rules.trainingPlan(currentValues, activePowerSkills);
     var originStatus = document.getElementById("origin-status");
     originStatus.textContent = training.origin.reasons.length ? training.origin.reasons.join(" ") :
@@ -624,7 +634,11 @@
   }
   function resetInputs() {
     visibleInventoryRows = 5;
+    activeIncreases = {};
+    activePowerSkills = [];
     inputs.forEach(function (el) {
+      delete el.dataset.autoChecked;
+      el.disabled = false;
       if (el.type === "checkbox") el.checked = false;
       else if (el.tagName === "SELECT") el.selectedIndex = 0;
       else el.value = el.defaultValue;
@@ -639,17 +653,19 @@
       var el = lookup[name], value = data[name];
       if (!el || (el.type === "checkbox" ? typeof value !== "boolean" : typeof value !== "string")) throw new Error("Campo inválido no arquivo: " + name);
       var dynamicSelect = /^(classe_pericia_escolha_|origem_beneficio_|poder_classe_)/.test(name);
-      if (el.tagName === "SELECT" && name !== "poder" && name !== "origem" && !dynamicSelect && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) throw new Error("Opção inválida: " + name);
+      if (el.tagName === "SELECT" && name !== "poder" && name !== "poder2" && name !== "origem" && !dynamicSelect && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) throw new Error("Opção inválida: " + name);
       if (name === "origem" && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) legacyOrigin = value;
       if (el.type === "number") {
         var probe = el.cloneNode(); probe.value = value;
         if ((value !== "" && probe.value !== value) || !probe.validity.valid) throw new Error("Número inválido: " + name);
       }
     });
-    if (data.poder && (!BEAST_DATA.powers[data.patrono] || BEAST_DATA.powers[data.patrono].indexOf(data.poder) < 0)) throw new Error("Poder incompatível com a deidade.");
+    if ([data.poder, data.poder2].some(function (power) {
+      return power && (!BEAST_DATA.powers[data.patrono] || BEAST_DATA.powers[data.patrono].indexOf(power) < 0);
+    })) throw new Error("Poder incompatível com a deidade.");
     resetInputs();
     inputs.forEach(function (el) {
-      if (Object.prototype.hasOwnProperty.call(data, el.dataset.field) && el.dataset.field !== "poder") {
+      if (Object.prototype.hasOwnProperty.call(data, el.dataset.field) && el.dataset.field !== "poder" && el.dataset.field !== "poder2") {
         if (el.type === "checkbox") el.checked = data[el.dataset.field];
         else if (el.dataset.field === "origem" && legacyOrigin) el.value = "";
         else {
@@ -667,7 +683,7 @@
       });
     }
     if (legacyOrigin && lookup.origem_obs && !data.origem_obs) lookup.origem_obs.value = legacyOrigin;
-    refreshPowers(data.poder || "");
+    refreshPowers(data.poder || "", data.poder2 || "");
     refresh();
   }
   function load(data) {

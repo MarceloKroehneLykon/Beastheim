@@ -122,6 +122,22 @@ const beyondMaximum = Beast.calculate({
 }, data);
 assert.match(beyondMaximum.carga_status, /limite absoluto/);
 assert.equal(Beast.calculate({ for: -2 }, data).carga_limite, 8);
+const fractionalLoad = Beast.calculate({
+  for: 0, item_1_quantidade: "39", item_1_peso: "0.25",
+  item_2_quantidade: "1", item_2_peso: "0.25"
+}, data);
+assert.equal(fractionalLoad.item_1_subtotal, 9.75);
+assert.equal(fractionalLoad.carga_total, 10);
+assert.doesNotMatch(fractionalLoad.carga_status, /Sobrecarregado/);
+const fractionalOverload = Beast.calculate({
+  for: 0, item_1_quantidade: "41", item_1_peso: "0.25"
+}, data);
+assert.equal(fractionalOverload.carga_total, 10.25);
+assert.match(fractionalOverload.carga_status, /Sobrecarregado/);
+assert.equal(Beast.calculate({
+  item_1_quantidade: "1", item_1_peso: "0.1",
+  item_2_quantidade: "1", item_2_peso: "0.2"
+}, data).carga_total, 0.3);
 
 const t20Context = { Beast };
 vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_dados.js", "utf8"), t20Context);

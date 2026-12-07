@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css?v=historico-1">
-  <script defer src="dados.js"></script>
-  <script defer src="regras_t20_dados.js?v=historico-1"></script>
-  <script defer src="regras.js"></script>
-  <script defer src="regras_t20.js?v=historico-1"></script>
-  <script defer src="ficha.js?v=historico-1"></script>
+  <link rel="stylesheet" href="estilo.css?v=correcoes-2">
+  <script defer src="dados.js?v=correcoes-2"></script>
+  <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
+  <script defer src="regras.js?v=correcoes-2"></script>
+  <script defer src="regras_t20.js?v=correcoes-2"></script>
+  <script defer src="ficha.js?v=correcoes-2"></script>
 </head>
 <body>
 <div class="page">
@@ -97,9 +97,11 @@
     <section class="panel faith-panel"><div class="section-title"><span>03</span><div><h2>Devoção &amp; forma animal</h2><p>Os dons e as consequências de sua fé.</p></div></div>
       <div class="divine">
         <label>Poder concedido<select data-field="poder" id="poder"><option value="">Selecione a deidade</option></select></label>
+        <label id="poder2-opcao" hidden>Segundo poder concedido (Clérigo ou Paladino)<select data-field="poder2" id="poder2"><option value="">Selecione a deidade</option></select></label>
         <label>Forma animal ativa<select data-field="animal"><option value="Não">Não</option><option value="Sim">Sim</option></select></label>
         <label id="urso-opcao" hidden>Urso: bônus de ataque em<select data-field="urso_pericia"><option value="">Selecione</option><option value="luta">Luta</option><option value="pontaria">Pontaria</option></select></label>
       </div>
+      <p id="poder2-status" class="rule-status invalid" aria-live="polite"></p>
       <div class="curse"><span class="overline">Punição divina · referência da tabela</span><p data-output-text="punicao">Selecione raça e deidade.</p>
         <label>Estado / observações da punição<textarea data-field="punicao_nota" rows="2" placeholder="Registre gatilhos, efeitos ativos ou decisão da mesa"></textarea></label>
       </div>
