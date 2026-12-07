@@ -150,7 +150,16 @@
       <div class="class-powers">
         <div class="class-powers-heading"><h3>Poderes de classe</h3><span id="class-power-count" aria-live="polite"></span></div>
         <p class="hint">Cada escolha corresponde a um nível, a partir do 2º. Para conferir pré-requisitos, preencha os atributos totais, perícias, proficiências e magias que possuía naquele nível e marque o histórico como conferido. Separe os nomes com vírgulas. Para poderes repetíveis, registre a escolha específica e confira seus efeitos manualmente.</p>
-        <p class="hint">Poderes da Tormenta: a ficha verifica os poderes de classe anteriores, mas não conta poderes vindos de outras fontes nem aplica perda de Carisma e outros efeitos. Confira e registre-os manualmente.</p>
+        <p class="hint">Poderes de outras fontes devem ser conferidos com o mestre antes de registrá-los. Use uma linha por poder: <strong>nível | nome | escolha específica</strong> (a escolha é necessária apenas para poderes repetíveis). No mesmo nível, eles são considerados anteriores ao poder de classe.</p>
+        <label>Histórico de poderes de outras fontes
+          <textarea data-field="poderes_outras_fontes" rows="3" placeholder="1 | Antenas&#10;3 | Foco em Perícia | Cura"></textarea>
+        </label>
+        <p id="external-power-status" class="rule-status" aria-live="polite"></p>
+        <label>Empunhadura Rubra ativa
+          <select data-field="empunhadura_rubra"><option>Não</option><option>Sim</option></select>
+        </label>
+        <p id="tormenta-status" class="rule-status" aria-live="polite"></p>
+        <p id="tormenta-effects" class="tormenta-effects"></p>
         <div id="class-power-choices"></div>
         <p id="class-power-status" class="rule-status" aria-live="polite"></p>
       </div>

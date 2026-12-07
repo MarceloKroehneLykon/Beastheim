@@ -179,3 +179,4 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .load-cards span, .load-cards strong, .load-cards > p { color: #111; }
   .inventory-heading button { display: none; }
 }
+.tormenta-effects { white-space: pre-line; }
