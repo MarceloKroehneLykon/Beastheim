@@ -192,7 +192,17 @@
   function values() {
     var result = {};
     inputs.forEach(function (el) { result[el.dataset.field] = el.type === "checkbox" ? el.checked : el.value; });
+    result.nivel = String(Beast.levelFromExperience(result.xp));
+    document.querySelector('[data-field="nivel"]').value = result.nivel;
     return result;
+  }
+  function experienceStatus(experience) {
+    var xp = Math.max(0, Math.floor(Number(experience) || 0));
+    var level = Beast.levelFromExperience(xp);
+    if (level === 20) return "Nível máximo (20) alcançado; XP excedente não aumenta o nível.";
+    var next = Beast.experienceForLevel(level + 1);
+    return "Nível " + level + " · próximo nível em " + next.toLocaleString("pt-BR")
+      + " XP (" + (next - xp).toLocaleString("pt-BR") + " XP restantes).";
   }
   function refreshPowers(selected, selectedSecond) {
     var powers = BEAST_DATA.powers[document.getElementById("patrono").value] || [];
@@ -575,6 +585,7 @@
     refreshPowers(selected, selectedSecond);
     refreshRuleSelectors();
     var currentValues = values();
+    document.getElementById("xp-level-status").textContent = experienceStatus(currentValues.xp);
     var pointMode = currentValues.metodo_atributos === "pontos";
     var pointStatus = T20Rules.attributePoints(currentValues);
     document.getElementById("attribute-buy-info").hidden = !pointMode;
@@ -887,12 +898,17 @@
         return chosen === id || (id === "oficio" && chosen === T20Rules.skillId("Ofício (" + currentValues.oficio_nome + ")"));
       });
       var sources = [];
+      var skillBonuses = Beast.racialSkillBonuses(currentValues, id);
       if (classFixed) sources.push("classe");
       if (isOrigin) sources.push("origem");
       if (isPower) sources.push(id === "enganacao" && lineageTraining.indexOf(id) !== -1 ? "linhagem" : "poder");
-      label.textContent = training.fixed.indexOf(id) !== -1
+      var trainingSource = training.fixed.indexOf(id) !== -1
         ? "Automática: " + (sources.join(", ") || "treinamento")
         : classRule ? classRule.classSkills.indexOf(id) !== -1 ? "Lista da classe" : "Fora da classe: Inteligência / extras" : "";
+      var bonusSource = skillBonuses.map(function (source) {
+        return source.power + ": +" + source.bonus + " (forma animal)";
+      }).join(", ");
+      label.textContent = [trainingSource, bonusSource].filter(Boolean).join(" · ");
     });
     trainingStatus.textContent = training.reasons.length
       ? training.reasons.join(" ")
@@ -1097,6 +1113,10 @@
   }
   function apply(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Arquivo de personagem inválido.");
+    data = Object.assign({}, data);
+    if (!Object.prototype.hasOwnProperty.call(data, "xp")) {
+      data.xp = String(Beast.experienceForLevel(data.nivel));
+    }
     var lookup = {};
     var legacyOrigin = "";
     inputs.forEach(function (el) { lookup[el.dataset.field] = el; });

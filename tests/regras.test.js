@@ -15,6 +15,14 @@ for (const [classe, [initial, progression, mana]] of Object.entries(Beast.classe
   }
 }
 assert.equal(Beast.calculate({ classe: "Mago", nivel: 3, con: -10 }, data).pv_max, 3);
+for (const [xp, level] of [
+  [0, 1], [999, 1], [1000, 2], [2999, 2], [3000, 3],
+  [189999, 19], [190000, 20], [250000, 20]
+]) assert.equal(Beast.levelFromExperience(xp), level, String(xp));
+assert.equal(Beast.experienceForLevel(1), 0);
+assert.equal(Beast.experienceForLevel(2), 1000);
+assert.equal(Beast.experienceForLevel(20), 190000);
+assert.equal(Beast.experienceForLevel(25), 190000);
 for (const [nivel, bonus] of [[1, 2], [6, 2], [7, 4], [14, 4], [15, 6], [20, 6]]) {
   const r = Beast.calculate({ nivel, des: 3, acrobacia_treino: true, acrobacia_outros: 1, penalidade: -2 }, data);
   assert.equal(r.acrobacia_total, Math.floor(nivel / 2) + 3 + bonus + 1 - 2);
@@ -87,6 +95,14 @@ assert.equal(Beast.calculate({ ...rat, animal: "Não" }, data).furtividade_total
 assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Não", con: 2, des: 1 }, data).fortitude_total, 3);
 assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Não", con: 2, des: 1 }, data).defesa, 11);
 assert.equal(Beast.calculate({ raca: "Ovelha", animal: "Sim", con: 2, des: 1 }, data).reflexos_total, 3);
+assert.deepEqual(Beast.racialSkillBonuses({ raca: "Rato", animal: "Sim" }, "furtividade"),
+  [{ power: "Mestre da Infiltração", bonus: 2 }]);
+assert.deepEqual(Beast.racialSkillBonuses({ raca: "Rato", animal: "Não" }, "furtividade"), []);
+assert.deepEqual(Beast.racialSkillBonuses({ raca: "Ovelha", animal: "Sim" }, "fortitude"),
+  [{ power: "Lã Protetora", bonus: 2 }]);
+assert.deepEqual(Beast.racialSkillBonuses({ raca: "Urso", animal: "Sim", urso_pericia: "pontaria" }, "pontaria"),
+  [{ power: "Colosso da Montanha", bonus: 2 }]);
+assert.deepEqual(Beast.racialSkillBonuses({ raca: "Urso", animal: "Sim", urso_pericia: "pontaria" }, "luta"), []);
 const bearWithoutForm = Beast.calculate({ raca: "Urso", animal: "Não", des: 1, urso_pericia: "luta" }, data);
 const bearWithForm = Beast.calculate({ raca: "Urso", animal: "Sim", des: 1, urso_pericia: "luta" }, data);
 assert.equal(bearWithForm.defesa - bearWithoutForm.defesa, 2);

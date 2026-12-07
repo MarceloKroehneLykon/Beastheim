@@ -57,9 +57,11 @@
         <label>Nome do personagem<input data-field="nome" maxlength="100"></label>
         <label>Raça / forma animal<select data-field="raca" id="raca"><option value="">Selecione</option></select></label>
         <label>Classe<select data-field="classe" id="classe"><option value="">Selecione</option></select></label>
-        <label>Nível<input data-field="nivel" type="number" min="1" max="20" step="1" value="1" required></label>
+        <label>XP total<input data-field="xp" type="number" min="0" step="1" value="0" required></label>
+        <label>Nível calculado<input data-field="nivel" type="number" min="1" max="20" step="1" value="1" readonly></label>
         <label>Deidade cultuada<select data-field="patrono" id="patrono"><option value="">Selecione</option></select></label>
       </div>
+      <p id="xp-level-status" class="hint" aria-live="polite"></p>
       <div id="arcanist-options" class="choice-card" hidden>
         <label>Caminho do Arcanista
           <select data-field="magias_caminho"><option value="Mago">Mago</option><option value="Bruxo">Bruxo</option><option value="Feiticeiro">Feiticeiro</option></select>
@@ -177,7 +179,7 @@
       </div>
     </section>
     <section class="panel skills-panel" data-creation-step="2"><div class="section-title"><span>04</span><div><h2>Perícias &amp; resistências</h2></div></div>
-      <p class="hint">Total = metade do nível + atributo + treino + outros + penalidade aplicável. † apenas treinada · * penalidade de armadura. Informe a especialidade principal no campo Ofício 1; outras especialidades de origem ou poderes aparecem abaixo sem modificadores específicos.</p>
+      <p class="hint">Total = metade do nível + atributo + treino + outros + bônus raciais ativos + penalidade aplicável. † apenas treinada · * penalidade de armadura. Bônus de perícias de poderes raciais são aplicados na forma animal e identificados abaixo; não os repita em “Outros”.</p>
       <div class="choice-card" aria-labelledby="skill-options-title">
         <h3 id="skill-options-title">Escolhas de perícias</h3>
         <p id="skill-options-class" class="hint"></p>
@@ -203,7 +205,7 @@
       <label>Poderes da forma animal · preenchidos pela raça
         <textarea id="poderes-raciais" data-output="poderes_raciais" readonly rows="4" placeholder="Escolha uma raça para consultar seus poderes."></textarea>
       </label>
-      <p class="hint">Esses poderes são aplicáveis à forma animal. Use o campo de anotações para efeitos e decisões da mesa.</p>
+      <p class="hint">Esses poderes são aplicáveis à forma animal. Bônus numéricos de perícias são somados automaticamente e identificados na tabela; os demais efeitos ainda podem exigir controle manual.</p>
       <label>Habilidades de classe desbloqueadas por nível
         <textarea id="habilidades-classe-auto" data-output="habilidades_classe_auto" readonly rows="5" placeholder="Escolha uma classe para consultar a progressão."></textarea>
       </label>
@@ -264,8 +266,6 @@
         </div>
         <p id="spell-cd-status" class="hint" aria-live="polite"></p>
         <p id="arcanist-spell-progress" class="hint" aria-live="polite"></p>
-        <div id="wizard-spell-preparation" hidden>
-          <label>Magias memorizadas do Mago (uma por linha)<textarea data-field="arcano_memorizadas" rows="4"></textarea></label>
         <div id="bard-school-choices" hidden>
           <p>O Bardo escolhe três escolas de magia para sua lista.</p>
           <div class="spell-controls">
@@ -292,6 +292,8 @@
           <p class="hint">Informe os limites da habilidade ou fonte adicional; efeitos não catalogados ainda exigem conferência com o mestre.</p>
         </div>
         <p id="spell-selection-validation" class="rule-status" aria-live="polite"></p>
+        <div id="wizard-spell-preparation" hidden>
+          <label>Magias memorizadas do Mago (uma por linha)<textarea data-field="arcano_memorizadas" rows="4"></textarea></label>
           <p id="wizard-spell-status" class="hint" aria-live="polite"></p>
         </div>
         <div id="witch-focus" hidden>
