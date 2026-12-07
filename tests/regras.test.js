@@ -289,6 +289,58 @@ assert.equal(T20.prerequisiteStatus(destiny, { ...warriorContext, nivel: 5 }).va
 assert.equal(T20.prerequisiteStatus(destiny, { ...warriorContext, nivel: 6 }).valid, true);
 assert.equal(T20.powerChoiceStatus({ name: "Sortudo", requirements: "" }, warriorContext, ["sortudo"]).valid, false);
 assert.equal(T20.powerChoiceStatus({ name: "Sortudo", requirements: "" }, warriorContext, []).valid, true);
+const weaponSpecialty = { name: "Especialização em Arma", requirements: "" };
+assert.equal(T20.powerChoiceStatus(weaponSpecialty, warriorContext, [], "").valid, false);
+assert.equal(T20.powerChoiceStatus(weaponSpecialty, warriorContext, [{ name: weaponSpecialty.name, choice: "Espada longa" }], "espada longa").valid, false);
+assert.equal(T20.powerChoiceStatus(weaponSpecialty, warriorContext, [{ name: weaponSpecialty.name, choice: "Espada longa" }], "Machado de batalha").valid, true);
+assert.equal(T20.powerChoiceStatus(weaponSpecialty, warriorContext, [], "Arma inventada").valid, false);
+assert.equal(T20.powerChoiceStatus({ name: "Golpe Pessoal" }, warriorContext, [], "Golpe").valid, false);
+const weaponFocus = { name: "Foco em Arma", requirements: "Proficiência com a arma" };
+assert.equal(T20.powerChoiceStatus(weaponFocus, { ...warriorContext, proficiencies: [] }, [], "Adaga").valid, true);
+assert.equal(T20.powerChoiceStatus(weaponFocus, { ...warriorContext, proficiencies: [] }, [], "Espada longa").valid, false);
+assert.equal(T20.powerChoiceStatus(weaponFocus, { ...warriorContext, proficiencies: ["Armas Marciais"] }, [], "Espada longa").valid, true);
+assert.equal(T20.powerChoiceStatus(weaponFocus, { ...warriorContext, proficiencies: ["Armas Marciais"] }, [], "Katana").valid, false);
+const proficiencyPower = { name: "Proficiência", requirements: "" };
+assert.equal(T20.powerChoiceStatus(proficiencyPower, warriorContext, [], "machado").valid, false);
+assert.equal(T20.powerChoiceStatus(proficiencyPower, warriorContext, [], "armas exóticas").valid, false);
+assert.equal(T20.powerChoiceStatus(proficiencyPower, { ...warriorContext, proficiencies: ["Armas Marciais"] }, [], "armas exóticas").valid, true);
+assert.equal(T20.powerChoiceStatus(proficiencyPower, { ...warriorContext, proficiencies: ["Escudos"] }, [], "escudos").valid, false);
+const focusSkill = { name: "Foco em Perícia", requirements: "" };
+assert.equal(T20.powerChoiceStatus(focusSkill, { ...warriorContext, trained: ["cura"] }, [], "Cura").valid, true);
+assert.equal(T20.powerChoiceStatus(focusSkill, { ...warriorContext, trained: ["luta"] }, [], "Luta").valid, false);
+assert.equal(T20.powerChoiceStatus(focusSkill, warriorContext, [], "Cura").valid, false);
+const focusSpell = { name: "Foco em Magia", requirements: "Magias" };
+assert.equal(T20.powerChoiceStatus(focusSpell, { ...warriorContext, features: ["Magias"], spells: ["Luz"] }, [], "Luz").valid, true);
+assert.equal(T20.powerChoiceStatus(focusSpell, { ...warriorContext, features: ["Magias"], spells: [] }, [], "Luz").valid, false);
+const wings = t20Context.T20_DATA.generalTormenta.find(power => power.name === "Asas Insetoides");
+assert.equal(T20.powerChoiceStatus(wings, { ...warriorContext, tormentaCount: 3 }, []).valid, false);
+assert.equal(T20.powerChoiceStatus(wings, { ...warriorContext, tormentaCount: 4 }, []).valid, true);
+const swarm = t20Context.T20_DATA.generalTormenta.find(power => power.name === "Legião Aberrante");
+assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3, powers: [] }, []).valid, false);
+assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3, powers: ["Anatomia Insana"] }, []).valid, true);
+for (const [powers, penalty] of [
+  [[], 0], [["Antenas"], 1], [["Antenas", "Carapaça"], 1],
+  [["Antenas", "Carapaça", "Mãos Membranosas"], 2],
+  [["Antenas", "Carapaça", "Mãos Membranosas", "Olhos Vermelhos"], 2],
+  [["Antenas", "antenas"], 1]
+]) assert.equal(T20.tormentaPenalty(powers), penalty);
+const tormentaValues = { classe: "Bardo", nivel: 3, car: 3, empunhadura_rubra: "Sim" };
+const tormentaPowers = ["Antenas", "Carapaça", "Empunhadura Rubra"];
+const tormentaBase = Beast.calculate({ ...tormentaValues, car: 1 }, data);
+const tormentaEffect = T20.applyTormentaEffects(tormentaValues, T20.applyClassEffects(tormentaValues, tormentaBase, []), tormentaPowers);
+assert.equal(tormentaEffect.car_total, 1);
+assert.equal(tormentaEffect.diplomacia_total, tormentaBase.diplomacia_total);
+assert.equal(tormentaEffect.pm_max, 13);
+assert.equal(tormentaEffect.defesa, tormentaBase.defesa + 2);
+assert.equal(tormentaEffect.percepcao_total, tormentaBase.percepcao_total + 2);
+assert.equal(tormentaEffect.luta_total, tormentaBase.luta_total + 2);
+assert.equal(T20.applyTormentaEffects({ ...tormentaValues, empunhadura_rubra: "Não" }, tormentaBase, tormentaPowers).luta_total, tormentaBase.luta_total);
+assert.equal(T20.tormentaSummary(["Pele Corrompida", "Antenas", "Carapaça"]).some(s => s.includes("redução 4")), true);
+const external = T20.externalPowerPlan("1 | Antenas\n3 | Esquiva\n2 | Foco em Perícia | Cura", 3, "Guerreiro", "Aureon", data);
+assert.deepEqual(Array.from(external.entries, e => e.name), ["Antenas", "Foco em Perícia", "Esquiva"]);
+assert.equal(external.reasons.length, 0);
+assert.equal(T20.externalPowerPlan("4 | Antenas\n1 | Poder inventado\n1 | Foco em Perícia", 3, "Guerreiro", "Aureon", data).reasons.length, 3);
+assert.equal(T20.externalPowerPlan("1 | Fúria Divina", 1, "Guerreiro", "Aureon", data).reasons.length, 1);
 const throwPower = t20Context.T20_DATA.generalCombat.find(power => power.name === "Arremesso Potente");
 assert.equal(T20.prerequisiteStatus(throwPower, { ...warriorContext, attributes: { for: 1 } }).valid, false);
 assert.equal(T20.prerequisiteStatus(throwPower, { ...warriorContext, attributes: { for: 1 }, powers: ["Estilo de Arremesso"] }).valid, true);

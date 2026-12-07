@@ -76,8 +76,26 @@
     var powerBlank = document.createElement("option"); powerBlank.value = ""; powerBlank.textContent = "Selecione um poder"; powerSelect.appendChild(powerBlank);
     powerLabel.appendChild(powerSelect);
     var powerState = document.createElement("span"); powerState.className = "power-state"; powerState.setAttribute("aria-live", "polite");
-    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); classPowerContainer.appendChild(powerRow);
-    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, index: powerIndex });
+    var detailLabel = document.createElement("label"); detailLabel.hidden = true; detailLabel.textContent = "Escolha para este poder";
+    var detailInput = document.createElement("input"); detailInput.type = "text"; detailInput.maxLength = 100;
+    detailInput.dataset.field = "poder_detalhe_" + powerIndex; detailLabel.appendChild(detailInput);
+    var history = document.createElement("details"); history.className = "power-history no-print";
+    var summary = document.createElement("summary"); summary.textContent = "Histórico no " + (powerIndex + 1) + "º nível"; history.appendChild(summary);
+    attributes.forEach(function (item) {
+      var label = document.createElement("label"); label.textContent = item[1] + " total";
+      var field = document.createElement("input"); field.type = "number"; field.dataset.field = "historico_" + powerIndex + "_" + item[0];
+      label.appendChild(field); history.appendChild(label);
+    });
+    [["treinos", "Perícias treinadas (separadas por vírgula)"], ["proficiencias", "Proficiências (separadas por vírgula)"], ["magias", "Magias conhecidas (separadas por vírgula)"]].forEach(function (item) {
+      var label = document.createElement("label"); label.textContent = item[1];
+      var field = document.createElement("input"); field.type = "text"; field.dataset.field = "historico_" + powerIndex + "_" + item[0];
+      label.appendChild(field); history.appendChild(label);
+    });
+    var historyLabel = document.createElement("label"); historyLabel.textContent = "Histórico conferido";
+    var historyCheck = document.createElement("input"); historyCheck.type = "checkbox"; historyCheck.dataset.field = "historico_" + powerIndex + "_confirmado";
+    historyLabel.appendChild(historyCheck); history.appendChild(historyLabel);
+    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); powerRow.appendChild(detailLabel); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
+    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, detail: detailLabel, index: powerIndex });
   }
   var weapons = document.getElementById("weapons");
   for (var i = 1; i <= 4; i++) {
@@ -194,7 +212,7 @@
     var level = Math.max(1, Math.min(20, Math.floor(Number(v.nivel) || 1)));
     var allowed = T20Rules.classPowerSlots(v.classe, level);
     var classOptions = (T20_DATA.classPowers[v.classe] || []).slice();
-    var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || []);
+    var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || [], T20_DATA.generalTormenta || []);
     var featureData = T20_DATA.classFeatures.find(function (item) { return item.class === v.classe; });
     var automaticFeatures = new Set(featureData ? featureData.features.map(function (feature) { return feature.nome; }) : []);
     classOptions = classOptions.filter(function (power) {
@@ -202,7 +220,59 @@
     });
     var attributes = {};
     ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) { attributes[attribute] = Number(result[attribute + "_total"]) || 0; });
-    var validPowers = [];
+    var validPowers = [], validChoices = [];
+    var originPowers = plan.origin.powers.slice();
+    var originTormentaChoice = [v.origem_beneficio_1, v.origem_beneficio_2].indexOf("poder:Poder da Tormenta (escolha)") !== -1;
+    var originCombatChoice = [v.origem_beneficio_1, v.origem_beneficio_2].indexOf("poder:Poder de combate (escolha)") !== -1;
+    if (originCombatChoice && v.origem_poder_escolhido && !(T20_DATA.generalCombat || []).some(function (power) {
+      return T20Rules.normalize(power.name) === T20Rules.normalize(v.origem_poder_escolhido);
+    })) {
+      originPowers = originPowers.filter(function (name) { return T20Rules.normalize(name) !== T20Rules.normalize(v.origem_poder_escolhido); });
+      document.getElementById("origin-status").textContent += " Escolha um poder de combate válido para a origem; esta escolha não está aplicada.";
+      document.getElementById("origin-status").classList.add("invalid");
+    }
+    if ((originTormentaChoice || v.origem === "Amnésico") && v.origem_poder_escolhido) {
+      var chosenOrigin = T20_DATA.generalTormenta.find(function (power) {
+        return T20Rules.normalize(power.name) === T20Rules.normalize(v.origem_poder_escolhido);
+      });
+      if ((originTormentaChoice && !chosenOrigin) || (chosenOrigin && (chosenOrigin.requirements || chosenOrigin.tormentaMin))) {
+        originPowers = originPowers.filter(function (name) { return T20Rules.normalize(name) !== T20Rules.normalize(v.origem_poder_escolhido); });
+        document.getElementById("origin-status").textContent += " Escolha uma opção da Tormenta sem pré-requisitos para a origem; esta escolha não está aplicada.";
+        document.getElementById("origin-status").classList.add("invalid");
+      } else if (chosenOrigin) {
+        originPowers = originPowers.map(function (name) {
+          return T20Rules.normalize(name) === T20Rules.normalize(chosenOrigin.name) ? chosenOrigin.name : name;
+        });
+      }
+    }
+    var external = T20Rules.externalPowerPlan(v.poderes_outras_fontes, level, v.classe, v.patrono, BEAST_DATA);
+    var externalValid = [], externalIndex = 0;
+    var racialPowers = [];
+    var racialText = BEAST_DATA.racialPowers[v.raca] || "", racialMatch;
+    var racialPattern = /•\s*([^:\n]+):/g;
+    while ((racialMatch = racialPattern.exec(racialText))) racialPowers.push(racialMatch[1].trim());
+    function acquiredPowers() {
+      return racialPowers.concat(originPowers, v.poder ? [v.poder] : [], externalValid, validChoices);
+    }
+    function addExternalThrough(choiceLevel) {
+      while (externalIndex < external.entries.length && external.entries[externalIndex].level <= choiceLevel) {
+        var entry = external.entries[externalIndex++];
+        var duplicate = acquiredPowers().some(function (old) {
+          var name = typeof old === "string" ? old : old.name;
+          var detail = typeof old === "string" ? "" : old.choice;
+          if (T20Rules.normalize(name) !== T20Rules.normalize(entry.name)) return false;
+          return !T20Rules.repeatablePowers[entry.name] || !detail || T20Rules.normalize(detail) === T20Rules.normalize(entry.choice);
+        });
+        var tormenta = T20_DATA.generalTormenta.find(function (power) { return power.name === entry.name; });
+        var previous = acquiredPowers().map(function (item) { return typeof item === "string" ? item : item.name; });
+        var priorCount = T20Rules.tormentaNames(previous).length;
+        var requiredPower = tormenta && tormenta.requirements;
+        if (duplicate) external.reasons.push("Linha " + entry.line + ": poder ou escolha já obtido.");
+        else if (tormenta && ((tormenta.tormentaMin || 0) > priorCount || (requiredPower && previous.indexOf(requiredPower) === -1))) {
+          external.reasons.push("Linha " + entry.line + ": faltam poderes anteriores da Tormenta ou o poder exigido.");
+        } else externalValid.push(entry);
+      }
+    }
     var knownSpells = String(v.magias || "").split(/[\n,;]+/).map(function (spell) {
       return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
     }).filter(Boolean);
@@ -226,15 +296,39 @@
       entry.select.replaceChildren();
       var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione um poder"; entry.select.appendChild(blank);
       var choiceLevel = entry.index + 1;
+      addExternalThrough(Math.min(choiceLevel, level));
       var features = featureData ? featureData.features.filter(function (feature) { return feature.nivel <= choiceLevel; }).map(function (feature) { return feature.nome; }) : [];
+      var historyPrefix = "historico_" + entry.index + "_";
+      var confirmed = v[historyPrefix + "confirmado"] === true;
+      var historicalAttributes = {}, historyMissing = [];
+      ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) {
+        var value = v[historyPrefix + attribute];
+        if (value === "") historyMissing.push(attribute.toUpperCase());
+        else historicalAttributes[attribute] = Number(value);
+      });
+      function entries(name) {
+        return String(v[historyPrefix + name] || "").split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean);
+      }
+      var historicalSkills = [];
+      entries("treinos").forEach(function (name) {
+        var skill = Beast.skills.find(function (item) {
+          return T20Rules.normalize(item[1]) === T20Rules.normalize(name) || item[0] === T20Rules.normalize(name);
+        });
+        if (skill) historicalSkills.push(skill[0]);
+        else historyMissing.push("perícia desconhecida: " + name);
+      });
+      var historyComplete = confirmed && historyMissing.length === 0;
       var context = {
-        classe: v.classe, nivel: choiceLevel, attributes: attributes, trained: plan.selected,
-        proficiencies: (T20_DATA.classes[v.classe] || {}).proficiencies || [],
-        patrono: v.patrono, powers: validPowers.concat(knownSpells), features: features
+        classe: v.classe, nivel: choiceLevel, attributes: historyComplete ? historicalAttributes : attributes,
+        trained: historyComplete ? historicalSkills : plan.selected,
+        proficiencies: historyComplete ? entries("proficiencias") : (T20_DATA.classes[v.classe] || {}).proficiencies || [],
+        patrono: v.patrono, powers: acquiredPowers().map(function (item) { return typeof item === "string" ? item : item.name; }).concat(historyComplete ? entries("magias") : knownSpells), features: features,
+        spells: historyComplete ? entries("magias") : knownSpells,
+        tormentaCount: T20Rules.tormentaNames(acquiredPowers()).length
       };
-      var acquired = validPowers.concat(plan.origin.powers, v.poder ? [v.poder] : []);
+      var acquired = acquiredPowers();
       options.forEach(function (power) {
-        var status = T20Rules.powerChoiceStatus(power, context, acquired);
+        var status = T20Rules.powerChoiceStatus(power, context, acquired, "", true);
         var option = document.createElement("option");
         option.value = power.name;
         option.disabled = !status.valid && power.name !== selected;
@@ -243,7 +337,11 @@
         option.textContent = power.name + (issues.length ? " — " + issues.join("; ") : "");
         entry.select.appendChild(option);
       });
+      addExternalThrough(level);
+      document.getElementById("external-power-status").textContent = external.reasons.join(" ");
+      document.getElementById("external-power-status").classList.toggle("invalid", external.reasons.length > 0);
       var selectedPower = options.find(function (power) { return power.name === selected; });
+      entry.detail.hidden = !selectedPower || !T20Rules.repeatablePowers[selectedPower.name];
       if (selected && !selectedPower) {
         var missingOption = document.createElement("option"); missingOption.value = selected; missingOption.textContent = selected + " — incompatível com a classe"; missingOption.disabled = true; entry.select.appendChild(missingOption);
       }
@@ -258,7 +356,14 @@
           entry.state.className = "power-state invalid";
           invalidCount++;
         } else {
-          var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired);
+          var selectedDetail = v["poder_detalhe_" + entry.index];
+          var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired, selectedDetail, false);
+          if ((selectedPower.requirements || ["Proficiência", "Foco em Perícia", "Treinamento em Perícia"].indexOf(selectedPower.name) !== -1) && !historyComplete) {
+            selectedStatus.valid = false;
+            selectedStatus.unsupported.push(confirmed && historyMissing.length
+              ? "histórico incompleto: " + historyMissing.join(", ")
+              : "preencha e confirme o histórico do " + choiceLevel + "º nível");
+          }
           if (!selectedStatus.valid) {
             var issues = selectedStatus.missing.map(function (item) { return "falta " + item; })
               .concat(selectedStatus.unsupported.map(function (item) { return "requisito não automatizado: " + item; }));
@@ -266,9 +371,11 @@
             entry.state.className = "power-state invalid";
             invalidCount++;
           } else {
-            entry.state.textContent = "Requisitos atuais atendidos; confira atributos e treinamentos no " + choiceLevel + "º nível.";
+            entry.state.textContent = historyComplete ? "Requisitos conferidos no histórico informado." : "Requisitos de nível e poderes anteriores atendidos.";
+            if (T20Rules.repeatablePowers[selectedPower.name]) entry.state.textContent += " Confira a escolha específica e seus efeitos manualmente.";
             entry.state.className = "power-state valid";
             validPowers.push(selected);
+            validChoices.push({ name: selected, choice: selectedDetail });
           }
         }
       } else {
@@ -281,7 +388,7 @@
       ? invalidCount + " escolha(s) precisam de correção; seleções sem pré-requisitos válidos não contam para liberar outros poderes."
       : "";
     document.getElementById("class-power-status").classList.toggle("invalid", invalidCount > 0);
-    return validPowers;
+    return { classPowers: validPowers, externalPowers: externalValid, allPowers: acquiredPowers() };
   }
   function refresh() {
     var selected = document.getElementById("poder").value;
@@ -312,7 +419,7 @@
     originStatus.textContent = training.origin.reasons.length ? training.origin.reasons.join(" ") :
       currentValues.origem === "Amnésico" ? "Lembranças Graduais é concedido além da perícia e do poder escolhidos pelo mestre." :
       currentValues.origem ? "Escolha dois benefícios: perícias, poderes ou um de cada." : "";
-    if (training.origin.powers.length) originStatus.textContent += " Poderes: " + training.origin.powers.join(", ") + ". Confira pré-requisitos e aplique efeitos manualmente.";
+    if (training.origin.powers.length) originStatus.textContent += " Poderes: " + training.origin.powers.join(", ") + ". Confira pré-requisitos e efeitos não automatizados com o mestre.";
     originStatus.classList.toggle("invalid", training.origin.reasons.length > 0);
     var legacyOriginChoices = [currentValues.origem_pericia_1, currentValues.origem_pericia_2, currentValues.origem_poder].filter(Boolean);
     document.getElementById("origin-legacy").hidden = !legacyOriginChoices.length;
@@ -330,24 +437,36 @@
       : currentValues.classe === "Bardo" && Number(currentValues.bardo_inspiracao) > 0
         ? "O bônus está aplicado às perícias; ajuste os PM atuais manualmente e desative ao terminar a cena."
         : "";
+    var powerPlan = updateClassPowerChoices(currentValues, result, training);
+    var validPowers = powerPlan.classPowers;
+    var effectPowers = validPowers.concat(powerPlan.externalPowers.map(function (power) { return power.name; }));
+    var penalty = T20Rules.tormentaPenalty(powerPlan.allPowers);
+    var adjustedValues = Object.assign({}, currentValues, { car: String((Number(currentValues.car) || 0) - penalty) });
+    result = Beast.calculate(adjustedValues, BEAST_DATA);
     result.habilidades_classe_auto = T20Rules.classFeatures(currentValues.classe, level).join("\n");
-    var validPowers = updateClassPowerChoices(currentValues, result, training);
+    var tormentaCount = T20Rules.tormentaNames(powerPlan.allPowers).length;
+    document.getElementById("tormenta-status").textContent = tormentaCount
+      ? tormentaCount + " poder(es) da Tormenta · Carisma −" + penalty + ". Bônus permanentes aplicados; efeitos condicionais e custos de PM exigem acompanhamento manual."
+        + (result.car_total < -5 ? " Carisma abaixo de −5: personagem torna-se NPC sob controle do mestre." : "")
+      : "";
+    document.getElementById("tormenta-effects").textContent = T20Rules.tormentaSummary(powerPlan.allPowers).join("\n");
     document.getElementById("aura-opcao").hidden = currentValues.classe !== "Paladino";
     document.getElementById("aura-status").textContent = currentValues.classe === "Paladino" && currentValues.aura_sagrada === "Sim"
       ? level < 3 ? "Aura indisponível antes do 3º nível; nenhum bônus foi aplicado."
         : "Aura ativa: Carisma somado às resistências. Ajuste os PM atuais manualmente e desative quando terminar."
       : "";
-    var hasEscape = currentValues.classe === "Ladino" && validPowers.indexOf("Fuga Formidável") !== -1;
+    var hasEscape = currentValues.classe === "Ladino" && effectPowers.indexOf("Fuga Formidável") !== -1;
     document.getElementById("fuga-opcao").hidden = !hasEscape;
     document.getElementById("fuga-status").textContent = hasEscape && currentValues.fuga_formidavel === "Sim"
       ? "Fuga ativa: +3 m de deslocamento e +5 em Acrobacia e Atletismo. Ajuste 1 PM manualmente e desative ao terminar ou ao deixar de fugir."
       : "";
     document.getElementById("tipo-armadura-opcao").hidden = currentValues.classe !== "Bárbaro";
     document.getElementById("tipo-armadura-status").textContent = currentValues.classe === "Bárbaro"
-      && !currentValues.tipo_armadura && validPowers.indexOf("Pele de Ferro") !== -1
+      && !currentValues.tipo_armadura && effectPowers.indexOf("Pele de Ferro") !== -1
       ? "Informe o tipo de armadura para aplicar Pele de Ferro ou Pele de Aço à Defesa."
       : "";
-    result = T20Rules.applyClassEffects(currentValues, result, validPowers);
+    result = T20Rules.applyClassEffects(currentValues, result, effectPowers);
+    result = T20Rules.applyTormentaEffects(currentValues, result, powerPlan.allPowers);
     var trainingStatus = document.getElementById("training-status");
     var classRule = T20_DATA.classes[currentValues.classe];
     document.getElementById("class-training-count").textContent = classRule ? " · " + training.manualCount + "/" + training.allowedManual + " escolhas livres; " + training.otherSelections.length + "/" + training.allowedOther + " fora da classe" : "";
