@@ -24,7 +24,7 @@ powers = {}
 text = (root / "Deuses/deuses.md").read_text(encoding="utf-8")
 for section in re.split(r"(?m)^## ", text)[1:]:
     name = section.split(",", 1)[0].strip()
-    block = section.split("**Poderes disponíveis (escolha 1):**", 1)[1]
+    block = section.split("**Poderes disponíveis:**", 1)[1]
     powers[name] = re.findall(r"(?m)^- (.+)$", block)
 
 racial_powers = {}

@@ -1,6 +1,6 @@
 # Os Sete Deuses
 
-Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um** dos três poderes disponíveis na criação do personagem.
+Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um** dos três poderes disponíveis na criação do personagem. Clérigos e Paladinos escolhem **dois poderes diferentes** da própria divindade.
 
 ## Aureon, o Sol Soberano
 
@@ -12,7 +12,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Deve sempre agir com honra declarada, nunca atacar inimigos desprevenidos ou pelas costas e intervir se presenciar uma injustiça flagrante.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Espada Solar
 - Fulgor Solar
 - Coragem Total
@@ -27,7 +27,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Jamais pode ostentar riquezas públicas ou desperdiçar recursos úteis; deve sempre manter uma rota de fuga ou um plano reserva antes de agir.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Golpista Divino
 - Sorte dos Loucos
 - Liberdade Divina
@@ -42,7 +42,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Não pode desferir o primeiro golpe letal em seres inteligentes e deve oferecer cura ou abrigo a qualquer ferido que peça socorro sem armas em punho.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Aura de Paz
 - Aura Restauradora
 - Cura Gentil
@@ -57,7 +57,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Deve aceitar desafios diretos de força ou liderança dentro de seu grupo e realizar um ritual de uivo ou caça a cada mudança de fase lunar.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Fúria Divina
 - Kiai Divino
 - Poder Oculto
@@ -72,7 +72,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** É proibido fugir de um combate enquanto um aliado ainda estiver em perigo no campo de batalha; deve manter suas armas e armaduras sempre reparadas.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Sangue de Ferro
 - Urro Divino
 - Armas da Ambição
@@ -87,7 +87,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Deve sempre manter a aparência impecável e recusar tarefas consideradas degradantes ou sujas; nunca pode admitir inferioridade artística ou social em público.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Talento Artístico
 - Farsa do Fingidor
 - Voz da Civilização
@@ -102,7 +102,7 @@ Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe **um
 
 **Obrigações e Restrições:** Deve registrar ou preservar todo conhecimento mágico raro que encontrar e jamais revelar os segredos de seu pacto ou grimório a não iniciados.
 
-**Poderes disponíveis (escolha 1):**
+**Poderes disponíveis:**
 - Bênção do Mana
 - Conhecimento Enciclopédico
 - Carícia Sombria
