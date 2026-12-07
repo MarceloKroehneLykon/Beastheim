@@ -978,7 +978,7 @@ var T20_DATA = {
       },
       {
         "name": "Golpe Pessoal",
-        "requirements": "",
+        "requirements": "5º nível de guerreiro",
         "path": ""
       },
       {
