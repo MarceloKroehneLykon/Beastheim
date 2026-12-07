@@ -11,7 +11,7 @@ def clean(text):
 
 
 curses = {}
-for line in (root / "maldicoes.md").read_text(encoding="utf-8").splitlines():
+for line in (root / "Deuses" / "maldicoes.md").read_text(encoding="utf-8").splitlines():
     parts = [clean(part) for part in line.strip("|").split("|")]
     if len(parts) != 5 or not parts[2].isdigit():
         continue

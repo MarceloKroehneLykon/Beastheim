@@ -75,6 +75,21 @@ var Beast = (function () {
     var half = Math.floor(level / 2), training = level < 7 ? 2 : level < 15 ? 4 : 6;
     var dexDefense = v.limite_dex === "" || v.limite_dex == null ? dex : Math.min(dex, number(v.limite_dex));
     var bear = animal && v.raca === "Urso", sheep = animal && v.raca === "Ovelha";
+    var carried = 0;
+    for (var itemIndex = 1; itemIndex <= 20; itemIndex++) {
+      carried += number(v["item_" + itemIndex + "_quantidade"]) * number(v["item_" + itemIndex + "_peso"]);
+    }
+    carried = Math.round(carried * 10) / 10;
+    var carryLimit = Math.max(0, 10 + (totals.for < 0 ? totals.for : totals.for * 2));
+    var carryMaximum = carryLimit * 2;
+    var overloaded = carried > carryLimit;
+    var overMaximum = carried > carryMaximum;
+    var carryPenalty = overloaded ? -5 : 0;
+    var carryStatus = overMaximum
+      ? "Acima do limite absoluto. Reduza itens: não é possível carregar mais que o dobro da capacidade."
+      : overloaded
+        ? "Sobrecarregado: penalidade de armadura −5 e deslocamento −3 m."
+        : "Carga dentro do limite.";
     var out = {
       metade: half,
       reino: race ? race[0] : "",
@@ -83,7 +98,12 @@ var Beast = (function () {
       pv_max: classe ? Math.max(1, classe[0] + con) + (level - 1) * Math.max(1, classe[1] + con) + number(v.pv_extra) + (bear ? 2 * level : 0) : "",
       pm_max: classe ? classe[2] * level + number(v.pm_extra) : "",
       defesa: 10 + dexDefense + number(v.armadura) + number(v.escudo) + number(v.defesa_extra) + (bear || sheep ? 2 : 0),
-      desloc_total: number(v.deslocamento) + number(v.desloc_extra),
+      desloc_total: Math.max(0, number(v.deslocamento) + number(v.desloc_extra) - (overloaded ? 3 : 0)),
+      penalidade_total: number(v.penalidade) + carryPenalty,
+      carga_total: carried,
+      carga_limite: carryLimit,
+      carga_maxima: carryMaximum,
+      carga_status: carryStatus,
       punicao: "",
       poder_opcoes: data.powers[v.patrono] ? data.powers[v.patrono].join(" • ") : "",
       poderes_raciais: data.racialPowers[v.raca] || ""
@@ -106,7 +126,12 @@ var Beast = (function () {
       if (bear && id === v.urso_pericia) racial += 2;
       if (animal && v.raca === "Rato" && id === "furtividade") racial += 2;
       out[id + "_atributo"] = totals[skill[2]];
-      out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) : 0);
+      out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) + carryPenalty : 0);
+    }
+    for (var subtotalIndex = 1; subtotalIndex <= 20; subtotalIndex++) {
+      out["item_" + subtotalIndex + "_subtotal"] = Math.round(
+        number(v["item_" + subtotalIndex + "_quantidade"]) * number(v["item_" + subtotalIndex + "_peso"]) * 10
+      ) / 10;
     }
     return out;
   }

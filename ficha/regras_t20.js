@@ -1,0 +1,286 @@
+var T20Rules = (function () {
+  "use strict";
+  var classLevels = {
+    barbaro: "Bárbaro", bardo: "Bardo", guerreiro: "Guerreiro",
+    ladino: "Ladino", paladino: "Paladino", clerigo: "Clérigo",
+    arcanista: "Mago"
+  };
+  var attributeNames = {
+    for: "for", força: "for", des: "des", destreza: "des",
+    con: "con", constituição: "con", int: "int", inteligência: "int",
+    sab: "sab", sabedoria: "sab", car: "car", carisma: "car"
+  };
+  var skillsByName = {};
+  Beast.skills.forEach(function (skill) {
+    skillsByName[normalize(skill[1])] = skill[0];
+  });
+  skillsByName[normalize("Ofício")] = "oficio";
+
+  function normalize(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function number(value) {
+    var result = Number(value);
+    return isFinite(result) ? result : 0;
+  }
+  function classFeatures(classe, level) {
+    var entries = T20_DATA.classFeatures.find(function (item) { return item.class === classe; });
+    if (!entries) return [];
+    return entries.features.filter(function (feature) { return feature.nivel <= level; })
+      .map(function (feature) {
+        var details = "";
+        var steps = 1 + Math.floor((level - 1) / 4);
+        if (classe === "Bárbaro") {
+          if (feature.nome === "Fúria") {
+            var furySteps = Math.floor((level - 1) / 5);
+            var furyBonus = (2 + furySteps) * (level >= 20 ? 2 : 1);
+            details = " (até +" + furyBonus + " em ataque e dano corpo a corpo; até " + (2 + furySteps) + " PM)";
+          } else if (feature.nome === "Instinto Selvagem") {
+            details = " (+" + (1 + Math.floor((level - 3) / 6)) + " em dano, Percepção e Reflexos)";
+          } else if (feature.nome === "Redução de Dano") {
+            details = " (redução de dano " + Math.min(10, 2 * (1 + Math.floor((level - 5) / 3))) + ")";
+          }
+        } else if (classe === "Guerreiro" && feature.nome === "Ataque Especial") {
+          details = " (até +" + (4 * steps) + " em ataque ou dano; até " + steps + " PM)";
+        } else if (classe === "Bardo" && feature.nome === "Inspiração") {
+          details = " (até +" + steps + " em perícias; até " + (2 * steps) + " PM)";
+        } else if (classe === "Ladino" && feature.nome === "Ataque Furtivo") {
+          details = " (+" + (1 + Math.floor((level - 1) / 2)) + "d6, quando aplicável)";
+        } else if (classe === "Paladino" && feature.nome === "Golpe Divino") {
+          details = " (até +" + steps + "d8, mais Carisma no ataque; até " + (steps + 1) + " PM)";
+        } else if (classe === "Paladino" && feature.nome === "Cura pelas Mãos") {
+          var healingSteps = 1 + Math.floor((level - 2) / 4);
+          details = " (até " + healingSteps + "d8+" + healingSteps + " PV; até " + healingSteps + " PM)";
+        } else if ((classe === "Mago" || classe === "Clérigo") && feature.nome === "Magias") {
+          details = " (até " + steps + "º círculo)";
+        } else if (classe === "Bardo" && feature.nome === "Magias") {
+          details = " (até " + (level < 6 ? 1 : Math.min(4, 2 + Math.floor((level - 6) / 4))) + "º círculo)";
+        }
+        return feature.nivel + "º — " + feature.nome + details;
+      });
+  }
+  function classPowerSlots(classe, level) {
+    if (!T20_DATA.classes[classe]) return 0;
+    return Math.max(0, level - 1);
+  }
+  function applyClassEffects(values, result, validPowers) {
+    var level = Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1)));
+    var out = Object.assign({}, result);
+    var manaAttributes = { "Bardo": "car_total", "Clérigo": "sab_total", "Mago": "int_total", "Paladino": "car_total" };
+    if (manaAttributes[values.classe]) {
+      out.pm_max = Math.max(0, out.pm_max + number(out[manaAttributes[values.classe]]));
+    }
+    if (values.classe === "Bardo") {
+      var inspiration = number(values.bardo_inspiracao);
+      var maxInspiration = 1 + Math.floor((level - 1) / 4);
+      if (inspiration >= 1 && inspiration <= maxInspiration && inspiration === Math.floor(inspiration)) {
+        Beast.skills.forEach(function (skill) { out[skill[0] + "_total"] += inspiration; });
+      }
+    }
+    if (values.classe === "Bárbaro" && level >= 3) {
+      var instinct = 1 + Math.floor((level - 3) / 6);
+      out.percepcao_total += instinct;
+      out.reflexos_total += instinct;
+    }
+    if (values.classe === "Bárbaro" && validPowers.indexOf("Totem Espiritual") !== -1) {
+      out.pm_max += out.sab_total;
+    }
+    if (values.classe === "Bárbaro" && validPowers.indexOf("Fúria da Savana") !== -1) {
+      out.desloc_total = Math.max(0, number(values.deslocamento) + number(values.desloc_extra) + 3
+        - (result.carga_total > result.carga_limite ? 3 : 0));
+    }
+    if (values.classe === "Bárbaro" && (values.tipo_armadura === "nenhuma" || values.tipo_armadura === "leve")) {
+      if (validPowers.indexOf("Pele de Aço") !== -1) out.defesa += 8;
+      else if (validPowers.indexOf("Pele de Ferro") !== -1) out.defesa += 4;
+    }
+    if (values.classe === "Paladino") {
+      var virtues = new Set(validPowers.filter(function (name) { return name.indexOf("Virtude Paladinesca:") === 0; }));
+      out.pm_max += virtues.size * (virtues.size + 1) / 2;
+      if (level >= 3 && values.aura_sagrada === "Sim") {
+        ["fortitude", "reflexos", "vontade"].forEach(function (skill) {
+          out[skill + "_total"] += out.car_total;
+        });
+      }
+    }
+    if (validPowers.indexOf("Vitalidade") !== -1) {
+      out.pv_max += level;
+      out.fortitude_total += 2;
+    }
+    if (validPowers.indexOf("Esquiva") !== -1) {
+      out.defesa += 2;
+      out.reflexos_total += 2;
+    }
+    if (validPowers.indexOf("Saque Rápido") !== -1) {
+      out.iniciativa_total += 2;
+    }
+    if (values.classe === "Ladino" && validPowers.indexOf("Mente Criminosa") !== -1) {
+      out.ladinagem_total += out.int_total;
+      out.furtividade_total += out.int_total;
+    }
+    if (values.classe === "Ladino" && validPowers.indexOf("Sombra") !== -1) {
+      out.furtividade_total += 2;
+    }
+    if (values.classe === "Ladino" && validPowers.indexOf("Gatuno") !== -1) {
+      out.atletismo_total += 2;
+    }
+    if (values.classe === "Mago" && validPowers.indexOf("Poder Mágico") !== -1) {
+      out.pm_max += level;
+    }
+    return out;
+  }
+  function trainingPlan(values) {
+    var rule = T20_DATA.classes[values.classe];
+    if (!rule) return { fixed: [], slots: 0, selected: [], limit: 0, classSelections: [], otherSelections: [], valid: true, reasons: [] };
+    var reasons = [];
+    var fixed = rule.skills.slice();
+    rule.skillChoiceGroups.forEach(function (group, index) {
+      var selected = values["classe_pericia_escolha_" + (index + 1)];
+      if (group.indexOf(selected) !== -1) fixed.push(selected);
+      else reasons.push("Escolha uma perícia obrigatória da classe.");
+    });
+    var origin = T20_DATA.origins.find(function (item) { return item.name === values.origem; });
+    var originSelections = [];
+    if (origin && origin.skillOptions.length) {
+      for (var originIndex = 1; originIndex <= 2; originIndex++) {
+        var choice = values["origem_pericia_" + originIndex];
+        if (choice) originSelections.push(choice);
+      }
+      if (originSelections.length < Math.min(2, origin.skillOptions.length)) reasons.push("Escolha as perícias da origem.");
+    }
+    if (new Set(originSelections).size !== originSelections.length) reasons.push("Escolha duas perícias diferentes para a origem.");
+    var replacementBudget = origin ? origin.skillOptions.filter(function (skill) { return fixed.indexOf(skill) !== -1; }).length : 0;
+    var replacements = 0;
+    originSelections.forEach(function (skill) {
+      if (fixed.indexOf(skill) !== -1) reasons.push("A perícia da origem " + displaySkill(skill) + " já é treinada por outra fonte; escolha uma substituição.");
+      if (origin && origin.skillOptions.indexOf(skill) === -1) {
+        replacements++;
+        if (replacements > replacementBudget) reasons.push("A perícia " + displaySkill(skill) + " não é uma opção desta origem ou excede as substituições permitidas.");
+      }
+    });
+    var fixedAll = fixed.concat(originSelections);
+    var manual = Beast.skills.filter(function (skill) {
+      return values[skill[0] + "_treino"] === true || values[skill[0] + "_treino"] === "true";
+    }).map(function (skill) { return skill[0]; }).filter(function (skill) {
+      return fixedAll.indexOf(skill) === -1;
+    });
+    var classSelections = manual.filter(function (skill) { return rule.classSkills.indexOf(skill) !== -1; });
+    var otherSelections = manual.filter(function (skill) { return rule.classSkills.indexOf(skill) === -1; });
+    var intBonus = Math.max(0, number(values.int) + number((Beast.racialAttributes[values.raca] || {}).int));
+    var extra = Math.max(0, Math.floor(number(values.treinos_extra)));
+    var allowedManual = rule.freeSkills + intBonus + extra;
+    var allowedOther = intBonus + extra;
+    if (classSelections.length + otherSelections.length > allowedManual) reasons.push("As perícias escolhidas excedem o limite de " + allowedManual + " treinamentos livres da classe, Inteligência e poderes.");
+    if (otherSelections.length > allowedOther) reasons.push("Perícias fora da lista da classe excedem os " + intBonus + " treinamentos por Inteligência e " + extra + " extra(s).");
+    var originSlots = origin && origin.skillOptions.length ? Math.min(2, origin.skillOptions.length) : 0;
+    var slots = rule.skills.length + rule.skillChoiceGroups.length + rule.freeSkills + intBonus + originSlots + extra;
+    var selected = Array.from(new Set(fixedAll.concat(manual)));
+    return {
+      fixed: Array.from(new Set(fixed.concat(originSelections))),
+      slots: slots,
+      selected: selected,
+      limit: slots,
+      classSelections: classSelections,
+      otherSelections: otherSelections,
+      manualCount: classSelections.length + otherSelections.length,
+      allowedManual: allowedManual,
+      allowedOther: allowedOther,
+      valid: reasons.length === 0,
+      reasons: reasons
+    };
+  }
+  function displaySkill(id) {
+    var entry = Beast.skills.find(function (skill) { return skill[0] === id; });
+    return entry ? entry[1] : id;
+  }
+  function prerequisiteStatus(power, context) {
+    var text = String(power.requirements || "").trim();
+    var missing = [], unsupported = [];
+    var remaining = text;
+    if (power.path && context.classe !== power.path) missing.push("caminho " + power.path);
+    if (!text) return { valid: missing.length === 0, missing: missing, unsupported: unsupported };
+
+    var levelPattern = /(\d+)\s*[º°o]?\s*nível\s+de\s+([a-zá-ú]+)/ig, match;
+    while ((match = levelPattern.exec(text))) {
+      var requiredClass = classLevels[normalize(match[2])];
+      if (!requiredClass) unsupported.push(match[0]);
+      else if (context.classe !== requiredClass || context.nivel < Number(match[1])) missing.push(match[1] + "º nível de " + requiredClass);
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    var attributePattern = /\b(For(?:ça)?|Des(?:treza)?|Con(?:stituição)?|Int(?:eligência)?|Sab(?:edoria)?|Car(?:isma)?)\s*(\d+)\b/ig;
+    while ((match = attributePattern.exec(text))) {
+      var attribute = attributeNames[normalize(match[1])];
+      if (!attribute) unsupported.push(match[0]);
+      else if (number(context.attributes[attribute]) < Number(match[2])) missing.push(match[1] + " " + match[2]);
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    var trainingPattern = /treinad[oa]s?\s+em\s+([^,;]+)/ig;
+    while ((match = trainingPattern.exec(text))) {
+      var trainedSkills = match[1].split(/\s+e\s+|\s*,\s*/i).map(function (name) { return name.replace(/\s*\([^)]*\)/g, "").trim(); });
+      trainedSkills.forEach(function (name) {
+        var id = skillsByName[normalize(name)];
+        if (!id) unsupported.push("treinado em " + name);
+        else if (context.trained.indexOf(id) === -1) missing.push("treinado em " + name);
+      });
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    var proficiencyPattern = /profici[eê]ncia\s+(?:com|em)\s+([^,;]+)/ig;
+    while ((match = proficiencyPattern.exec(text))) {
+      var proficiencies = match[1].split(/\s+e\s+|\s*,\s*/i).map(function (item) { return normalize(item); }).filter(Boolean);
+      proficiencies.forEach(function (proficiency) {
+        var found = (context.proficiencies || []).some(function (item) { return normalize(item).indexOf(proficiency) !== -1; });
+        if (!found) missing.push("proficiência " + proficiency);
+      });
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    var pathMatch = remaining.match(/\b(mago|bruxo|feiticeiro)\b/i);
+    if (pathMatch) {
+      if (context.classe !== "Mago" || normalize(pathMatch[1]) !== "mago") missing.push("caminho " + pathMatch[1]);
+      remaining = remaining.replace(pathMatch[0], " ");
+    }
+
+    var devotionPattern = /devoto\s+de\s+(?:uma\s+divindade\s*\([^)]*\)|um\s+deus\s+maior|[^,;]+)/ig;
+    while ((match = devotionPattern.exec(text))) {
+      if (!context.patrono) missing.push("devoção a uma divindade");
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    var missalPattern = /qualquer\s+poder\s+de\s+missa/ig;
+    while ((match = missalPattern.exec(text))) {
+      var hasMass = context.powers.some(function (name) { return normalize(name).indexOf("missa ") === 0; });
+      if (!hasMass) missing.push("qualquer poder de Missa");
+      remaining = remaining.replace(match[0], " ");
+    }
+
+    remaining = remaining.replace(/[()[\].]/g, " ").replace(/\s+/g, " ").trim();
+    if (remaining) {
+      var knownNames = context.powers.concat(context.features).map(function (name) { return normalize(name); });
+      function hasKnownPower(name) {
+        return knownNames.indexOf(normalize(name)) !== -1;
+      }
+      if (!hasKnownPower(remaining)) {
+        remaining.split(/\s*[,;]\s*/).filter(Boolean).forEach(function (clause) {
+          var alternatives = clause.split(/\s+ou\s+/i);
+          var satisfied = alternatives.some(function (alternative) {
+            return alternative.split(/\s+e\s+/i).every(hasKnownPower);
+          });
+          if (!satisfied) unsupported.push(clause);
+        });
+      }
+    }
+    return { valid: missing.length === 0 && unsupported.length === 0, missing: missing, unsupported: unsupported };
+  }
+  return {
+    normalize: normalize,
+    classFeatures: classFeatures,
+    classPowerSlots: classPowerSlots,
+    applyClassEffects: applyClassEffects,
+    trainingPlan: trainingPlan,
+    prerequisiteStatus: prerequisiteStatus
+  };
+}());
+if (typeof module !== "undefined" && module.exports) module.exports = T20Rules;

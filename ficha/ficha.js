@@ -28,6 +28,26 @@
   options("raca", Object.keys(Beast.races));
   options("classe", Object.keys(Beast.classes));
   options("patrono", Object.keys(BEAST_DATA.powers));
+  options("origem", T20_DATA.origins.map(function (origin) { return origin.name; }));
+
+  var classSkillChoices = document.getElementById("class-skill-choices");
+  var originSkillChoices = document.getElementById("origin-skill-choices");
+  function makeRuleSelect(container, field, labelText) {
+    var label = document.createElement("label"); label.textContent = labelText;
+    var select = document.createElement("select"); select.dataset.field = field;
+    var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione"; select.appendChild(blank);
+    label.appendChild(select); container.appendChild(label); return select;
+  }
+  var classChoiceSelects = [];
+  var originSkillSelects = [];
+  for (var choiceIndex = 1; choiceIndex <= 2; choiceIndex++) {
+    classChoiceSelects.push(makeRuleSelect(classSkillChoices, "classe_pericia_escolha_" + choiceIndex, "Escolha de perícia da classe " + choiceIndex));
+    originSkillSelects.push(makeRuleSelect(originSkillChoices, "origem_pericia_" + choiceIndex, "Perícia da origem " + choiceIndex));
+  }
+  var classExtraLabel = document.createElement("label");
+  classExtraLabel.textContent = "Treinamentos livres da classe";
+  var classExtraCount = document.createElement("span"); classExtraCount.id = "class-training-count"; classExtraLabel.appendChild(classExtraCount);
+  classSkillChoices.appendChild(classExtraLabel);
 
   var skills = document.getElementById("skills");
   Beast.skills.forEach(function (skill) {
@@ -39,6 +59,18 @@
     var total = document.createElement("input"); total.readOnly = true; total.dataset.output = skill[0] + "_total"; total.setAttribute("aria-label", "Total de " + skill[1]);
     [name, train, attr, other, total].forEach(function (el) { row.appendChild(el); }); skills.appendChild(row);
   });
+  var classPowerContainer = document.getElementById("class-power-choices");
+  var classPowerRows = [];
+  for (var powerIndex = 1; powerIndex <= 20; powerIndex++) {
+    var powerRow = document.createElement("div"); powerRow.className = "class-power-row";
+    var powerLabel = document.createElement("label"); powerLabel.textContent = "Poder " + powerIndex;
+    var powerSelect = document.createElement("select"); powerSelect.dataset.field = "poder_classe_" + powerIndex;
+    var powerBlank = document.createElement("option"); powerBlank.value = ""; powerBlank.textContent = "Selecione um poder"; powerSelect.appendChild(powerBlank);
+    powerLabel.appendChild(powerSelect);
+    var powerState = document.createElement("span"); powerState.className = "power-state"; powerState.setAttribute("aria-live", "polite");
+    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); classPowerContainer.appendChild(powerRow);
+    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, index: powerIndex });
+  }
   var weapons = document.getElementById("weapons");
   for (var i = 1; i <= 4; i++) {
     var row = document.createElement("div"); row.className = "weapon";
@@ -47,6 +79,29 @@
       var input = document.createElement("input"); input.dataset.field = "arma" + i + "_" + item[0]; label.appendChild(input); row.appendChild(label);
     });
     weapons.appendChild(row);
+  }
+  var inventory = document.getElementById("inventory-items");
+  var inventoryRows = [];
+  var visibleInventoryRows = 5;
+  for (var itemIndex = 1; itemIndex <= 20; itemIndex++) {
+    var item = document.createElement("div"); item.className = "inventory-row";
+    item.dataset.inventoryRow = itemIndex;
+    [["nome", "Nome", "text"], ["descricao", "Descrição", "text"], ["quantidade", "Qtd.", "number"], ["peso", "Peso (espaços)", "number"]].forEach(function (field) {
+      var label = document.createElement("label"); label.textContent = field[1];
+      var input = document.createElement("input"); input.dataset.field = "item_" + itemIndex + "_" + field[0]; input.type = field[2];
+      if (field[2] === "number") {
+        input.min = "0";
+        input.step = field[0] === "quantidade" ? "1" : "0.1";
+        input.value = field[0] === "quantidade" ? "1" : "";
+        input.defaultValue = field[0] === "quantidade" ? "1" : "";
+      } else input.maxLength = field[0] === "nome" ? 100 : 240;
+      input.setAttribute("aria-label", field[1] + " do item " + itemIndex);
+      label.appendChild(input); item.appendChild(label);
+    });
+    var subtotal = document.createElement("label"); subtotal.className = "inventory-subtotal"; subtotal.textContent = "Subtotal";
+    var subtotalValue = document.createElement("input"); subtotalValue.readOnly = true; subtotalValue.dataset.output = "item_" + itemIndex + "_subtotal";
+    subtotalValue.setAttribute("aria-label", "Peso total do item " + itemIndex); subtotal.appendChild(subtotalValue); item.appendChild(subtotal);
+    inventoryRows.push(item); inventory.appendChild(item);
   }
   var inputs = Array.prototype.slice.call(document.querySelectorAll("[data-field]"));
   var printFields = Array.prototype.slice.call(document.querySelectorAll("textarea, input[type=text], input:not([type]):not([data-output])"));
@@ -67,14 +122,215 @@
     powers.forEach(function (power) { var option = document.createElement("option"); option.value = power; option.textContent = power; select.appendChild(option); });
     if (powers.indexOf(selected) !== -1) select.value = selected;
   }
+  function setSelectOptions(select, entries, blankLabel, selected, getLabel) {
+    select.replaceChildren();
+    var blank = document.createElement("option"); blank.value = ""; blank.textContent = blankLabel; select.appendChild(blank);
+    entries.forEach(function (entry) {
+      var option = document.createElement("option");
+      option.value = typeof entry === "string" ? entry : entry.id;
+      option.textContent = getLabel ? getLabel(entry) : typeof entry === "string" ? entry : entry.label;
+      select.appendChild(option);
+    });
+    if (selected && Array.prototype.some.call(select.options, function (option) { return option.value === selected; })) select.value = selected;
+  }
+  function refreshRuleSelectors() {
+    var current = values(), classRule = T20_DATA.classes[current.classe];
+    classSkillChoices.hidden = !classRule;
+    classChoiceSelects.forEach(function (select, index) {
+      var group = classRule && classRule.skillChoiceGroups[index];
+      select.closest("label").hidden = !group;
+      setSelectOptions(select, group || [], "Selecione", current[select.dataset.field], function (id) {
+        return Beast.skills.find(function (skill) { return skill[0] === id; })[1];
+      });
+    });
+    var fixedClassSkills = classRule ? classRule.skills.slice() : [];
+    if (classRule) classRule.skillChoiceGroups.forEach(function (group, index) {
+      if (group.indexOf(current["classe_pericia_escolha_" + (index + 1)]) !== -1) fixedClassSkills.push(current["classe_pericia_escolha_" + (index + 1)]);
+    });
+    var origin = T20_DATA.origins.find(function (item) { return item.name === current.origem; });
+    originSkillChoices.hidden = !origin || !origin.skillOptions.length;
+    originSkillSelects.forEach(function (select, index) {
+      var label = select.closest("label"), options = origin ? origin.skillOptions.slice() : [];
+      var overlapsClass = options.some(function (id) { return fixedClassSkills.indexOf(id) !== -1; });
+      if (overlapsClass) {
+        options = Beast.skills.map(function (skill) { return skill[0]; });
+      }
+      var currentSelection = current[select.dataset.field];
+      if (currentSelection && options.indexOf(currentSelection) === -1) currentSelection = "";
+      if (options.length === 2 && !overlapsClass && !currentSelection) currentSelection = options[index];
+      label.hidden = !origin || index >= Math.min(2, origin.skillOptions.length);
+      select.disabled = !!(origin && origin.skillOptions.length === 2 && !overlapsClass);
+      setSelectOptions(select, options, "Selecione", currentSelection, function (id) {
+        var skill = Beast.skills.find(function (entry) { return entry[0] === id; });
+        return skill ? skill[1] + (origin && origin.skillOptions.indexOf(id) < 0 ? " (substituição por duplicidade)" : "") : id;
+      });
+    });
+    var originPower = document.getElementById("origem-poder");
+    var originPowers = origin ? origin.powers : [];
+    var selectedOriginPower = originPowers.indexOf(current.origem_poder) !== -1
+      ? current.origem_poder
+      : originPowers.length === 1 ? originPowers[0] : "";
+    originPower.disabled = originPowers.length === 1;
+    setSelectOptions(originPower, originPowers, origin ? "Sem poder de origem escolhido" : "Selecione a origem", selectedOriginPower);
+  }
+  function syncFixedSkillCheckboxes(plan) {
+    var fixed = new Set(plan.fixed);
+    skills.querySelectorAll('input[type="checkbox"][data-field$="_treino"]').forEach(function (input) {
+      var id = input.dataset.field.slice(0, -"_treino".length);
+      if (fixed.has(id)) {
+        input.checked = true;
+        input.disabled = true;
+        input.dataset.autoChecked = "true";
+      } else {
+        if (input.dataset.autoChecked === "true") input.checked = false;
+        input.disabled = false;
+        input.dataset.autoChecked = "false";
+      }
+    });
+  }
+  function updateClassPowerChoices(v, result, plan) {
+    var level = Math.max(1, Math.min(20, Math.floor(Number(v.nivel) || 1)));
+    var allowed = T20Rules.classPowerSlots(v.classe, level);
+    var classOptions = (T20_DATA.classPowers[v.classe] || []).slice();
+    var combatOptions = T20_DATA.generalCombat || [];
+    var featureData = T20_DATA.classFeatures.find(function (item) { return item.class === v.classe; });
+    var features = featureData ? featureData.features.filter(function (feature) { return feature.nivel <= level; }).map(function (feature) { return feature.nome; }) : [];
+    var automaticFeatures = new Set(featureData ? featureData.features.map(function (feature) { return feature.nome; }) : []);
+    classOptions = classOptions.filter(function (power) {
+      return !automaticFeatures.has(power.name) && !(v.classe === "Mago" && power.name.indexOf("Caminho do Arcanista:") === 0);
+    });
+    var attributes = {};
+    ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) { attributes[attribute] = Number(result[attribute + "_total"]) || 0; });
+    var validPowers = [];
+    var knownSpells = String(v.magias || "").split(/[\n,;]+/).map(function (spell) {
+      return spell.split(/\s*(?:\(|—|–|-)\s*/)[0].trim();
+    }).filter(Boolean);
+    var selectedCount = 0, invalidCount = 0;
+    classPowerRows.forEach(function (entry) {
+      var field = entry.select.dataset.field, selected = v[field] || "";
+      var inProgression = entry.index <= allowed;
+      var options = classOptions.concat(combatOptions);
+      entry.row.hidden = !inProgression && !selected;
+      if (!entry.row.hidden) selectedCount += selected ? 1 : 0;
+      entry.select.disabled = false;
+      entry.select.replaceChildren();
+      var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione um poder"; entry.select.appendChild(blank);
+      var context = {
+        classe: v.classe, nivel: level, attributes: attributes, trained: plan.selected,
+        proficiencies: (T20_DATA.classes[v.classe] || {}).proficiencies || [],
+        patrono: v.patrono, powers: validPowers.concat(v.origem_poder ? [v.origem_poder] : []).concat(knownSpells), features: features
+      };
+      options.forEach(function (power) {
+        var status = T20Rules.prerequisiteStatus(power, context);
+        var option = document.createElement("option");
+        option.value = power.name;
+        option.disabled = !status.valid && power.name !== selected;
+        var issues = status.missing.map(function (item) { return "falta " + item; })
+          .concat(status.unsupported.map(function (item) { return "requisito não automatizado: " + item; }));
+        option.textContent = power.name + (issues.length ? " — " + issues.join("; ") : "");
+        entry.select.appendChild(option);
+      });
+      var selectedPower = options.find(function (power) { return power.name === selected; });
+      if (selected && !selectedPower) {
+        var missingOption = document.createElement("option"); missingOption.value = selected; missingOption.textContent = selected + " — incompatível com a classe"; missingOption.disabled = true; entry.select.appendChild(missingOption);
+      }
+      if (selected) {
+        entry.select.value = selected;
+        if (!inProgression) {
+          entry.state.textContent = "Inválido: a progressão atual permite " + allowed + " escolha(s).";
+          entry.state.className = "power-state invalid";
+          invalidCount++;
+        } else if (!selectedPower) {
+          entry.state.textContent = "Inválido: poder incompatível com a classe.";
+          entry.state.className = "power-state invalid";
+          invalidCount++;
+        } else {
+          var selectedStatus = T20Rules.prerequisiteStatus(selectedPower, context);
+          if (!selectedStatus.valid) {
+            var issues = selectedStatus.missing.map(function (item) { return "falta " + item; })
+              .concat(selectedStatus.unsupported.map(function (item) { return "requisito não automatizado: " + item; }));
+            entry.state.textContent = "Inválido: " + issues.join("; ");
+            entry.state.className = "power-state invalid";
+            invalidCount++;
+          } else {
+            entry.state.textContent = "Pré-requisitos atendidos";
+            entry.state.className = "power-state valid";
+            validPowers.push(selected);
+          }
+        }
+      } else {
+        entry.state.textContent = inProgression ? "Escolha disponível" : "";
+        entry.state.className = "power-state";
+      }
+    });
+    document.getElementById("class-power-count").textContent = allowed + " escolha(s) permitida(s) · " + selectedCount + " selecionada(s)";
+    document.getElementById("class-power-status").textContent = invalidCount
+      ? invalidCount + " escolha(s) precisam de correção; seleções sem pré-requisitos válidos não contam para liberar outros poderes."
+      : "";
+    document.getElementById("class-power-status").classList.toggle("invalid", invalidCount > 0);
+    return validPowers;
+  }
   function refresh() {
     var selected = document.getElementById("poder").value;
     refreshPowers(selected);
-    var result = Beast.calculate(values(), BEAST_DATA);
+    refreshRuleSelectors();
+    var currentValues = values();
+    var training = T20Rules.trainingPlan(currentValues);
+    syncFixedSkillCheckboxes(training);
+    currentValues = values();
+    training = T20Rules.trainingPlan(currentValues);
+    var result = Beast.calculate(currentValues, BEAST_DATA);
+    var level = Math.max(1, Math.min(20, Math.floor(Number(currentValues.nivel) || 1)));
+    var inspirationSelect = document.querySelector('[data-field="bardo_inspiracao"]');
+    var inspirationLimit = 1 + Math.floor((level - 1) / 4);
+    document.getElementById("inspiracao-opcao").hidden = currentValues.classe !== "Bardo";
+    Array.prototype.forEach.call(inspirationSelect.options, function (option) {
+      option.disabled = Number(option.value) > inspirationLimit && option.value !== currentValues.bardo_inspiracao;
+    });
+    document.getElementById("inspiracao-status").textContent = currentValues.classe === "Bardo" && Number(currentValues.bardo_inspiracao) > inspirationLimit
+      ? "Inspiração acima do limite para o nível atual; selecione outro valor. Nenhum bônus foi aplicado."
+      : currentValues.classe === "Bardo" && Number(currentValues.bardo_inspiracao) > 0
+        ? "O bônus está aplicado às perícias; ajuste os PM atuais manualmente e desative ao terminar a cena."
+        : "";
+    result.habilidades_classe_auto = T20Rules.classFeatures(currentValues.classe, level).join("\n");
+    var validPowers = updateClassPowerChoices(currentValues, result, training);
+    document.getElementById("aura-opcao").hidden = currentValues.classe !== "Paladino";
+    document.getElementById("aura-status").textContent = currentValues.classe === "Paladino" && currentValues.aura_sagrada === "Sim"
+      ? level < 3 ? "Aura indisponível antes do 3º nível; nenhum bônus foi aplicado."
+        : "Aura ativa: Carisma somado às resistências. Ajuste os PM atuais manualmente e desative quando terminar."
+      : "";
+    document.getElementById("tipo-armadura-opcao").hidden = currentValues.classe !== "Bárbaro";
+    document.getElementById("tipo-armadura-status").textContent = currentValues.classe === "Bárbaro"
+      && !currentValues.tipo_armadura && validPowers.indexOf("Pele de Ferro") !== -1
+      ? "Informe o tipo de armadura para aplicar Pele de Ferro ou Pele de Aço à Defesa."
+      : "";
+    result = T20Rules.applyClassEffects(currentValues, result, validPowers);
+    var trainingStatus = document.getElementById("training-status");
+    var classRule = T20_DATA.classes[currentValues.classe];
+    document.getElementById("class-training-count").textContent = classRule ? " · " + training.manualCount + "/" + training.allowedManual + " escolhas livres; " + training.otherSelections.length + "/" + training.allowedOther + " fora da classe" : "";
+    trainingStatus.textContent = training.reasons.length
+      ? training.reasons.join(" ")
+      : classRule ? "Treinadas: " + training.selected.length + " · limite: " + training.limit + " (classe, Inteligência, origem e extras)." : "Selecione uma classe para calcular os treinamentos.";
+    trainingStatus.classList.toggle("invalid", !training.valid);
+    var populatedRows = 0;
+    inventoryRows.forEach(function (row) {
+      var index = Number(row.dataset.inventoryRow);
+      var populated = ["nome", "descricao", "quantidade", "peso"].some(function (field) {
+        var input = row.querySelector('[data-field="item_' + index + "_" + field + '"]');
+        return input && input.value !== "" && !(field === "quantidade" && input.value === "1");
+      });
+      if (populated) populatedRows = Math.max(populatedRows, index);
+    });
+    inventoryRows.forEach(function (row) {
+      row.hidden = Number(row.dataset.inventoryRow) > Math.max(visibleInventoryRows, populatedRows);
+    });
     document.getElementById("urso-opcao").hidden = document.getElementById("raca").value !== "Urso";
     document.getElementById("migration-notice").hidden = !reviewAttributes;
-    document.querySelectorAll("[data-output]").forEach(function (el) { el.value = result[el.dataset.output]; });
+    document.querySelectorAll("[data-output]").forEach(function (el) { el.value = result[el.dataset.output] == null ? "" : result[el.dataset.output]; });
     document.querySelectorAll("[data-output-text]").forEach(function (el) { el.textContent = result[el.dataset.outputText] || "Selecione raça e deidade."; });
+    var loadStatus = document.querySelector('[data-output-text="carga_status"]');
+    loadStatus.classList.toggle("overloaded", result.carga_total > result.carga_limite);
+    loadStatus.classList.toggle("over-limit", result.carga_total > result.carga_maxima);
     var racial = document.getElementById("poderes-raciais");
     racial.style.height = "auto";
     racial.style.height = (racial.scrollHeight + 2) + "px";
@@ -94,6 +350,7 @@
     return { values: data, review: true };
   }
   function resetInputs() {
+    visibleInventoryRows = 5;
     inputs.forEach(function (el) {
       if (el.type === "checkbox") el.checked = false;
       else if (el.tagName === "SELECT") el.selectedIndex = 0;
@@ -103,11 +360,14 @@
   function apply(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Arquivo de personagem inválido.");
     var lookup = {};
+    var legacyOrigin = "";
     inputs.forEach(function (el) { lookup[el.dataset.field] = el; });
     Object.keys(data).forEach(function (name) {
       var el = lookup[name], value = data[name];
       if (!el || (el.type === "checkbox" ? typeof value !== "boolean" : typeof value !== "string")) throw new Error("Campo inválido no arquivo: " + name);
-      if (el.tagName === "SELECT" && name !== "poder" && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) throw new Error("Opção inválida: " + name);
+      var dynamicSelect = /^(classe_pericia_escolha_|origem_pericia_|poder_classe_)/.test(name) || name === "origem_poder";
+      if (el.tagName === "SELECT" && name !== "poder" && name !== "origem" && !dynamicSelect && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) throw new Error("Opção inválida: " + name);
+      if (name === "origem" && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) legacyOrigin = value;
       if (el.type === "number") {
         var probe = el.cloneNode(); probe.value = value;
         if ((value !== "" && probe.value !== value) || !probe.validity.valid) throw new Error("Número inválido: " + name);
@@ -117,9 +377,17 @@
     resetInputs();
     inputs.forEach(function (el) {
       if (Object.prototype.hasOwnProperty.call(data, el.dataset.field) && el.dataset.field !== "poder") {
-        if (el.type === "checkbox") el.checked = data[el.dataset.field]; else el.value = data[el.dataset.field];
+        if (el.type === "checkbox") el.checked = data[el.dataset.field];
+        else if (el.dataset.field === "origem" && legacyOrigin) el.value = "";
+        else {
+          if (el.tagName === "SELECT" && data[el.dataset.field] && !Array.prototype.some.call(el.options, function (option) { return option.value === data[el.dataset.field]; })) {
+            var previousOption = document.createElement("option"); previousOption.value = data[el.dataset.field]; previousOption.textContent = data[el.dataset.field]; el.appendChild(previousOption);
+          }
+          el.value = data[el.dataset.field];
+        }
       }
     });
+    if (legacyOrigin && lookup.origem_obs && !data.origem_obs) lookup.origem_obs.value = legacyOrigin;
     refreshPowers(data.poder || "");
     refresh();
   }
@@ -149,6 +417,17 @@
     if (!event.target.dataset.field) return;
     if (event.target.dataset.field === "nivel") event.target.value = Math.max(1, Math.min(20, Math.floor(Number(event.target.value) || 1)));
     if (!validNumbers()) return;
+    if (event.target.type === "checkbox" && /_treino$/.test(event.target.dataset.field) && event.target.checked) {
+      var selectedTraining = values();
+      var plan = T20Rules.trainingPlan(selectedTraining);
+      if (plan.manualCount > plan.allowedManual || plan.otherSelections.length > plan.allowedOther) {
+        event.target.checked = false;
+        refresh();
+        status.textContent = "Esse treinamento ultrapassaria o limite permitido pela classe, Inteligência e treinamentos extras.";
+        save();
+        return;
+      }
+    }
     refresh(); save();
   });
   document.getElementById("print").addEventListener("click", function () { window.print(); });
@@ -158,6 +437,14 @@
     refresh(); save();
   });
   document.getElementById("migration-confirm").addEventListener("click", function () { reviewAttributes = false; refresh(); save(); });
+  document.getElementById("add-item").addEventListener("click", function () {
+    var next = inventoryRows.find(function (row) { return row.hidden; });
+    if (!next) { status.textContent = "A ficha permite até 20 itens. Agrupe itens iguais na quantidade."; return; }
+    visibleInventoryRows = Number(next.dataset.inventoryRow);
+    next.hidden = false;
+    next.querySelector('[data-field$="_nome"]').focus();
+    save();
+  });
   document.getElementById("export").addEventListener("click", function () {
     var blob = new Blob([JSON.stringify(record(), null, 2)], { type: "application/json" });
     var link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "beastheim-personagem.json"; link.click();
