@@ -1505,13 +1505,28 @@ var T20_DATA = {
       },
       {
         "name": "Escriba Arcano",
-        "requirements": "Mago, treinado em Conhecimento",
+        "requirements": "Mago, treinado em Ofício (escriba)",
         "path": "Mago"
       },
       {
         "name": "Herança Aprimorada",
-        "requirements": "",
-        "path": ""
+        "requirements": "Feiticeiro, 6º nível de arcanista",
+        "path": "Feiticeiro"
+      },
+      {
+        "name": "Herança Superior",
+        "requirements": "Feiticeiro, Herança Aprimorada, 11º nível de arcanista",
+        "path": "Feiticeiro"
+      },
+      {
+        "name": "Foco Vital",
+        "requirements": "Bruxo",
+        "path": "Bruxo"
+      },
+      {
+        "name": "Caldeirão do Bruxo",
+        "requirements": "Bruxo, treinado em Ofício (alquimista)",
+        "path": "Bruxo"
       },
       {
         "name": "Magia Pungente",
@@ -1525,7 +1540,7 @@ var T20_DATA = {
       },
       {
         "name": "Tinta do Mago",
-        "requirements": "Mago, treinado em Conhecimento",
+        "requirements": "Mago, treinado em Ofício (escriba)",
         "path": "Mago"
       },
       {
@@ -1555,7 +1570,7 @@ var T20_DATA = {
       },
       {
         "name": "Especialista em Escola",
-        "requirements": "",
+        "requirements": "Bruxo ou Mago",
         "path": ""
       },
       {

@@ -177,6 +177,56 @@ for (const [classe, caminho, expected] of [
 }
 assert.equal(T20.spellDC({ classe: "Mago", magias_caminho: "Feiticeiro", magias_atributo: "sab", nivel: 2 }, { sab_total: -1 }), 10);
 assert.equal(T20.spellDC({ classe: "Guerreiro", nivel: 1 }, {}), "");
+assert.equal(T20.arcanistPath({ classe: "Mago" }), "Mago");
+assert.equal(T20.arcanistPath({ classe: "Mago", magias_caminho: "Bruxo" }), "Bruxo");
+assert.equal(T20.arcanistPath({ classe: "Bardo", magias_caminho: "Feiticeiro" }), "");
+for (const [level, circle, wizardSpells, witchSpells, sorcererSpells] of [
+  [1, 1, 4, 3, 3], [2, 1, 5, 4, 3], [3, 1, 6, 5, 4],
+  [5, 2, 9, 7, 5], [9, 3, 14, 11, 7], [17, 5, 24, 19, 11]
+]) {
+  for (const [path, spells] of [["Mago", wizardSpells], ["Bruxo", witchSpells], ["Feiticeiro", sorcererSpells]]) {
+    const progress = T20.arcanistProgress({ classe: "Mago", magias_caminho: path, nivel: level });
+    assert.equal(progress.circle, circle);
+    assert.equal(progress.baseSpells, spells);
+  }
+}
+for (const [path, attribute, expected] of [["Mago", "int", 19], ["Bruxo", "int", 19], ["Feiticeiro", "car", 22]]) {
+  const values = { classe: "Mago", magias_caminho: path, nivel: 3, int: 1, car: 4 };
+  assert.equal(T20.applyClassEffects(values, Beast.calculate(values, data), []).pm_max, expected);
+}
+const draconicValues = { classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Dracônica", arcano_car_pv_inicial: "3", nivel: 3, con: 1 };
+assert.equal(T20.applyArcanistEffects(draconicValues, Beast.calculate(draconicValues, data), []).pv_max, 18);
+assert.equal(T20.applyArcanistEffects(draconicValues, Beast.calculate(draconicValues, data), ["Herança Superior"]).pv_max, 21);
+const redHeritages = [
+  { name: "Herança Aprimorada", tormentaHeranca: true },
+  { name: "Herança Superior", tormentaHeranca: true },
+  "Antenas", "Carapaça"
+];
+assert.equal(T20.tormentaNames(redHeritages).length, 4);
+assert.equal(T20.tormentaPenalty(redHeritages), 1);
+assert.equal(T20.applyArcanistEffects({ classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Rubra" },
+  { pm_max: 20 }, redHeritages).pm_max, 36);
+const arcanistSpellStatus = T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Mago", nivel: 5,
+  magias_circulo_1: "Luz\nSono", magias_circulo_2: "Voo"
+});
+assert.equal(arcanistSpellStatus.knownCount, 3);
+assert.equal(arcanistSpellStatus.baseKnownCount, 3);
+assert.equal(arcanistSpellStatus.missingNewCircle.length, 0);
+const bonusSpellStatus = T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Feiticeiro", nivel: 1, magias_circulo_1: "Luz\nSono"
+}, ["Voo", "Voo"]);
+assert.equal(bonusSpellStatus.baseKnownCount, 2);
+assert.equal(bonusSpellStatus.knownCount, 3);
+assert.equal(bonusSpellStatus.duplicateCount, 1);
+assert.deepEqual(Array.from(T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Mago", nivel: 5,
+  magias_circulo_1: "Luz\nLuz", magias_circulo_3: "Voo"
+}).unavailableCircles), [3]);
+assert.equal(T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Mago", nivel: 5,
+  magias_circulo_1: "Luz\nLuz"
+}).duplicateCount, 1);
 assert.deepEqual(Array.from(T20.knownSpells({ magias: "Luz (nota)", magias_circulo_1: "Sono\nNévoa", magias_circulo_3: "Voo" })), ["Luz", "Sono", "Névoa", "Voo"]);
 assert.deepEqual(Array.from(T20.knownSpells({
   magias: "Luz, Névoa",
@@ -469,6 +519,10 @@ assert.equal(T20.externalPowerPlan("5 | Mestre em Arma | Espada longa", 12, "Gue
 assert.equal(T20.externalPowerPlan("12 | Mestre em Arma | Espada longa", 12, "Guerreiro", "Aureon", data).reasons.length, 0);
 assert.equal(T20.externalPowerPlan("2 | Conhecimento Mágico | Luz; Névoa", 3, "Mago", "Aureon", data).entries.length, 1);
 assert.equal(T20.externalPowerPlan("2 | Conhecimento Mágico | Luz; Luz", 3, "Mago", "Aureon", data).reasons.length, 1);
+assert.equal(T20.externalPowerPlan("1 | Foco Vital", 1, "Mago", "Aureon", data, "Bruxo").entries.length, 1);
+assert.equal(T20.externalPowerPlan("1 | Foco Vital", 1, "Mago", "Aureon", data, "Mago").reasons.length, 1);
+assert.equal(T20.externalPowerPlan("1 | Linhagem Dracônica", 1, "Mago", "Aureon", data, "Feiticeiro").reasons.length, 1);
+assert.equal(T20.externalPowerPlan("1 | Escriba Arcano", 1, "Mago", "Aureon", data, "Bruxo").reasons.length, 1);
 const bonusTraining = T20.trainingPlan({ classe: "Guerreiro", int: 0 }, ["cura"]);
 assert.equal(bonusTraining.fixed.includes("cura"), true);
 assert.equal(bonusTraining.limit, T20.trainingPlan({ classe: "Guerreiro", int: 0 }).limit + 1);
@@ -514,4 +568,28 @@ assert.equal(T20.prerequisiteStatus(spellPower, {
   classe: "Mago", nivel: 20, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: ["Dissipar Magia"], features: []
 }).valid, true);
 assert.equal(T20.prerequisiteStatus({ name: "Teste", requirements: "requisito incomum" }, warriorContext).valid, false);
+const witchOnlyPower = t20Context.T20_DATA.classPowers.Mago.find(power => power.name === "Foco Vital");
+assert.equal(T20.prerequisiteStatus(witchOnlyPower, {
+  classe: "Mago", caminho: "Bruxo", nivel: 2, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: []
+}).valid, true);
+assert.equal(T20.prerequisiteStatus(witchOnlyPower, {
+  classe: "Mago", caminho: "Mago", nivel: 2, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: []
+}).valid, false);
+const improvedHeritage = t20Context.T20_DATA.classPowers.Mago.find(power => power.name === "Herança Aprimorada");
+assert.equal(T20.prerequisiteStatus(improvedHeritage, {
+  classe: "Mago", caminho: "Feiticeiro", linhagem: "Dracônica", nivel: 6, attributes: {},
+  trained: [], proficiencies: [], patrono: "", powers: [], features: []
+}).valid, true);
+const superiorHeritage = t20Context.T20_DATA.classPowers.Mago.find(power => power.name === "Herança Superior");
+const superiorHeritageContext = {
+  classe: "Mago", caminho: "Feiticeiro", linhagem: "Dracônica", nivel: 11, attributes: {},
+  trained: [], proficiencies: [], patrono: "", powers: ["Herança Aprimorada"], features: []
+};
+assert.equal(T20.prerequisiteStatus(superiorHeritage, superiorHeritageContext).valid, true);
+assert.equal(T20.prerequisiteStatus(superiorHeritage, { ...superiorHeritageContext, powers: [] }).valid, false);
+const witchCraftPower = t20Context.T20_DATA.classPowers.Mago.find(power => power.name === "Caldeirão do Bruxo");
+assert.equal(T20.prerequisiteStatus(witchCraftPower, {
+  classe: "Mago", caminho: "Bruxo", nivel: 2, attributes: {}, trained: ["oficio:alquimista"],
+  proficiencies: [], patrono: "", powers: [], features: []
+}).valid, true);
 console.log("Regras T20, carga, ficha e 49 combinações de devoção verificadas.");
