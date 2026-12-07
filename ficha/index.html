@@ -7,10 +7,10 @@
   <title>Ficha de Personagem | Beastheim</title>
   <link rel="stylesheet" href="estilo.css">
   <script defer src="dados.js"></script>
-  <script defer src="regras_t20_dados.js"></script>
+  <script defer src="regras_t20_dados.js?v=origens-1"></script>
   <script defer src="regras.js"></script>
-  <script defer src="regras_t20.js"></script>
-  <script defer src="ficha.js"></script>
+  <script defer src="regras_t20.js?v=origens-1"></script>
+  <script defer src="ficha.js?v=origens-1"></script>
 </head>
 <body>
 <div class="page">
@@ -40,12 +40,21 @@
         <div class="grid identity-more">
           <label>Jogador<input data-field="jogador" maxlength="80"></label>
           <label>Origem<select data-field="origem" id="origem"><option value="">Selecione</option></select></label>
-          <label>Poder da origem<select data-field="origem_poder" id="origem-poder"><option value="">Selecione a origem</option></select></label>
           <label>Notas da origem<input data-field="origem_obs" maxlength="120"></label>
           <label>Reino<input data-output="reino" readonly></label>
           <label>Criador da raça<input data-output="criador" readonly></label>
           <label class="wide">Sinergia de reino<input data-output="sinergia" readonly></label>
         </div>
+        <div id="origin-benefit-choices"></div>
+        <p id="origin-status" class="rule-status" aria-live="polite"></p>
+        <div id="origin-legacy" class="migration-notice" hidden>
+          <p>Benefícios da ficha anterior (podem exceder o permitido): <span id="origin-legacy-text"></span>. Escolha novamente os benefícios e confira os treinamentos.</p>
+          <button type="button" id="origin-legacy-confirm">Já conferi</button>
+        </div>
+        <input type="hidden" data-field="origem_pericia_1"><input type="hidden" data-field="origem_pericia_2"><input type="hidden" data-field="origem_poder">
+        <label id="origin-special-label" hidden>Poder escolhido para a origem (registre nome e confira com o mestre)
+          <input data-field="origem_poder_escolhido" maxlength="100">
+        </label>
       </details>
     </section>
     <section class="panel core-panel"><div class="section-title"><span>02</span><div><h2>Atributos &amp; sobrevivência</h2><p>Seu poder e seus recursos em um só lugar.</p></div></div>
@@ -98,8 +107,6 @@
       <p class="hint">Total = metade do nível + atributo + treino + outros + penalidade aplicável. † apenas treinada · * penalidade de armadura. Cada Ofício representa uma especialidade; registre outras em anotações.</p>
       <div class="training-controls">
         <div id="class-skill-choices"></div>
-        <div id="origin-skill-choices"></div>
-        <p class="hint">A automação de origem está incompleta e pode conceder benefícios em excesso. Confira as escolhas e os treinamentos com o livro.</p>
         <label>Treinamentos extras por poderes/habilidades<input data-field="treinos_extra" type="number" min="0" max="20" step="1" value="0"></label>
         <p id="training-status" class="rule-status" aria-live="polite"></p>
       </div>

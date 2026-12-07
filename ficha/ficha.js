@@ -39,7 +39,7 @@
   options("origem", T20_DATA.origins.map(function (origin) { return origin.name; }));
 
   var classSkillChoices = document.getElementById("class-skill-choices");
-  var originSkillChoices = document.getElementById("origin-skill-choices");
+  var originBenefitChoices = document.getElementById("origin-benefit-choices");
   function makeRuleSelect(container, field, labelText) {
     var label = document.createElement("label"); label.textContent = labelText;
     var select = document.createElement("select"); select.dataset.field = field;
@@ -47,10 +47,10 @@
     label.appendChild(select); container.appendChild(label); return select;
   }
   var classChoiceSelects = [];
-  var originSkillSelects = [];
+  var originBenefitSelects = [];
   for (var choiceIndex = 1; choiceIndex <= 2; choiceIndex++) {
     classChoiceSelects.push(makeRuleSelect(classSkillChoices, "classe_pericia_escolha_" + choiceIndex, "Escolha de perícia da classe " + choiceIndex));
-    originSkillSelects.push(makeRuleSelect(originSkillChoices, "origem_pericia_" + choiceIndex, "Perícia da origem " + choiceIndex));
+    originBenefitSelects.push(makeRuleSelect(originBenefitChoices, "origem_beneficio_" + choiceIndex, "Benefício da origem " + choiceIndex));
   }
   var classExtraLabel = document.createElement("label");
   classExtraLabel.textContent = "Treinamentos livres da classe";
@@ -151,35 +151,29 @@
         return Beast.skills.find(function (skill) { return skill[0] === id; })[1];
       });
     });
-    var fixedClassSkills = classRule ? classRule.skills.slice() : [];
-    if (classRule) classRule.skillChoiceGroups.forEach(function (group, index) {
-      if (group.indexOf(current["classe_pericia_escolha_" + (index + 1)]) !== -1) fixedClassSkills.push(current["classe_pericia_escolha_" + (index + 1)]);
-    });
     var origin = T20_DATA.origins.find(function (item) { return item.name === current.origem; });
-    originSkillChoices.hidden = !origin || !origin.skillOptions.length;
-    originSkillSelects.forEach(function (select, index) {
-      var label = select.closest("label"), options = origin ? origin.skillOptions.slice() : [];
-      var overlapsClass = options.some(function (id) { return fixedClassSkills.indexOf(id) !== -1; });
-      if (overlapsClass) {
-        options = Beast.skills.map(function (skill) { return skill[0]; });
-      }
-      var currentSelection = current[select.dataset.field];
-      if (currentSelection && options.indexOf(currentSelection) === -1) currentSelection = "";
-      if (options.length === 2 && !overlapsClass && !currentSelection) currentSelection = options[index];
-      label.hidden = !origin || index >= Math.min(2, origin.skillOptions.length);
-      select.disabled = !!(origin && origin.skillOptions.length === 2 && !overlapsClass);
-      setSelectOptions(select, options, "Selecione", currentSelection, function (id) {
+    var amnesic = origin && origin.name === "Amnésico";
+    originBenefitChoices.hidden = !origin;
+    originBenefitSelects.forEach(function (select, index) {
+      var skillOptions = origin ? (amnesic ? Beast.skills.map(function (skill) { return skill[0]; }) : origin.skillOptions) : [];
+      var options = skillOptions.map(function (id) {
         var skill = Beast.skills.find(function (entry) { return entry[0] === id; });
-        return skill ? skill[1] + (origin && origin.skillOptions.indexOf(id) < 0 ? " (substituição por duplicidade)" : "") : id;
+        return { id: "pericia:" + id, label: "Perícia: " + (skill ? skill[1] : id) };
       });
+      if (origin && !amnesic) (T20_DATA.originPowers[origin.name] || []).forEach(function (power) {
+        options.push({ id: "poder:" + power, label: "Poder: " + power });
+      });
+      var selected = current[select.dataset.field];
+      if (selected && !options.some(function (option) { return option.id === selected; })) {
+        options.push({ id: selected, label: selected + " — incompatível com a origem" });
+      }
+      select.closest("label").hidden = !origin || (amnesic && index === 1);
+      setSelectOptions(select, options, "Selecione", selected);
     });
-    var originPower = document.getElementById("origem-poder");
-    var originPowers = origin ? origin.powers : [];
-    var selectedOriginPower = originPowers.indexOf(current.origem_poder) !== -1
-      ? current.origem_poder
-      : originPowers.length === 1 ? originPowers[0] : "";
-    originPower.disabled = originPowers.length === 1;
-    setSelectOptions(originPower, originPowers, origin ? "Sem poder de origem escolhido" : "Selecione a origem", selectedOriginPower);
+    var needsPowerName = amnesic || originBenefitSelects.some(function (select) {
+      return /\(escolha\)$/.test(select.value);
+    });
+    document.getElementById("origin-special-label").hidden = !origin || !needsPowerName;
   }
   function syncFixedSkillCheckboxes(plan) {
     var fixed = new Set(plan.fixed);
@@ -226,7 +220,7 @@
       var context = {
         classe: v.classe, nivel: level, attributes: attributes, trained: plan.selected,
         proficiencies: (T20_DATA.classes[v.classe] || {}).proficiencies || [],
-        patrono: v.patrono, powers: validPowers.concat(v.origem_poder ? [v.origem_poder] : []).concat(knownSpells), features: features
+        patrono: v.patrono, powers: validPowers.concat(knownSpells), features: features
       };
       options.forEach(function (power) {
         var status = T20Rules.prerequisiteStatus(power, context);
@@ -303,6 +297,15 @@
     syncFixedSkillCheckboxes(training);
     currentValues = values();
     training = T20Rules.trainingPlan(currentValues);
+    var originStatus = document.getElementById("origin-status");
+    originStatus.textContent = training.origin.reasons.length ? training.origin.reasons.join(" ") :
+      currentValues.origem === "Amnésico" ? "Lembranças Graduais é concedido além da perícia e do poder escolhidos pelo mestre." :
+      currentValues.origem ? "Escolha dois benefícios: perícias, poderes ou um de cada." : "";
+    if (training.origin.powers.length) originStatus.textContent += " Poderes: " + training.origin.powers.join(", ") + ". Confira pré-requisitos e aplique efeitos manualmente.";
+    originStatus.classList.toggle("invalid", training.origin.reasons.length > 0);
+    var legacyOriginChoices = [currentValues.origem_pericia_1, currentValues.origem_pericia_2, currentValues.origem_poder].filter(Boolean);
+    document.getElementById("origin-legacy").hidden = !legacyOriginChoices.length;
+    document.getElementById("origin-legacy-text").textContent = legacyOriginChoices.join(", ");
     var result = Beast.calculate(currentValues, BEAST_DATA);
     var level = Math.max(1, Math.min(20, Math.floor(Number(currentValues.nivel) || 1)));
     var inspirationSelect = document.querySelector('[data-field="bardo_inspiracao"]');
@@ -394,7 +397,7 @@
     Object.keys(data).forEach(function (name) {
       var el = lookup[name], value = data[name];
       if (!el || (el.type === "checkbox" ? typeof value !== "boolean" : typeof value !== "string")) throw new Error("Campo inválido no arquivo: " + name);
-      var dynamicSelect = /^(classe_pericia_escolha_|origem_pericia_|poder_classe_)/.test(name) || name === "origem_poder";
+      var dynamicSelect = /^(classe_pericia_escolha_|origem_beneficio_|poder_classe_)/.test(name);
       if (el.tagName === "SELECT" && name !== "poder" && name !== "origem" && !dynamicSelect && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) throw new Error("Opção inválida: " + name);
       if (name === "origem" && value && !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) legacyOrigin = value;
       if (el.type === "number") {
@@ -416,6 +419,12 @@
         }
       }
     });
+    if (!Object.prototype.hasOwnProperty.call(data, "origem_beneficio_1")) {
+      [data.origem_pericia_1, data.origem_pericia_2].forEach(function (id) {
+        var training = lookup[id + "_treino"];
+        if (training) training.checked = false;
+      });
+    }
     if (legacyOrigin && lookup.origem_obs && !data.origem_obs) lookup.origem_obs.value = legacyOrigin;
     refreshPowers(data.poder || "");
     refresh();
@@ -476,6 +485,12 @@
     refresh(); save();
   });
   document.getElementById("migration-confirm").addEventListener("click", function () { reviewAttributes = false; refresh(); save(); });
+  document.getElementById("origin-legacy-confirm").addEventListener("click", function () {
+    ["origem_pericia_1", "origem_pericia_2", "origem_poder"].forEach(function (field) {
+      document.querySelector('[data-field="' + field + '"]').value = "";
+    });
+    refresh(); save();
+  });
   document.getElementById("add-item").addEventListener("click", function () {
     var next = inventoryRows.find(function (row) { return row.hidden; });
     if (!next) { status.textContent = "A ficha permite até 20 itens. Agrupe itens iguais na quantidade."; return; }
