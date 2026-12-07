@@ -95,4 +95,177 @@ assert.equal(bearWithForm.pontaria_total, bearWithoutForm.pontaria_total);
 const bearRanged = Beast.calculate({ raca: "Urso", animal: "Sim", des: 1, urso_pericia: "pontaria" }, data);
 assert.equal(bearRanged.pontaria_total - bearWithoutForm.pontaria_total, 2);
 assert.equal(bearRanged.luta_total, bearWithoutForm.luta_total);
-console.log("Regras e 49 combinações de devoção verificadas.");
+const loadBase = { for: 2, des: 2, deslocamento: 9, penalidade: -2, acrobacia_outros: 1 };
+const loadAtLimit = Beast.calculate({
+  ...loadBase, item_1_quantidade: "2", item_1_peso: "7"
+}, data);
+assert.equal(loadAtLimit.carga_total, 14);
+assert.equal(loadAtLimit.carga_limite, 14);
+assert.equal(loadAtLimit.carga_maxima, 28);
+assert.equal(loadAtLimit.desloc_total, 9);
+assert.equal(loadAtLimit.penalidade_total, -2);
+const overloaded = Beast.calculate({
+  ...loadBase, item_1_quantidade: "2", item_1_peso: "7.5"
+}, data);
+assert.equal(overloaded.carga_total, 15);
+assert.equal(overloaded.desloc_total, 6);
+assert.equal(overloaded.penalidade_total, -7);
+assert.equal(overloaded.acrobacia_total, -4);
+assert.match(overloaded.carga_status, /Sobrecarregado/);
+const maximumLoad = Beast.calculate({
+  for: 2, item_1_quantidade: "2", item_1_peso: "14"
+}, data);
+assert.equal(maximumLoad.carga_total, maximumLoad.carga_maxima);
+assert.match(maximumLoad.carga_status, /Sobrecarregado/);
+const beyondMaximum = Beast.calculate({
+  for: 2, item_1_quantidade: "2", item_1_peso: "14.5"
+}, data);
+assert.match(beyondMaximum.carga_status, /limite absoluto/);
+assert.equal(Beast.calculate({ for: -2 }, data).carga_limite, 8);
+
+const t20Context = { Beast };
+vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_dados.js", "utf8"), t20Context);
+vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20.js", "utf8"), t20Context);
+const T20 = t20Context.T20Rules;
+assert.equal(T20.classPowerSlots("Bárbaro", 1), 0);
+assert.equal(T20.classPowerSlots("Bárbaro", 5), 4);
+assert.equal(T20.classPowerSlots("Guerreiro", 1), 0);
+assert.equal(T20.classPowerSlots("Guerreiro", 20), 19);
+assert.ok(T20.classFeatures("Mago", 1).some(feature => feature.includes("Magias (até 1º círculo)")));
+assert.ok(T20.classFeatures("Ladino", 3).includes("2º — Evasão"));
+assert.ok(!T20.classFeatures("Ladino", 3).includes("4º — Esquiva Sobrenatural"));
+for (const [level, bonus] of [[3, 1], [8, 1], [9, 2], [15, 3]]) {
+  const values = { classe: "Bárbaro", nivel: level };
+  const base = Beast.calculate(values, data);
+  const result = T20.applyClassEffects(values, base, []);
+  assert.equal(result.percepcao_total, base.percepcao_total + bonus);
+  assert.equal(result.reflexos_total, base.reflexos_total + bonus);
+}
+assert.ok(T20.classFeatures("Guerreiro", 5).some(feature => feature.includes("até +8")));
+assert.ok(T20.classFeatures("Ladino", 9).some(feature => feature.includes("+5d6")));
+assert.ok(T20.classFeatures("Paladino", 6).some(feature => feature.includes("2d8+2")));
+assert.ok(T20.classFeatures("Bárbaro", 8).some(feature => feature.includes("redução de dano 4")));
+assert.ok(T20.classFeatures("Bárbaro", 20).some(feature => feature.includes("redução de dano 10")));
+assert.ok(T20.classFeatures("Bárbaro", 20).some(feature => feature.includes("até +10 em ataque")));
+for (const [level, circle] of [[1, 1], [5, 1], [6, 2], [9, 2], [10, 3], [14, 4], [20, 4]]) {
+  assert.ok(T20.classFeatures("Bardo", level).some(feature => feature.includes("até " + circle + "º círculo")));
+}
+for (const [classe, attribute, value, perLevel] of [
+  ["Bardo", "car", 3, 4], ["Paladino", "car", 2, 3],
+  ["Clérigo", "sab", 4, 5], ["Mago", "int", 5, 6]
+]) {
+  const values = { classe, nivel: 3, [attribute]: value };
+  const actual = T20.applyClassEffects(values, Beast.calculate(values, data), []);
+  assert.equal(actual.pm_max, 3 * perLevel + value);
+}
+const bard = { classe: "Bardo", nivel: 5, car: 2, bardo_inspiracao: "2" };
+const bardBase = Beast.calculate(bard, data);
+const bardInspired = T20.applyClassEffects(bard, bardBase, []);
+assert.equal(bardInspired.atuacao_total, bardBase.atuacao_total + 2);
+assert.equal(bardInspired.fortitude_total, bardBase.fortitude_total + 2);
+assert.equal(T20.applyClassEffects({ ...bard, nivel: 4, bardo_inspiracao: "2" }, Beast.calculate({ ...bard, nivel: 4 }, data), []).atuacao_total,
+  Beast.calculate({ ...bard, nivel: 4 }, data).atuacao_total);
+assert.equal(T20.applyClassEffects({ ...bard, bardo_inspiracao: "0" }, bardBase, []).atuacao_total, bardBase.atuacao_total);
+const paladin = { classe: "Paladino", nivel: 3, car: 2, aura_sagrada: "Sim" };
+const paladinBase = Beast.calculate(paladin, data);
+const paladinWithAura = T20.applyClassEffects(paladin, paladinBase, [
+  "Virtude Paladinesca: Caridade", "Virtude Paladinesca: Compaixão", "Virtude Paladinesca: Compaixão"
+]);
+assert.equal(paladinWithAura.pm_max, paladinBase.pm_max + 2 + 3);
+for (const skill of ["fortitude", "reflexos", "vontade"]) {
+  assert.equal(paladinWithAura[skill + "_total"], paladinBase[skill + "_total"] + 2);
+}
+const lowPaladin = { ...paladin, nivel: 2 };
+assert.equal(T20.applyClassEffects(lowPaladin, Beast.calculate(lowPaladin, data), []).vontade_total,
+  Beast.calculate(lowPaladin, data).vontade_total);
+const skinValues = { classe: "Bárbaro", nivel: 8, tipo_armadura: "leve" };
+const skinBase = Beast.calculate(skinValues, data);
+assert.equal(T20.applyClassEffects(skinValues, skinBase, ["Pele de Ferro"]).defesa, skinBase.defesa + 4);
+assert.equal(T20.applyClassEffects(skinValues, skinBase, ["Pele de Ferro", "Pele de Aço"]).defesa, skinBase.defesa + 8);
+assert.equal(T20.applyClassEffects({ ...skinValues, tipo_armadura: "pesada" }, skinBase, ["Pele de Ferro"]).defesa, skinBase.defesa);
+assert.equal(T20.applyClassEffects({ ...skinValues, tipo_armadura: "" }, skinBase, ["Pele de Ferro"]).defesa, skinBase.defesa);
+assert.equal(t20Context.T20_DATA.classes.Mago.freeSkills, 2);
+const totemValues = { classe: "Bárbaro", nivel: 4, sab: 2, deslocamento: 9 };
+const totemBase = Beast.calculate(totemValues, data);
+const totemEffects = T20.applyClassEffects(totemValues, totemBase, ["Totem Espiritual", "Fúria da Savana"]);
+assert.equal(totemEffects.pm_max, totemBase.pm_max + 2);
+assert.equal(totemEffects.desloc_total, 12);
+const burdenedValues = { ...totemValues, deslocamento: 0, item_1_quantidade: 1, item_1_peso: 11 };
+assert.equal(T20.applyClassEffects(burdenedValues, Beast.calculate(burdenedValues, data), ["Fúria da Savana"]).desloc_total, 0);
+const magicValues = { classe: "Mago", nivel: 6, int: 2 };
+const magicBase = Beast.calculate(magicValues, data);
+assert.equal(T20.applyClassEffects(magicValues, magicBase, ["Poder Mágico"]).pm_max, magicBase.pm_max + 2 + 6);
+const fighterValues = { classe: "Guerreiro", nivel: 5, con: 1 };
+const fighterBase = Beast.calculate(fighterValues, data);
+const fighterVitality = T20.applyClassEffects(fighterValues, fighterBase, ["Vitalidade"]);
+assert.equal(fighterVitality.pv_max, fighterBase.pv_max + 5);
+assert.equal(fighterVitality.fortitude_total, fighterBase.fortitude_total + 2);
+assert.equal(T20.applyClassEffects(fighterValues, fighterBase, []).pv_max, fighterBase.pv_max);
+const combatEffects = T20.applyClassEffects(fighterValues, fighterBase, ["Esquiva", "Saque Rápido"]);
+assert.equal(combatEffects.defesa, fighterBase.defesa + 2);
+assert.equal(combatEffects.reflexos_total, fighterBase.reflexos_total + 2);
+assert.equal(combatEffects.iniciativa_total, fighterBase.iniciativa_total + 2);
+const rogueValues = { classe: "Ladino", nivel: 3, int: 2, des: 1 };
+const rogueBase = Beast.calculate(rogueValues, data);
+const rogueEffects = T20.applyClassEffects(rogueValues, rogueBase, ["Mente Criminosa", "Sombra"]);
+assert.equal(rogueEffects.ladinagem_total, rogueBase.ladinagem_total + 2);
+assert.equal(rogueEffects.furtividade_total, rogueBase.furtividade_total + 4);
+assert.equal(T20.applyClassEffects(rogueValues, rogueBase, ["Gatuno"]).atletismo_total, rogueBase.atletismo_total + 2);
+
+const barbarianTraining = { classe: "Bárbaro", int: "2", raca: "" };
+for (const skill of ["adestramento", "atletismo", "cavalgar", "iniciativa", "intimidacao", "oficio"]) {
+  barbarianTraining[skill + "_treino"] = true;
+}
+assert.equal(T20.trainingPlan(barbarianTraining).valid, true);
+barbarianTraining.percepcao_treino = true;
+assert.equal(T20.trainingPlan(barbarianTraining).valid, false);
+const mixedTraining = {
+  classe: "Bárbaro", int: "2", raca: "",
+  adestramento_treino: true, atletismo_treino: true, cavalgar_treino: true, iniciativa_treino: true,
+  cura_treino: true, diplomacia_treino: true
+};
+assert.equal(T20.trainingPlan(mixedTraining).valid, true);
+mixedTraining.furtividade_treino = true;
+assert.equal(T20.trainingPlan(mixedTraining).valid, false);
+const originTraining = {
+  classe: "Clérigo", int: "0", raca: "", origem: "Acólito",
+  origem_pericia_1: "cura", origem_pericia_2: "pontaria"
+};
+assert.equal(T20.trainingPlan(originTraining).valid, true);
+originTraining.origem_pericia_1 = "religiao";
+assert.equal(T20.trainingPlan(originTraining).valid, false);
+
+const fighterPower = t20Context.T20_DATA.classPowers.Guerreiro.find(power => power.name === "Mestre em Arma");
+const warriorContext = { classe: "Guerreiro", nivel: 11, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: [] };
+assert.ok(T20.prerequisiteStatus(fighterPower, warriorContext).missing.includes("12º nível de Guerreiro"));
+warriorContext.nivel = 12;
+assert.equal(T20.prerequisiteStatus(fighterPower, warriorContext).valid, true);
+const reflexPower = t20Context.T20_DATA.classPowers.Guerreiro.find(power => power.name === "Ataque Reflexo");
+assert.equal(T20.prerequisiteStatus(reflexPower, { ...warriorContext, attributes: { des: 1 } }).valid, true);
+assert.equal(T20.prerequisiteStatus(reflexPower, { ...warriorContext, attributes: { des: 0 } }).valid, false);
+const ironSkinPower = t20Context.T20_DATA.classPowers.Bárbaro.find(power => power.name === "Pele de Aço");
+const barbarianContext = { classe: "Bárbaro", nivel: 8, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: ["Pele de Ferro"], features: [] };
+assert.equal(T20.prerequisiteStatus(ironSkinPower, barbarianContext).valid, true);
+barbarianContext.powers = [];
+assert.ok(T20.prerequisiteStatus(ironSkinPower, barbarianContext).unsupported.includes("Pele de Ferro"));
+const skillPower = t20Context.T20_DATA.classPowers.Ladino.find(power => power.name === "Mão na Boca");
+const rogueContext = { classe: "Ladino", nivel: 2, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: [] };
+assert.equal(T20.prerequisiteStatus(skillPower, rogueContext).valid, false);
+rogueContext.trained = ["luta"];
+assert.equal(T20.prerequisiteStatus(skillPower, rogueContext).valid, true);
+assert.equal(T20.prerequisiteStatus({ name: "Teste", requirements: "Proficiência com Armaduras Leves e Armas Simples" }, {
+  ...warriorContext, proficiencies: ["Armaduras Leves", "Armas Simples"]
+}).valid, true);
+const channelPower = t20Context.T20_DATA.classPowers["Clérigo"].find(power => /Canalizar Energia/.test(power.requirements));
+assert.ok(channelPower);
+assert.equal(T20.prerequisiteStatus(channelPower, {
+  classe: "Clérigo", nivel: 20, attributes: {}, trained: [], proficiencies: [], patrono: "Aureon", powers: [],
+  features: []
+}).valid, false);
+const spellPower = t20Context.T20_DATA.classPowers.Mago.find(power => power.requirements === "Dissipar Magia");
+assert.ok(spellPower);
+assert.equal(T20.prerequisiteStatus(spellPower, {
+  classe: "Mago", nivel: 20, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: ["Dissipar Magia"], features: []
+}).valid, true);
+assert.equal(T20.prerequisiteStatus({ name: "Teste", requirements: "requisito incomum" }, warriorContext).valid, false);
+console.log("Regras T20, carga, ficha e 49 combinações de devoção verificadas.");

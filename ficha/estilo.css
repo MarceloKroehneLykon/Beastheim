@@ -46,6 +46,22 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18p
 .vitals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .text-grid { grid-template-columns: 1fr 1fr; }
 .money { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.inventory-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.inventory-heading .hint { margin-top: 0; }
+.inventory-heading button {
+  flex: 0 0 auto; border: 1px solid #a68b60; border-radius: 4px; background: transparent;
+  color: var(--gold); padding: 9px 12px; cursor: pointer; font: 700 12px Arial, sans-serif;
+}
+.load-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.load-cards > div { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #62533d; border-radius: 5px; background: #1b1d1b; font: 12px Arial, sans-serif; }
+.load-cards span { color: var(--muted); }
+.load-cards strong { color: #f2d89e; white-space: nowrap; }
+.load-cards > p { grid-column: 1 / -1; margin: 0; color: var(--muted); font: 13px Arial, sans-serif; }
+.load-cards > p.overloaded { color: #f0c983; }
+.load-cards > p.over-limit { color: #ff9384; font-weight: 700; }
+.inventory-row { display: grid; grid-template-columns: 1.1fr 2fr .55fr .85fr .8fr; gap: 8px; align-items: end; padding: 8px 0; border-bottom: 1px solid #494134; }
+.inventory-subtotal input { color: #f0d093; }
+.campaign-notes { margin-top: 15px; }
 label { display: block; color: var(--muted); font: 600 11px/1.35 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 input, select, textarea {
   width: 100%; margin-top: 5px; background: var(--field); color: var(--ink); border: 1px solid #665b4b;
@@ -104,6 +120,12 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .defense { grid-column: 1 / -1; }
   .divine, .text-grid { grid-template-columns: 1fr 1fr; }
   .weapon { grid-template-columns: repeat(2, 1fr); }
+  .inventory-heading { display: block; }
+  .inventory-heading button { margin: 0 0 10px; }
+  .load-cards { grid-template-columns: 1fr; }
+  .load-cards > p { grid-column: auto; }
+  .inventory-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; }
+  .inventory-row label:nth-child(2) { grid-column: 1 / -1; }
 }
 @media (max-width: 440px) {
   .hero { gap: 10px; } .hero img { width: 72px; height: 72px; }
@@ -135,4 +157,8 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .details, .curse { background: white; border-color: #777; } .details summary { color: #111; }
   .skill-row { padding: 1px 0; break-inside: avoid; } .skill-row input { padding: 2px; }
   .weapon { margin-bottom: 4px; } footer { color: #333; padding: 8px; }
+  .inventory-row { break-inside: avoid; }
+  .load-cards > div { background: white; border-color: #777; }
+  .load-cards span, .load-cards strong, .load-cards > p { color: #111; }
+  .inventory-heading button { display: none; }
 }

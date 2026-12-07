@@ -7,7 +7,9 @@
   <title>Ficha de Personagem | Beastheim</title>
   <link rel="stylesheet" href="estilo.css">
   <script defer src="dados.js"></script>
+  <script defer src="regras_t20_dados.js"></script>
   <script defer src="regras.js"></script>
+  <script defer src="regras_t20.js"></script>
   <script defer src="ficha.js"></script>
 </head>
 <body>
@@ -37,7 +39,9 @@
       <details class="details"><summary>Mais detalhes de identidade e reino</summary>
         <div class="grid identity-more">
           <label>Jogador<input data-field="jogador" maxlength="80"></label>
-          <label>Origem<input data-field="origem" maxlength="80"></label>
+          <label>Origem<select data-field="origem" id="origem"><option value="">Selecione</option></select></label>
+          <label>Poder da origem<select data-field="origem_poder" id="origem-poder"><option value="">Selecione a origem</option></select></label>
+          <label>Notas da origem<input data-field="origem_obs" maxlength="120"></label>
           <label>Reino<input data-output="reino" readonly></label>
           <label>Criador da raça<input data-output="criador" readonly></label>
           <label class="wide">Sinergia de reino<input data-output="sinergia" readonly></label>
@@ -50,6 +54,7 @@
         <div class="vital-card mana"><span class="vital-title">Pontos de mana <b>PM</b></span><div class="vital-pair"><label>Atual<input data-field="pm_atual" type="number" placeholder="—"></label><span class="vital-divider">/</span><label>Máximo<input data-output="pm_max" readonly></label></div></div>
         <div class="vital-card defense"><span class="vital-title">Sua proteção <b>DEFESA</b></span><label>Defesa total<input data-output="defesa" readonly></label></div>
       </div>
+      <p class="hint">A ficha web soma o atributo de classe aos PM de Bardo, Clérigo, Mago e Paladino. Se você já o incluiu em PM adicionais, remova-o para evitar contagem dupla.</p>
       <p class="hint">Informe os atributos <strong>base</strong> de Tormenta20. O bônus da raça é somado automaticamente ao total e aos cálculos dependentes.</p>
       <div class="migration-notice" id="migration-notice" hidden>Esta ficha foi criada na versão anterior. Confira os atributos base: se você já havia incluído os bônus raciais, remova-os para não somá-los duas vezes. <button type="button" id="migration-confirm">Já conferi</button></div>
       <div class="attributes" id="attributes"></div>
@@ -60,6 +65,7 @@
         <label>Escudo<input data-field="escudo" type="number" value="0"></label><label>Outros Defesa<input data-field="defesa_extra" type="number" value="0"></label>
         <label>Limite DES armadura<input data-field="limite_dex" type="number" placeholder="Sem limite"></label>
         <label>Penalidade armadura<input data-field="penalidade" type="number" value="0" max="0"></label>
+        <label>Penalidade total (armadura + carga)<input data-output="penalidade_total" readonly></label>
         <label>Desloc. base (m)<input data-field="deslocamento" type="number" step="0.5" value="9"></label>
         <label>Desloc. extra (m)<input data-field="desloc_extra" type="number" step="0.5" value="0"></label><label>Desloc. total (m)<input data-output="desloc_total" readonly></label>
       </div>
@@ -77,6 +83,13 @@
     </section>
     <section class="panel skills-panel"><div class="section-title"><span>04</span><div><h2>Perícias &amp; resistências</h2></div></div>
       <p class="hint">Total = metade do nível + atributo + treino + outros + penalidade aplicável. † apenas treinada · * penalidade de armadura. Cada Ofício representa uma especialidade; registre outras em anotações.</p>
+      <div class="training-controls">
+        <div id="class-skill-choices"></div>
+        <div id="origin-skill-choices"></div>
+        <p class="hint">A automação de origem está incompleta e pode conceder benefícios em excesso. Confira as escolhas e os treinamentos com o livro.</p>
+        <label>Treinamentos extras por poderes/habilidades<input data-field="treinos_extra" type="number" min="0" max="20" step="1" value="0"></label>
+        <p id="training-status" class="rule-status" aria-live="polite"></p>
+      </div>
       <div class="skill-head"><span>Perícia</span><span>Treino</span><span>Atr.</span><span>Outros</span><span>Total</span></div>
       <div id="skills"></div>
       <label>Outras resistências / redução de dano<textarea data-field="resistencias" rows="3"></textarea></label>
@@ -90,16 +103,50 @@
         <textarea id="poderes-raciais" data-output="poderes_raciais" readonly rows="4" placeholder="Escolha uma raça para consultar seus poderes."></textarea>
       </label>
       <p class="hint">Esses poderes são aplicáveis à forma animal. Use o campo de anotações para efeitos e decisões da mesa.</p>
+      <label>Habilidades de classe desbloqueadas por nível
+        <textarea id="habilidades-classe-auto" data-output="habilidades_classe_auto" readonly rows="5" placeholder="Escolha uma classe para consultar a progressão."></textarea>
+      </label>
+      <label id="inspiracao-opcao" hidden>Inspiração do bardo ativa
+        <select data-field="bardo_inspiracao">
+          <option value="0">Inativa</option><option value="1">+1 (2 PM)</option>
+          <option value="2">+2 (4 PM)</option><option value="3">+3 (6 PM)</option>
+          <option value="4">+4 (8 PM)</option><option value="5">+5 (10 PM)</option>
+        </select>
+      </label>
+      <p id="inspiracao-status" class="hint" aria-live="polite"></p>
+      <label id="aura-opcao" hidden>Aura Sagrada ativa (Paladino)
+        <select data-field="aura_sagrada"><option value="Não">Não</option><option value="Sim">Sim</option></select>
+      </label>
+      <p id="aura-status" class="hint" aria-live="polite"></p>
+      <label id="tipo-armadura-opcao" hidden>Tipo de armadura (para Pele de Ferro)
+        <select data-field="tipo_armadura"><option value="">Não informado</option><option value="nenhuma">Sem armadura</option><option value="leve">Leve</option><option value="pesada">Pesada</option></select>
+      </label>
+      <p id="tipo-armadura-status" class="hint" aria-live="polite"></p>
+      <p class="hint">Algumas habilidades e poderes alteram os totais automaticamente; consulte o guia para a lista. Os demais efeitos e pré-requisitos precisam ser conferidos no livro; não inclua bônus automáticos no campo “Outros”.</p>
+      <div class="class-powers">
+        <div class="class-powers-heading"><h3>Poderes de classe</h3><span id="class-power-count" aria-live="polite"></span></div>
+        <div id="class-power-choices"></div>
+        <p id="class-power-status" class="rule-status" aria-live="polite"></p>
+      </div>
       <div class="text-grid">
         <label>Anotações raciais / forma animal<textarea data-field="habilidades_raca" rows="6"></textarea></label>
         <label>Habilidades de classe e poderes<textarea data-field="habilidades_classe" rows="6"></textarea></label>
-        <label>Magias, CDs e recursos<textarea data-field="magias" rows="5"></textarea></label>
+        <label>Magias, CDs e recursos (uma magia por linha para requisitos)<textarea data-field="magias" rows="5"></textarea></label>
         <label>Obrigações e restrições<textarea data-field="obrigacoes" rows="5"></textarea></label>
       </div>
     </section>
     <section class="panel"><div class="section-title"><span>07</span><div><h2>Equipamento &amp; jornada</h2></div></div>
-      <div class="text-grid"><label>Inventário e carga<textarea data-field="inventario" rows="8"></textarea></label>
-        <label>Anotações de campanha<textarea data-field="notas" rows="8"></textarea></label></div>
+      <div class="inventory-heading"><p class="hint">Informe o peso em <strong>espaços</strong>, a unidade de carga de Tormenta20. A carga máxima sem sobrecarga é 10 + 2 por Força positiva (ou +1 por Força negativa); acima disso, a penalidade de armadura aumenta em −5 e o deslocamento diminui em 3 m. O limite absoluto é o dobro da carga máxima.</p>
+        <button type="button" id="add-item" class="secondary">Adicionar item</button></div>
+      <div class="load-cards" aria-live="polite">
+        <div><span>Carga carregada</span><strong><output data-output="carga_total">0</output> espaços</strong></div>
+        <div><span>Sem sobrecarga</span><strong><output data-output="carga_limite">0</output> espaços</strong></div>
+        <div><span>Limite absoluto</span><strong><output data-output="carga_maxima">0</output> espaços</strong></div>
+        <p data-output-text="carga_status">Selecione uma raça e informe a Força.</p>
+      </div>
+      <div class="inventory-table" id="inventory-items" aria-label="Itens carregados"></div>
+      <label>Anotações de inventário<textarea data-field="inventario" rows="3" placeholder="Itens sem peso, itens equipados ou observações"></textarea></label>
+      <div class="text-grid campaign-notes"><label>Anotações de campanha<textarea data-field="notas" rows="8"></textarea></label></div>
       <div class="grid money"><label>Dinheiro / tesouros<input data-field="dinheiro"></label><label>Ofício 1 / especialidade<input data-field="oficio_nome"></label><label>Ofício 2 / especialidade<input data-field="oficio2_nome"></label></div>
     </section>
   </main>
