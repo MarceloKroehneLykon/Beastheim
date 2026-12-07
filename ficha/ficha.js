@@ -87,13 +87,14 @@
   var skills = document.getElementById("skills");
   Beast.skills.forEach(function (skill) {
     var row = document.createElement("div"); row.className = "skill-row";
-    var name = document.createElement("span"); name.textContent = skill[1] + (skill[3] ? " †" : "") + (skill[4] ? " *" : "");
+    var attributeName = attributes.find(function (item) { return item[0] === skill[2]; })[1];
+    var name = document.createElement("span"); name.textContent = skill[1] + " (" + attributeName + ")" + (skill[3] ? " †" : "") + (skill[4] ? " *" : "");
     var source = document.createElement("small"); source.className = "skill-source"; source.dataset.skillSource = skill[0]; name.appendChild(source);
     var train = document.createElement("input"); train.type = "checkbox"; train.dataset.field = skill[0] + "_treino"; train.setAttribute("aria-label", "Treino em " + skill[1]);
-    var attr = document.createElement("input"); attr.readOnly = true; attr.dataset.output = skill[0] + "_atributo"; attr.setAttribute("aria-label", "Atributo de " + skill[1]);
+    var attr = document.createElement("input"); attr.readOnly = true; attr.dataset.output = skill[0] + "_atributo"; attr.setAttribute("aria-label", "Valor de " + attributeName + " para " + skill[1]);
     var other = document.createElement("input"); other.type = "number"; other.defaultValue = "0"; other.value = "0"; other.dataset.field = skill[0] + "_outros"; other.setAttribute("aria-label", "Outros bônus de " + skill[1]);
     var total = document.createElement("input"); total.readOnly = true; total.dataset.output = skill[0] + "_total"; total.setAttribute("aria-label", "Total de " + skill[1]);
-    [name, train, attr, other, total].forEach(function (el) { row.appendChild(el); }); skills.appendChild(row);
+    [name, attr, train, other, total].forEach(function (el) { row.appendChild(el); }); skills.appendChild(row);
   });
   var classPowerContainer = document.getElementById("class-power-choices");
   var classPowerRows = [];
