@@ -166,6 +166,7 @@ assert.equal(Beast.calculate({
 
 const t20Context = { Beast };
 vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_dados.js", "utf8"), t20Context);
+vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_magias.js", "utf8"), t20Context);
 vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20.js", "utf8"), t20Context);
 const T20 = t20Context.T20Rules;
 for (const [classe, caminho, expected] of [
@@ -177,23 +178,6 @@ for (const [classe, caminho, expected] of [
 }
 assert.equal(T20.spellDC({ classe: "Mago", magias_caminho: "Feiticeiro", magias_atributo: "sab", nivel: 2 }, { sab_total: -1 }), 10);
 assert.equal(T20.spellDC({ classe: "Guerreiro", nivel: 1 }, {}), "");
-assert.equal(T20.arcanistPath({ classe: "Mago" }), "Mago");
-assert.equal(T20.arcanistPath({ classe: "Mago", magias_caminho: "Bruxo" }), "Bruxo");
-assert.equal(T20.arcanistPath({ classe: "Bardo", magias_caminho: "Feiticeiro" }), "");
-for (const [level, circle, wizardSpells, witchSpells, sorcererSpells] of [
-  [1, 1, 4, 3, 3], [2, 1, 5, 4, 3], [3, 1, 6, 5, 4],
-vm.runInNewContext(fs.readFileSync(__dirname + "/../ficha/regras_t20_magias.js", "utf8"), t20Context);
-  [5, 2, 9, 7, 5], [9, 3, 14, 11, 7], [17, 5, 24, 19, 11]
-]) {
-  for (const [path, spells] of [["Mago", wizardSpells], ["Bruxo", witchSpells], ["Feiticeiro", sorcererSpells]]) {
-    const progress = T20.arcanistProgress({ classe: "Mago", magias_caminho: path, nivel: level });
-    assert.equal(progress.circle, circle);
-    assert.equal(progress.baseSpells, spells);
-  }
-}
-for (const [path, attribute, expected] of [["Mago", "int", 19], ["Bruxo", "int", 19], ["Feiticeiro", "car", 22]]) {
-  const values = { classe: "Mago", magias_caminho: path, nivel: 3, int: 1, car: 4 };
-  assert.equal(T20.applyClassEffects(values, Beast.calculate(values, data), []).pm_max, expected);
 assert.deepEqual(Array.from(T20.spellSchools()), ["Abjuração", "Adivinhação", "Conjuração", "Encantamento", "Evocação", "Ilusão", "Necromancia", "Transmutação"]);
 for (const [level, circle] of [[1, 1], [5, 1], [6, 2], [9, 2], [10, 3], [14, 4], [20, 4]]) {
   assert.equal(T20.spellCircleAtLevel({ classe: "Bardo", nivel: level }), circle);
@@ -281,6 +265,22 @@ assert.equal(T20.spellChoiceIssues(["Sono"], {
 assert.equal(T20.spellChoiceIssues(["Bola de Fogo"], {
   classe: "Mago", caminho: "Feiticeiro", nivel: 1
 }, "Herança Feérica").some(issue => issue.severity === "invalid"), true);
+assert.equal(T20.arcanistPath({ classe: "Mago" }), "Mago");
+assert.equal(T20.arcanistPath({ classe: "Mago", magias_caminho: "Bruxo" }), "Bruxo");
+assert.equal(T20.arcanistPath({ classe: "Bardo", magias_caminho: "Feiticeiro" }), "");
+for (const [level, circle, wizardSpells, witchSpells, sorcererSpells] of [
+  [1, 1, 4, 3, 3], [2, 1, 5, 4, 3], [3, 1, 6, 5, 4],
+  [5, 2, 9, 7, 5], [9, 3, 14, 11, 7], [17, 5, 24, 19, 11]
+]) {
+  for (const [path, spells] of [["Mago", wizardSpells], ["Bruxo", witchSpells], ["Feiticeiro", sorcererSpells]]) {
+    const progress = T20.arcanistProgress({ classe: "Mago", magias_caminho: path, nivel: level });
+    assert.equal(progress.circle, circle);
+    assert.equal(progress.baseSpells, spells);
+  }
+}
+for (const [path, attribute, expected] of [["Mago", "int", 19], ["Bruxo", "int", 19], ["Feiticeiro", "car", 22]]) {
+  const values = { classe: "Mago", magias_caminho: path, nivel: 3, int: 1, car: 4 };
+  assert.equal(T20.applyClassEffects(values, Beast.calculate(values, data), []).pm_max, expected);
 }
 const draconicValues = { classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Dracônica", arcano_car_pv_inicial: "3", nivel: 3, con: 1 };
 assert.equal(T20.applyArcanistEffects(draconicValues, Beast.calculate(draconicValues, data), []).pv_max, 18);
@@ -294,22 +294,6 @@ assert.equal(T20.tormentaNames(redHeritages).length, 4);
 assert.equal(T20.tormentaPenalty(redHeritages), 1);
 assert.equal(T20.applyArcanistEffects({ classe: "Mago", magias_caminho: "Feiticeiro", arcano_linhagem: "Rubra" },
   { pm_max: 20 }, redHeritages).pm_max, 36);
-const arcanistSpellStatus = T20.arcanistSpellStatus({
-  classe: "Mago", magias_caminho: "Mago", nivel: 5,
-  magias_circulo_1: "Luz\nSono", magias_circulo_2: "Voo"
-});
-assert.equal(arcanistSpellStatus.knownCount, 3);
-assert.equal(arcanistSpellStatus.baseKnownCount, 3);
-assert.equal(arcanistSpellStatus.missingNewCircle.length, 0);
-const bonusSpellStatus = T20.arcanistSpellStatus({
-  classe: "Mago", magias_caminho: "Feiticeiro", nivel: 1, magias_circulo_1: "Luz\nSono"
-}, ["Voo", "Voo"]);
-assert.equal(bonusSpellStatus.baseKnownCount, 2);
-assert.equal(bonusSpellStatus.knownCount, 3);
-assert.equal(bonusSpellStatus.duplicateCount, 1);
-assert.deepEqual(Array.from(T20.arcanistSpellStatus({
-  classe: "Mago", magias_caminho: "Mago", nivel: 5,
-  magias_circulo_1: "Luz\nLuz", magias_circulo_3: "Voo"
 const progressionPowers = [
   "Antenas",
   { name: "Aumento de Atributo", choice: "Força", level: 2 },
@@ -354,6 +338,22 @@ const redProgression = T20.derivePowerHistory({
 ], 6, []);
 assert.equal(redProgression.attributes.for, 1);
 assert.equal(redProgression.attributes.car, 2);
+const arcanistSpellStatus = T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Mago", nivel: 5,
+  magias_circulo_1: "Luz\nSono", magias_circulo_2: "Voo"
+});
+assert.equal(arcanistSpellStatus.knownCount, 3);
+assert.equal(arcanistSpellStatus.baseKnownCount, 3);
+assert.equal(arcanistSpellStatus.missingNewCircle.length, 0);
+const bonusSpellStatus = T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Feiticeiro", nivel: 1, magias_circulo_1: "Luz\nSono"
+}, ["Voo", "Voo"]);
+assert.equal(bonusSpellStatus.baseKnownCount, 2);
+assert.equal(bonusSpellStatus.knownCount, 3);
+assert.equal(bonusSpellStatus.duplicateCount, 1);
+assert.deepEqual(Array.from(T20.arcanistSpellStatus({
+  classe: "Mago", magias_caminho: "Mago", nivel: 5,
+  magias_circulo_1: "Luz\nLuz", magias_circulo_3: "Voo"
 }).unavailableCircles), [3]);
 assert.equal(T20.arcanistSpellStatus({
   classe: "Mago", magias_caminho: "Mago", nivel: 5,
@@ -609,6 +609,9 @@ assert.equal(T20.powerChoiceStatus(trainSkill, { ...warriorContext, trained: ["o
 const focusSpell = { name: "Foco em Magia", requirements: "Magias" };
 assert.equal(T20.powerChoiceStatus(focusSpell, { ...warriorContext, features: ["Magias"], spells: ["Luz"] }, [], "Luz").valid, true);
 assert.equal(T20.powerChoiceStatus(focusSpell, { ...warriorContext, features: ["Magias"], spells: [] }, [], "Luz").valid, false);
+assert.equal(T20.powerChoiceStatus(focusSpell, {
+  ...warriorContext, features: ["Magias"], spells: ["Luz"], knownSpellsAtLevel: []
+}, [], "Luz").valid, false);
 const magicKnowledge = { name: "Conhecimento Mágico", requirements: "" };
 const magicHistory = { ...warriorContext, spells: ["Bênção"], spellChoiceConfirmed: true };
 assert.equal(T20.powerChoiceStatus(magicKnowledge, magicHistory, [], "Luz; Névoa").valid, true);
@@ -617,6 +620,16 @@ assert.equal(T20.powerChoiceStatus(magicKnowledge, magicHistory, [], "Bênção;
 assert.equal(T20.powerChoiceStatus(magicKnowledge, { ...magicHistory, spellChoiceConfirmed: false }, [], "Luz; Névoa").valid, false);
 assert.equal(T20.powerChoiceStatus(magicKnowledge, magicHistory, [{ name: "Conhecimento Mágico", choice: "Luz; Névoa" }], "Escuridão; Cura").valid, true);
 assert.equal(T20.powerChoiceStatus(magicKnowledge, magicHistory, [{ name: "Conhecimento Mágico", choice: "Luz; Névoa" }], "Escuridão; luz").valid, false);
+const prayer = { name: "Orar", requirements: "" };
+const prayerContext = { ...warriorContext, classe: "Paladino", nivel: 1, spells: [], spellChoiceConfirmed: true };
+assert.equal(T20.powerChoiceStatus(prayer, prayerContext, [], "Luz").valid, true);
+assert.equal(T20.powerChoiceStatus(prayer, prayerContext, [], "Bola de Fogo").valid, false);
+assert.equal(T20.powerChoiceStatus(prayer, { ...prayerContext, spells: ["Luz"] }, [], "Luz").valid, false);
+const schoolSpecialist = { name: "Especialista em Escola", choice: "Abjuração" };
+const schoolMaster = { name: "Mestre em Escola", requirements: "Especialista em Escola, 8º nível de arcanista" };
+const arcanistSchoolContext = { ...warriorContext, classe: "Mago", nivel: 8, caminho: "Mago", powers: ["Especialista em Escola"] };
+assert.equal(T20.powerChoiceStatus(schoolMaster, arcanistSchoolContext, [schoolSpecialist], "Abjuração").valid, true);
+assert.equal(T20.powerChoiceStatus(schoolMaster, arcanistSchoolContext, [schoolSpecialist], "Evocação").valid, false);
 const wings = t20Context.T20_DATA.generalTormenta.find(power => power.name === "Asas Insetoides");
 assert.equal(T20.powerChoiceStatus(wings, { ...warriorContext, tormentaCount: 3 }, []).valid, false);
 assert.equal(T20.powerChoiceStatus(wings, { ...warriorContext, tormentaCount: 4 }, []).valid, true);
@@ -625,9 +638,6 @@ assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3,
 assert.equal(T20.powerChoiceStatus(swarm, { ...warriorContext, tormentaCount: 3, powers: ["Anatomia Insana"] }, []).valid, true);
 for (const [powers, penalty] of [
   [[], 0], [["Antenas"], 1], [["Antenas", "Carapaça"], 1],
-assert.equal(T20.powerChoiceStatus(focusSpell, {
-  ...warriorContext, features: ["Magias"], spells: ["Luz"], knownSpellsAtLevel: []
-}, [], "Luz").valid, false);
   [["Antenas", "Carapaça", "Mãos Membranosas"], 2],
   [["Antenas", "Carapaça", "Mãos Membranosas", "Olhos Vermelhos"], 2],
   [["Antenas", "antenas"], 1]
