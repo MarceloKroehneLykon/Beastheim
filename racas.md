@@ -28,7 +28,7 @@ Os modificadores de raça são somados aos atributos base do personagem, indepen
 
 **Classe de sinergia:** Ladino
 
-- **Mestre da Infiltração:** Recebe bônus em Furtividade.
+- **Mestre da Infiltração:** Recebe bônus +2 em Furtividade.
 - **Mordida Pestilenta:** Seus ataques de mordida causam dano adicional por doença 2d8. Role teste de Fortitude do alvo contra a CD do rato, não pode ser aplicado mais vezes caso o alvo já tenha falhado.
 - **Roedor Implacável:** Pode roer madeira e paredes de pedra comum para abrir passagens; paredes de pedra exigem consideravelmente mais tempo.
 

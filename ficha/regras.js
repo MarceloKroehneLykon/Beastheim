@@ -85,7 +85,8 @@ var Beast = (function () {
       defesa: 10 + dexDefense + number(v.armadura) + number(v.escudo) + number(v.defesa_extra) + (bear || sheep ? 2 : 0),
       desloc_total: number(v.deslocamento) + number(v.desloc_extra),
       punicao: "",
-      poder_opcoes: data.powers[v.patrono] ? data.powers[v.patrono].join(" • ") : ""
+      poder_opcoes: data.powers[v.patrono] ? data.powers[v.patrono].join(" • ") : "",
+      poderes_raciais: data.racialPowers[v.raca] || ""
     };
     for (var j = 0; j < attributes.length; j++) {
       var key = attributes[j];
@@ -96,13 +97,14 @@ var Beast = (function () {
       if (race[1] === v.patrono) out.punicao = "Mesmo criador: sem punição divina.";
       else {
         var curse = data.curses[race[0] + "|" + v.patrono];
-        out.punicao = curse ? "Nível " + curse.level + " — " + curse.name + ": " + curse.effect : "Combinação não encontrada na tabela de punições.";
+        out.punicao = curse ? curse.name + ": " + curse.effect : "Combinação não encontrada na tabela de punições.";
       }
     }
     for (var i = 0; i < skills.length; i++) {
       var skill = skills[i], id = skill[0], trained = enabled(v[id + "_treino"]);
       var racial = sheep && (id === "fortitude" || id === "reflexos") ? 2 : 0;
       if (bear && id === v.urso_pericia) racial += 2;
+      if (animal && v.raca === "Rato" && id === "furtividade") racial += 2;
       out[id + "_atributo"] = totals[skill[2]];
       out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) : 0);
     }

@@ -27,9 +27,24 @@ for section in re.split(r"(?m)^## ", text)[1:]:
     block = section.split("**Poderes disponíveis (escolha 1):**", 1)[1]
     powers[name] = re.findall(r"(?m)^- (.+)$", block)
 
+racial_powers = {}
+race_text = (root / "racas.md").read_text(encoding="utf-8")
+for match in re.finditer(r"(?ms)^## ([^\n]+?) — [^\n]+\n(.*?)(?=^## |\Z)", race_text):
+    name, section = match.groups()
+    lines = []
+    for line in section.splitlines():
+        if line.startswith("- "):
+            lines.append("• " + clean(line[2:]))
+        elif line.startswith("  - "):
+            lines.append("  • " + clean(line[4:]))
+    if not lines:
+        raise ValueError(f"Raça sem poderes: {name}")
+    racial_powers[name] = "\n".join(lines)
+
 assert len(curses) == 42 and len(powers) == 7
 assert all(len(value) == 3 for value in powers.values())
-data = {"curses": curses, "powers": powers}
+assert set(racial_powers) == {"Leão", "Rato", "Ovelha", "Lobo", "Urso", "Gato", "Morcego"}
+data = {"curses": curses, "powers": powers, "racialPowers": racial_powers}
 (root / "ficha/dados.js").write_text(
     "var BEAST_DATA = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
     encoding="utf-8",

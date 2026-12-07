@@ -75,6 +75,9 @@
     document.getElementById("migration-notice").hidden = !reviewAttributes;
     document.querySelectorAll("[data-output]").forEach(function (el) { el.value = result[el.dataset.output]; });
     document.querySelectorAll("[data-output-text]").forEach(function (el) { el.textContent = result[el.dataset.outputText] || "Selecione raça e deidade."; });
+    var racial = document.getElementById("poderes-raciais");
+    racial.style.height = "auto";
+    racial.style.height = (racial.scrollHeight + 2) + "px";
     printFields.forEach(function (el) { el.nextElementSibling.textContent = el.value || "\u00a0"; });
   }
   function save() {
