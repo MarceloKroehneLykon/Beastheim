@@ -94,6 +94,14 @@ input[readonly] { color: #f0d093; background: #30291e; }
 .attribute-adjust { display: flex; justify-content: center; gap: 8px; margin-top: 9px; }
 .attribute-adjust button { min-width: 42px; min-height: 36px; border: 1px solid #a68b60; border-radius: 4px; background: #30291e; color: #f4d493; cursor: pointer; font: 700 18px Arial, sans-serif; }
 .attribute-adjust button:disabled { opacity: .4; cursor: not-allowed; }
+.class-power-row { margin: 12px 0; padding: 10px; border: 1px solid #62533d; border-radius: 5px; }
+.power-state { display: block; margin: 6px 0; font: 12px/1.4 Arial, sans-serif; color: var(--muted); }
+.power-state.invalid { color: #ff9384; }
+.power-state.valid { color: #b7d3a6; }
+.power-history { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid #62533d; border-radius: 4px; }
+.power-history summary { cursor: pointer; color: var(--gold); font: 700 12px Arial, sans-serif; }
+.power-history label { display: inline-block; vertical-align: top; width: 130px; margin: 8px 8px 0 0; }
+.power-history input[type=checkbox] { width: auto; margin: 8px; }
 .vital-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .vital-card { border-radius: 7px; padding: 15px; border: 1px solid #755e40; background: #23221e; }
 .vital-card.life { border-top: 3px solid #b9685e; background: linear-gradient(140deg, #352522, #201e1c); }

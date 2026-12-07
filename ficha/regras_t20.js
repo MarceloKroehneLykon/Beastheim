@@ -326,10 +326,54 @@ var T20Rules = (function () {
     }
     return { valid: missing.length === 0 && unsupported.length === 0, missing: missing, unsupported: unsupported };
   }
-  function powerChoiceStatus(power, context, acquired) {
+  var repeatablePowers = {
+    "Especialização em Arma": "arma", "Golpe Pessoal": "golpe",
+    "Proficiência": "proficiência", "Foco em Arma": "arma",
+    "Foco em Perícia": "perícia", "Foco em Magia": "magia",
+    "Treinamento em Perícia": "perícia"
+  };
+  function powerChoiceStatus(power, context, acquired, choice, preview) {
     var result = prerequisiteStatus(power, context);
-    if (acquired.some(function (name) { return normalize(name) === normalize(power.name); })) {
-      result.missing.push("poder já escolhido; repetições com escolhas diferentes exigem conferência manual");
+    if (power.tormentaMin && (context.tormentaCount || 0) < power.tormentaMin) {
+      result.missing.push(power.tormentaMin + " outro(s) poderes da Tormenta");
+      result.valid = false;
+    }
+    var repeatable = repeatablePowers[power.name];
+    if (repeatable && !preview && !String(choice || "").trim()) {
+      result.missing.push("informe a " + repeatable + " escolhida");
+      result.valid = false;
+    }
+    if (power.name === "Proficiência" && !preview && String(choice || "").trim()) {
+      var proficiency = normalize(choice);
+      var allowed = ["armas marciais", "armas de fogo", "armaduras pesadas", "escudos", "armas exoticas"];
+      var known = (context.proficiencies || []).map(normalize);
+      if (allowed.indexOf(proficiency) === -1) result.missing.push("proficiência inválida");
+      else if (known.indexOf(proficiency) !== -1) result.missing.push("proficiência já obtida");
+      else if (proficiency === "armas exoticas" && known.indexOf("armas marciais") === -1) result.missing.push("proficiência com armas marciais");
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
+    }
+    if ((power.name === "Foco em Perícia" || power.name === "Treinamento em Perícia") && !preview && String(choice || "").trim()) {
+      var skill = skillsByName[normalize(choice)];
+      if (!skill) result.missing.push("perícia desconhecida");
+      else if (power.name === "Foco em Perícia" && (skill === "luta" || skill === "pontaria")) result.missing.push("Foco em Perícia não se aplica a Luta ou Pontaria");
+      else if (power.name === "Foco em Perícia" && context.trained.indexOf(skill) === -1) result.missing.push("treinamento na perícia escolhida");
+      else if (power.name === "Treinamento em Perícia" && context.trained.indexOf(skill) !== -1) result.missing.push("perícia já treinada");
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
+    }
+    if (power.name === "Foco em Magia" && !preview && String(choice || "").trim()
+      && !(context.spells || []).some(function (spell) { return normalize(spell) === normalize(choice); })) {
+      result.missing.push("magia escolhida não registrada no histórico");
+      result.valid = false;
+    }
+    if (acquired.some(function (entry) {
+      var name = typeof entry === "string" ? entry : entry.name;
+      var previousChoice = typeof entry === "string" ? "" : entry.choice;
+      if (normalize(name) !== normalize(power.name)) return false;
+      if (!repeatable) return true;
+      if (preview) return false;
+      return !previousChoice || normalize(previousChoice) === normalize(choice);
+    })) {
+      result.missing.push(repeatable ? "escolha repetida ou anterior sem detalhe; confira a escolha anterior" : "poder já escolhido");
       result.valid = false;
     }
     return result;
@@ -340,6 +384,7 @@ var T20Rules = (function () {
     canAdjustAttribute: canAdjustAttribute,
     originPlan: originPlan,
     powerChoiceStatus: powerChoiceStatus,
+    repeatablePowers: repeatablePowers,
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,
