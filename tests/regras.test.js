@@ -22,20 +22,39 @@ for (const [nivel, bonus] of [[1, 2], [6, 2], [7, 4], [14, 4], [15, 6], [20, 6]]
 assert.equal(Beast.calculate({ for: 3, penalidade: -4 }, data).atletismo_total, 3);
 assert.equal(Beast.skills.find(s => s[0] === "atuacao")[3], true);
 assert.equal(Beast.skills.find(s => s[0] === "jogatina")[3], true);
+const expectedRacial = {
+  "Leão": {for: 1, con: 1, car: 1},
+  "Rato": {des: 3, car: -1},
+  "Ovelha": {sab: 2, con: 1},
+  "Lobo": {for: 1, con: 2},
+  "Urso": {for: 2, con: 1},
+  "Gato": {car: 2, con: 1},
+  "Morcego": {int: 2, sab: 1}
+};
+for (const [race, bonuses] of Object.entries(expectedRacial)) {
+  const result = Beast.calculate({ raca: race, for: 2, des: 2, con: 2, int: 2, sab: 2, car: 2 }, data);
+  for (const attr of ["for", "des", "con", "int", "sab", "car"]) {
+    assert.equal(result[attr + "_racial"], bonuses[attr] || 0, race + "/" + attr);
+    assert.equal(result[attr + "_total"], 2 + (bonuses[attr] || 0), race + "/" + attr);
+  }
+}
+assert.equal(Beast.calculate({ raca: "Rato", des: 1, car: 0 }, data).defesa, 14);
+assert.equal(Beast.calculate({ raca: "Rato", des: 1, car: 0 }, data).car_total, -1);
+assert.equal(Beast.calculate({ raca: "Lobo", classe: "Bárbaro", nivel: 3, con: 0 }, data).pv_max, 42);
 const animal = Beast.calculate({
   nivel: 7, classe: "Guerreiro", raca: "Urso", patrono: "Miravelle",
   animal: "Sim", con: 3, des: 4, armadura: 5, limite_dex: 2,
   deslocamento: 9, desloc_extra: 1.5, urso_pericia: "luta", luta_treino: true
 }, data);
-assert.equal(animal.pv_max, 85);
+assert.equal(animal.pv_max, 92);
 assert.equal(animal.pm_max, 21);
 assert.equal(animal.defesa, 19);
-assert.equal(animal.luta_total, 9);
+assert.equal(animal.luta_total, 11);
 assert.equal(animal.desloc_total, 10.5);
 assert.match(animal.punicao, /^Nível 5 — Ouro Sagrado:/);
 const sheep = Beast.calculate({ raca: "Ovelha", animal: "Sim", con: 2, des: 1 }, data);
 assert.equal(sheep.defesa, 13);
-assert.equal(sheep.fortitude_total, 4);
+assert.equal(sheep.fortitude_total, 5);
 assert.equal(sheep.reflexos_total, 3);
 assert.equal(Beast.calculate({ raca: "Ovelha", patrono: "Aureon" }, data).punicao.startsWith("Nível 0 — Sem consequência"), true);
 assert.equal(Beast.calculate({ raca: "Ovelha", patrono: "Lânis" }, data).punicao, "Mesmo criador: sem punição divina.");

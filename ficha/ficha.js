@@ -1,14 +1,23 @@
 (function () {
   "use strict";
-  var key = "beastheim-ficha-v1";
+  var key = "beastheim-ficha-v2", legacyKey = "beastheim-ficha-v1";
+  var reviewAttributes = false;
   var attributes = [["for", "Força"], ["des", "Destreza"], ["con", "Constituição"], ["int", "Inteligência"], ["sab", "Sabedoria"], ["car", "Carisma"]];
   var attrs = document.getElementById("attributes");
   attributes.forEach(function (item) {
-    var label = document.createElement("label");
-    label.textContent = item[1];
+    var card = document.createElement("div"); card.className = "attribute-card";
+    var title = document.createElement("div"); title.className = "attribute-name"; title.textContent = item[1];
+    var totalLabel = document.createElement("label"); totalLabel.textContent = "Total";
+    var total = document.createElement("input"); total.readOnly = true; total.dataset.output = item[0] + "_total"; total.setAttribute("aria-label", item[1] + " total"); totalLabel.appendChild(total);
+    var components = document.createElement("div"); components.className = "attribute-components";
+    var label = document.createElement("label"); label.textContent = "Base";
     var input = document.createElement("input");
     input.type = "number"; input.defaultValue = "0"; input.value = "0"; input.dataset.field = item[0];
-    label.appendChild(input); attrs.appendChild(label);
+    input.setAttribute("aria-label", item[1] + " base"); label.appendChild(input);
+    var racialLabel = document.createElement("label"); racialLabel.textContent = "Raça";
+    var racial = document.createElement("input"); racial.readOnly = true; racial.dataset.output = item[0] + "_racial"; racial.setAttribute("aria-label", "Bônus racial de " + item[1]); racialLabel.appendChild(racial);
+    components.appendChild(label); components.appendChild(racialLabel);
+    card.appendChild(title); card.appendChild(totalLabel); card.appendChild(components); attrs.appendChild(card);
   });
   function options(id, values) {
     var select = document.getElementById(id);
@@ -62,13 +71,24 @@
     var selected = document.getElementById("poder").value;
     refreshPowers(selected);
     var result = Beast.calculate(values(), BEAST_DATA);
+    document.getElementById("urso-opcao").hidden = document.getElementById("raca").value !== "Urso";
+    document.getElementById("migration-notice").hidden = !reviewAttributes;
     document.querySelectorAll("[data-output]").forEach(function (el) { el.value = result[el.dataset.output]; });
     document.querySelectorAll("[data-output-text]").forEach(function (el) { el.textContent = result[el.dataset.outputText] || "Selecione raça e deidade."; });
     printFields.forEach(function (el) { el.nextElementSibling.textContent = el.value || "\u00a0"; });
   }
   function save() {
-    try { localStorage.setItem(key, JSON.stringify(values())); status.textContent = "Salvo neste navegador"; }
+    try { localStorage.setItem(key, JSON.stringify(record())); status.textContent = "Salvo neste navegador"; }
     catch (err) { status.textContent = "Não foi possível salvar neste navegador. Exporte o personagem."; }
+  }
+  function record() { return { versao: 2, valores: values(), revisarAtributos: reviewAttributes }; }
+  function unpack(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Arquivo de personagem inválido.");
+    if (Object.prototype.hasOwnProperty.call(data, "versao")) {
+      if (data.versao !== 2 || typeof data.revisarAtributos !== "boolean") throw new Error("Versão de ficha inválida.");
+      return { values: data.valores, review: data.revisarAtributos };
+    }
+    return { values: data, review: true };
   }
   function resetInputs() {
     inputs.forEach(function (el) {
@@ -100,7 +120,13 @@
     refreshPowers(data.poder || "");
     refresh();
   }
-  try { var saved = localStorage.getItem(key); if (saved) apply(JSON.parse(saved)); else refresh(); }
+  function load(data) {
+    var parsed = unpack(data);
+    apply(parsed.values);
+    reviewAttributes = parsed.review;
+    refresh();
+  }
+  try { var saved = localStorage.getItem(key) || localStorage.getItem(legacyKey); if (saved) load(JSON.parse(saved)); else refresh(); }
   catch (err) { status.textContent = "Não foi possível carregar a ficha salva: " + err.message; refresh(); }
   function validNumbers() {
     var invalid = inputs.find(function (el) { return el.type === "number" && !el.validity.valid; });
@@ -125,19 +151,29 @@
   document.getElementById("print").addEventListener("click", function () { window.print(); });
   document.getElementById("clear").addEventListener("click", function () {
     if (!window.confirm("Criar uma ficha nova? Os dados salvos neste navegador serão substituídos.")) return;
-    resetInputs();
+    resetInputs(); reviewAttributes = false;
     refresh(); save();
   });
+  document.getElementById("migration-confirm").addEventListener("click", function () { reviewAttributes = false; refresh(); save(); });
   document.getElementById("export").addEventListener("click", function () {
-    var blob = new Blob([JSON.stringify(values(), null, 2)], { type: "application/json" });
+    var blob = new Blob([JSON.stringify(record(), null, 2)], { type: "application/json" });
     var link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "beastheim-personagem.json"; link.click();
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
   });
   document.getElementById("import").addEventListener("change", function (event) {
     var file = event.target.files[0]; if (!file) return;
     var reader = new FileReader();
-    reader.onload = function () { try { apply(JSON.parse(reader.result)); save(); } catch (err) { status.textContent = "Importação recusada: " + err.message; } };
+    reader.onload = function () { try { load(JSON.parse(reader.result)); save(); } catch (err) { status.textContent = "Importação recusada: " + err.message; } };
     reader.onerror = function () { status.textContent = "Não foi possível ler o arquivo."; };
     reader.readAsText(file); event.target.value = "";
+  });
+  var closedBeforePrint = [];
+  window.addEventListener("beforeprint", function () {
+    closedBeforePrint = Array.prototype.slice.call(document.querySelectorAll("details:not([open])"));
+    closedBeforePrint.forEach(function (item) { item.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    closedBeforePrint.forEach(function (item) { item.open = false; });
+    closedBeforePrint = [];
   });
 }());

@@ -2,6 +2,20 @@
 
 Em Beastheim, todo personagem pode se transformar na forma animal associada ao reino de sua origem. Nenhuma habilidade de forma animal custa Pontos de Mana (PM). As classes são livres; a classe indicada é apenas a sinergia natural de cada reino.
 
+## Modificadores de atributos
+
+Os modificadores de raça são somados aos atributos base do personagem, independentemente da forma atual.
+
+| Raça | Modificadores |
+|---|---|
+| Leão | +1 Força, +1 Constituição, +1 Carisma |
+| Rato | +3 Destreza, −1 Carisma |
+| Ovelha | +2 Sabedoria, +1 Constituição |
+| Lobo | +1 Força, +2 Constituição |
+| Urso | +2 Força, +1 Constituição |
+| Gato | +2 Carisma, +1 Constituição |
+| Morcego | +2 Inteligência, +1 Sabedoria |
+
 ## Leão — Solária
 
 **Classe de sinergia:** Paladino

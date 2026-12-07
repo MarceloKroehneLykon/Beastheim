@@ -14,6 +14,16 @@ var Beast = (function () {
     "Gato": ["Veludo", "Miravelle", "Bardo"],
     "Morcego": ["Nocturna", "Nyxar", "Mago"]
   };
+  var racialAttributes = {
+    "Leão": { for: 1, con: 1, car: 1 },
+    "Rato": { des: 3, car: -1 },
+    "Ovelha": { sab: 2, con: 1 },
+    "Lobo": { for: 1, con: 2 },
+    "Urso": { for: 2, con: 1 },
+    "Gato": { car: 2, con: 1 },
+    "Morcego": { int: 2, sab: 1 }
+  };
+  var attributes = ["for", "des", "con", "int", "sab", "car"];
   // id, nome, atributo, exige treinamento, penalidade de armadura
   var skills = [
     ["acrobacia", "Acrobacia", "des", false, true],
@@ -55,7 +65,12 @@ var Beast = (function () {
   function calculate(v, data) {
     var level = Math.max(1, Math.min(20, Math.floor(number(v.nivel) || 1)));
     var classe = classes[v.classe], race = races[v.raca];
-    var con = number(v.con), dex = number(v.des);
+    var bonuses = racialAttributes[v.raca] || {}, totals = {};
+    for (var a = 0; a < attributes.length; a++) {
+      var attribute = attributes[a];
+      totals[attribute] = number(v[attribute]) + number(bonuses[attribute]);
+    }
+    var con = totals.con, dex = totals.des;
     var animal = enabled(v.animal);
     var half = Math.floor(level / 2), training = level < 7 ? 2 : level < 15 ? 4 : 6;
     var dexDefense = v.limite_dex === "" || v.limite_dex == null ? dex : Math.min(dex, number(v.limite_dex));
@@ -72,6 +87,11 @@ var Beast = (function () {
       punicao: "",
       poder_opcoes: data.powers[v.patrono] ? data.powers[v.patrono].join(" • ") : ""
     };
+    for (var j = 0; j < attributes.length; j++) {
+      var key = attributes[j];
+      out[key + "_racial"] = number(bonuses[key]);
+      out[key + "_total"] = totals[key];
+    }
     if (race && v.patrono) {
       if (race[1] === v.patrono) out.punicao = "Mesmo criador: sem punição divina.";
       else {
@@ -83,11 +103,11 @@ var Beast = (function () {
       var skill = skills[i], id = skill[0], trained = enabled(v[id + "_treino"]);
       var racial = sheep && (id === "fortitude" || id === "reflexos") ? 2 : 0;
       if (bear && id === v.urso_pericia) racial += 2;
-      out[id + "_atributo"] = number(v[skill[2]]);
-      out[id + "_total"] = half + number(v[skill[2]]) + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) : 0);
+      out[id + "_atributo"] = totals[skill[2]];
+      out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) : 0);
     }
     return out;
   }
-  return { classes: classes, races: races, skills: skills, calculate: calculate };
+  return { classes: classes, races: races, racialAttributes: racialAttributes, skills: skills, calculate: calculate };
 }());
 if (typeof module !== "undefined" && module.exports) module.exports = Beast;
