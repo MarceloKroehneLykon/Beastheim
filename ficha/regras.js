@@ -24,6 +24,10 @@ var Beast = (function () {
     "Morcego": { int: 2, sab: 1 }
   };
   var attributes = ["for", "des", "con", "int", "sab", "car"];
+  var experienceThresholds = [
+    0, 1000, 3000, 6000, 10000, 15000, 21000, 28000, 36000, 45000,
+    55000, 66000, 78000, 91000, 105000, 120000, 136000, 153000, 171000, 190000
+  ];
   // id, nome, atributo, exige treinamento, penalidade de armadura
   var skills = [
     ["acrobacia", "Acrobacia", "des", false, true],
@@ -61,7 +65,33 @@ var Beast = (function () {
     var n = Number(v);
     return isFinite(n) ? n : 0;
   }
+  function levelFromExperience(experience) {
+    var xp = Math.max(0, Math.floor(number(experience)));
+    var level = 1;
+    for (var index = 1; index < experienceThresholds.length; index++) {
+      if (xp < experienceThresholds[index]) break;
+      level = index + 1;
+    }
+    return level;
+  }
+  function experienceForLevel(level) {
+    var normalized = Math.max(1, Math.min(20, Math.floor(number(level) || 1)));
+    return experienceThresholds[normalized - 1];
+  }
   function enabled(v) { return v === true || v === "Sim" || v === "Yes" || v === "1"; }
+  function racialSkillBonuses(v, id) {
+    if (!enabled(v.animal)) return [];
+    if (v.raca === "Rato" && id === "furtividade") {
+      return [{ power: "Mestre da Infiltração", bonus: 2 }];
+    }
+    if (v.raca === "Ovelha" && (id === "fortitude" || id === "reflexos")) {
+      return [{ power: "Lã Protetora", bonus: 2 }];
+    }
+    if (v.raca === "Urso" && id === v.urso_pericia && (id === "luta" || id === "pontaria")) {
+      return [{ power: "Colosso da Montanha", bonus: 2 }];
+    }
+    return [];
+  }
   function calculate(v, data) {
     var level = Math.max(1, Math.min(20, Math.floor(number(v.nivel) || 1)));
     var classe = classes[v.classe], race = races[v.raca];
@@ -122,9 +152,8 @@ var Beast = (function () {
     }
     for (var i = 0; i < skills.length; i++) {
       var skill = skills[i], id = skill[0], trained = enabled(v[id + "_treino"]);
-      var racial = sheep && (id === "fortitude" || id === "reflexos") ? 2 : 0;
-      if (bear && id === v.urso_pericia) racial += 2;
-      if (animal && v.raca === "Rato" && id === "furtividade") racial += 2;
+      var racialBonusSources = racialSkillBonuses(v, id);
+      var racial = racialBonusSources.reduce(function (total, source) { return total + source.bonus; }, 0);
       var cursePenalty = 0;
       if (v.raca === "Leão" && v.patrono === "Vexis" && id === "furtividade") cursePenalty -= 3;
       if (v.raca === "Urso" && v.patrono === "Vexis" &&
@@ -145,6 +174,12 @@ var Beast = (function () {
     }
     return out;
   }
-  return { classes: classes, races: races, racialAttributes: racialAttributes, skills: skills, calculate: calculate };
+  return {
+    classes: classes, races: races, racialAttributes: racialAttributes, skills: skills,
+    experienceThresholds: experienceThresholds,
+    levelFromExperience: levelFromExperience,
+    experienceForLevel: experienceForLevel,
+    racialSkillBonuses: racialSkillBonuses, calculate: calculate
+  };
 }());
 if (typeof module !== "undefined" && module.exports) module.exports = Beast;
