@@ -28,6 +28,13 @@ body {
 }
 .toolbar .secondary { background: transparent; color: var(--gold); }
 #save-status { color: var(--muted); font: 12px Arial, sans-serif; }
+.pending-panel { margin-bottom: 18px; padding: 14px 16px; border: 1px solid #806342; border-radius: 8px; background: #211d19; }
+.pending-panel summary { cursor: pointer; color: #f4dfb9; font: 700 14px Arial, sans-serif; }
+.pending-panel summary span { color: var(--gold); }
+.pending-panel .hint { margin: 8px 0; }
+.pending-panel ul { margin: 8px 0 0; padding-left: 20px; }
+.pending-panel li { margin: 5px 0; color: var(--gold); }
+.pending-panel button { border: 0; background: transparent; color: #f0d093; padding: 2px; text-align: left; text-decoration: underline; cursor: pointer; font: 13px/1.4 Arial, sans-serif; }
 .wizard { margin-bottom: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #1b1d1b; }
 .wizard-heading, .wizard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .wizard-heading { color: #f4dfb9; font: 700 14px Arial, sans-serif; }

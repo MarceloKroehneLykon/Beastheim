@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css?v=escolhas-1">
+  <link rel="stylesheet" href="estilo.css?v=pendencias-1">
   <script defer src="dados.js?v=correcoes-2"></script>
   <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
   <script defer src="regras.js?v=maldicoes-1"></script>
   <script defer src="regras_t20.js?v=escolhas-1"></script>
-  <script defer src="ficha.js?v=escolhas-1"></script>
+  <script defer src="ficha.js?v=pendencias-1"></script>
 </head>
 <body>
 <div class="page">
@@ -28,6 +28,12 @@
     <a href="Beastheim-Ficha-Editavel.pdf">Baixar PDF editável</a>
     <span id="save-status" role="status"></span>
   </div>
+  <details class="pending-panel no-print" open>
+    <summary>Pendências da ficha <span id="pending-count" aria-live="polite"></span></summary>
+    <p class="hint">Selecione uma pendência para ir ao campo. O painel inclui escolhas e algumas validações automatizadas; confira as demais regras com o mestre.</p>
+    <ul id="pending-list"></ul>
+    <p id="pending-empty" class="hint" hidden>Nenhuma pendência entre as verificações disponíveis.</p>
+  </details>
   <nav id="wizard" class="wizard no-print" aria-label="Etapas de criação" hidden>
     <div class="wizard-heading"><strong>Criação do personagem</strong><span id="wizard-progress" aria-live="polite"></span></div>
     <div class="wizard-steps">
