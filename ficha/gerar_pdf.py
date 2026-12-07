@@ -217,7 +217,8 @@ text = c.beginText(38, 346)
 for line in [
     "Use um leitor com suporte a JavaScript AcroForm para recálculos automáticos.",
     "Caso contrário, use a ficha web offline; ela também permite imprimir e exportar.",
-    "Preencha bônus condicionais e efeitos de maldição em Outros ou nas anotações.",
+    "Maldições automáticas: Leão/Vexis -3 Furtividade; Urso/Vexis -2 Atletismo.",
+    "Registre outros efeitos condicionais em Outros ou nas anotações.",
     "Mago usa a progressão de Arcanista (caminho Mago). Apenas uma classe por ficha.",
 ]:
     text.textLine(line)

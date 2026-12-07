@@ -87,6 +87,14 @@ values.animal = "Não";
 assert.equal(calc("furtividade_total"), 14);
 assert.equal(fieldObjects.urso_pericia.display, 1);
 assert.equal(fieldObjects.urso_rotulo.display, 1);
+values.raca = "Leão";
+values.patrono = "Vexis";
+assert.equal(calc("furtividade_total"), 8);
+values.raca = "Urso";
+assert.equal(calc("atletismo_total"), 7);
+assert.equal(calc("luta_total"), 16);
+values.patrono = "Brundor";
+assert.equal(calc("atletismo_total"), 9);
 function valid(name, value) { context.event = {value, rc: true}; vm.runInContext(payload.validators[name], context); return context.event.rc; }
 assert.equal(valid("nivel", "21"), false);
 assert.equal(valid("nivel", "7.5"), false);

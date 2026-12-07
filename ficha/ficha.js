@@ -486,6 +486,12 @@
     var duplicateDivine = hasSecondDivine && currentValues.poder && currentValues.poder === currentValues.poder2;
     document.getElementById("poder2-status").textContent = duplicateDivine
       ? "Escolha dois poderes concedidos diferentes; a segunda escolha duplicada não está aplicada." : "";
+    document.querySelectorAll("[data-curse-race]").forEach(function (control) {
+      control.hidden = control.dataset.curseRace !== currentValues.raca || control.dataset.curseGod !== currentValues.patrono;
+    });
+    document.getElementById("curse-skill-status").textContent =
+      currentValues.raca === "Leão" && currentValues.patrono === "Vexis" ? "Presença Leonina: −3 em Furtividade aplicado." :
+      currentValues.raca === "Urso" && currentValues.patrono === "Vexis" ? "Infortúnio dos Fracos: −2 em Atletismo aplicado. Testes de Força não são alterados; ajuste-os na rolagem." : "";
     training = T20Rules.trainingPlan(currentValues, activePowerSkills);
     var originStatus = document.getElementById("origin-status");
     originStatus.textContent = training.origin.reasons.length ? training.origin.reasons.join(" ") :

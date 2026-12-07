@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="estilo.css?v=correcoes-2">
   <script defer src="dados.js?v=correcoes-2"></script>
   <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
-  <script defer src="regras.js?v=correcoes-2"></script>
+  <script defer src="regras.js?v=maldicoes-1"></script>
   <script defer src="regras_t20.js?v=correcoes-2"></script>
-  <script defer src="ficha.js?v=correcoes-2"></script>
+  <script defer src="ficha.js?v=maldicoes-1"></script>
 </head>
 <body>
 <div class="page">
@@ -103,6 +103,20 @@
       </div>
       <p id="poder2-status" class="rule-status invalid" aria-live="polite"></p>
       <div class="curse"><span class="overline">Punição divina · referência da tabela</span><p data-output-text="punicao">Selecione raça e deidade.</p>
+        <p id="curse-skill-status" class="hint" aria-live="polite"></p>
+        <label data-curse-race="Urso" data-curse-god="Vexis" hidden>Infortúnio dos Fracos: teste de Luta que não é ataque
+          <select data-field="punicao_teste_forca"><option>Não</option><option>Sim</option></select></label>
+        <label data-curse-race="Lobo" data-curse-god="Vexis" hidden>Lealdade das Palavras: mentindo para integrante do grupo ou criatura não hostil
+          <select data-field="punicao_lealdade"><option>Não</option><option>Sim</option></select></label>
+        <label data-curse-race="Leão" data-curse-god="Miravelle" hidden>Orgulho Inflexível: penalidade ativa nesta cena
+          <select data-field="punicao_orgulho"><option>Não</option><option>Sim</option></select></label>
+        <label data-curse-race="Ovelha" data-curse-god="Miravelle" hidden>Lã Despenteada: tentando impressionar ou negociar socialmente
+          <select data-field="punicao_la"><option>Não</option><option>Sim</option></select></label>
+        <label data-curse-race="Ovelha" data-curse-god="Vexis" hidden>Ouro Peludo: escondendo dinheiro ou objetos valiosos de outra pessoa
+          <select data-field="punicao_ouro"><option>Não</option><option>Sim</option></select></label>
+        <label data-curse-race="Rato" data-curse-god="Kragor" hidden>Lua de Queijo: fome ativa por não comer queijo na lua cheia
+          <select data-field="punicao_fome"><option>Não</option><option>Sim</option></select></label>
+        <p class="hint">Ative os efeitos condicionais somente quando se aplicarem ao teste ou à cena e desative-os ao terminar.</p>
         <label>Estado / observações da punição<textarea data-field="punicao_nota" rows="2" placeholder="Registre gatilhos, efeitos ativos ou decisão da mesa"></textarea></label>
       </div>
     </section>
