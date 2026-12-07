@@ -284,6 +284,14 @@ assert.ok(t20Context.T20_DATA.originPowers["Herói Camponês"].includes("Coraç�
 
 const fighterPower = t20Context.T20_DATA.classPowers.Guerreiro.find(power => power.name === "Mestre em Arma");
 const warriorContext = { classe: "Guerreiro", nivel: 11, attributes: {}, trained: [], proficiencies: [], patrono: "", powers: [], features: [] };
+const destiny = t20Context.T20_DATA.generalDestiny.find(power => power.name === "Ao Sabor do Destino");
+assert.equal(T20.prerequisiteStatus(destiny, { ...warriorContext, nivel: 5 }).valid, false);
+assert.equal(T20.prerequisiteStatus(destiny, { ...warriorContext, nivel: 6 }).valid, true);
+assert.equal(T20.powerChoiceStatus({ name: "Sortudo", requirements: "" }, warriorContext, ["sortudo"]).valid, false);
+assert.equal(T20.powerChoiceStatus({ name: "Sortudo", requirements: "" }, warriorContext, []).valid, true);
+const throwPower = t20Context.T20_DATA.generalCombat.find(power => power.name === "Arremesso Potente");
+assert.equal(T20.prerequisiteStatus(throwPower, { ...warriorContext, attributes: { for: 1 } }).valid, false);
+assert.equal(T20.prerequisiteStatus(throwPower, { ...warriorContext, attributes: { for: 1 }, powers: ["Estilo de Arremesso"] }).valid, true);
 assert.ok(T20.prerequisiteStatus(fighterPower, warriorContext).missing.includes("12º nível de Guerreiro"));
 warriorContext.nivel = 12;
 assert.equal(T20.prerequisiteStatus(fighterPower, warriorContext).valid, true);

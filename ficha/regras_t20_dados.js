@@ -1566,7 +1566,43 @@ var T20_DATA = {
       }
     ]
   },
+  "generalDestiny": [
+    { "name": "Acrobático", "requirements": "Des 2" },
+    { "name": "Ao Sabor do Destino", "requirements": "6º nível de personagem" },
+    { "name": "Aparência Inofensiva", "requirements": "Car 1" },
+    { "name": "Atlético", "requirements": "For 2" },
+    { "name": "Atraente", "requirements": "Car 1" },
+    { "name": "Comandar", "requirements": "Car 1" },
+    { "name": "Costas Largas", "requirements": "Con 1, For 1" },
+    { "name": "Foco em Perícia", "requirements": "perícia escolhida e seu treinamento (conferência manual)" },
+    { "name": "Inventário Organizado", "requirements": "Int 1" },
+    { "name": "Investigador", "requirements": "Int 1" },
+    { "name": "Lobo Solitário", "requirements": "" },
+    { "name": "Medicina", "requirements": "Sab 1, treinado em Cura" },
+    { "name": "Parceiro", "requirements": "5º nível de personagem, treinamento em Adestramento ou Diplomacia (conferência manual)" },
+    { "name": "Sentidos Aguçados", "requirements": "Sab 1, treinado em Percepção" },
+    { "name": "Sortudo", "requirements": "" },
+    { "name": "Surto Heroico", "requirements": "" },
+    { "name": "Torcida", "requirements": "Car 1" },
+    { "name": "Treinamento em Perícia", "requirements": "perícia escolhida (conferência manual)" },
+    { "name": "Venefício", "requirements": "Ofício (alquimista) treinado (conferência manual)" },
+    { "name": "Vontade de Ferro", "requirements": "Sab 1" }
+  ],
+  "generalMagic": [
+    { "name": "Celebrar Ritual", "requirements": "Magias, 8º nível de personagem, treinamento em Misticismo ou Religião (conferência manual)" },
+    { "name": "Escrever Pergaminho", "requirements": "Magias, Ofício (escriba) treinado (conferência manual)" },
+    { "name": "Foco em Magia", "requirements": "Magias, magia escolhida (conferência manual)" },
+    { "name": "Magia Acelerada", "requirements": "lançar magias de 2º círculo (conferência manual)" },
+    { "name": "Magia Ampliada", "requirements": "Magias" },
+    { "name": "Magia Discreta", "requirements": "Magias" },
+    { "name": "Magia Ilimitada", "requirements": "Magias" },
+    { "name": "Preparar Poção", "requirements": "Magias, Ofício (alquimista) treinado (conferência manual)" }
+  ],
   "generalCombat": [
+    { "name": "Arremesso Múltiplo", "requirements": "Des 1, Estilo de Arremesso" },
+    { "name": "Ataque com Escudo", "requirements": "Estilo de Arma e Escudo" },
+    { "name": "Estilo de Arma Longa", "requirements": "For 1, treinado em Luta" },
+    { "name": "Piqueiro", "requirements": "Estilo de Arma Longa" },
     {
       "name": "Quebrar Aprimorado",
       "requirements": "Ataque Poderoso"
@@ -1581,11 +1617,11 @@ var T20_DATA = {
     },
     {
       "name": "Inexpugnável",
-      "requirements": ""
+      "requirements": "6º nível de personagem, Encouraçado"
     },
     {
       "name": "Presença Aterradora",
-      "requirements": ""
+      "requirements": "treinado em Intimidação"
     },
     {
       "name": "Proficiência",
@@ -1605,7 +1641,7 @@ var T20_DATA = {
     },
     {
       "name": "Arremesso Potente",
-      "requirements": "For 1"
+      "requirements": "For 1, Estilo de Arremesso"
     },
     {
       "name": "Derrubar Aprimorado",
@@ -1625,7 +1661,7 @@ var T20_DATA = {
     },
     {
       "name": "Disparo Preciso",
-      "requirements": "Estilo de Disparo ou Estilo de Arremesso"
+      "requirements": "Estilo de Disparo"
     },
     {
       "name": "Mira Apurada",
@@ -1633,11 +1669,11 @@ var T20_DATA = {
     },
     {
       "name": "Encouraçado",
-      "requirements": "Pré-requisito: proficiência com armaduras pesadas"
+      "requirements": "proficiência com armaduras pesadas"
     },
     {
       "name": "Disparo Rápido",
-      "requirements": "Estilo de Disparo ou Estilo de Arremesso"
+      "requirements": "Des 1, Estilo de Disparo"
     },
     {
       "name": "Trespassar",
@@ -1657,7 +1693,7 @@ var T20_DATA = {
     },
     {
       "name": "Estilo de Arma e Escudo",
-      "requirements": "treinado em Luta, proficiência com escudos"
+      "requirements": "proficiência com escudos"
     },
     {
       "name": "Ginete",
@@ -1665,11 +1701,11 @@ var T20_DATA = {
     },
     {
       "name": "Finta Aprimorada",
-      "requirements": "treinado em Enganação e Luta"
+      "requirements": "treinado em Enganação"
     },
     {
       "name": "Foco em Arma",
-      "requirements": ""
+      "requirements": "proficiência com a arma escolhida (conferência manual)"
     },
     {
       "name": "Estilo de Duas Armas",

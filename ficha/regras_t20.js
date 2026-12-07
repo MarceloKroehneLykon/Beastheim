@@ -252,7 +252,8 @@ var T20Rules = (function () {
 
     var levelPattern = /(\d+)\s*[º°o]?\s*nível\s+de\s+([a-zá-ú]+)/ig, match;
     while ((match = levelPattern.exec(text))) {
-      var requiredClass = classLevels[normalize(match[2])];
+      var isCharacterLevel = normalize(match[2]) === "personagem";
+      var requiredClass = isCharacterLevel ? context.classe : classLevels[normalize(match[2])];
       if (!requiredClass) unsupported.push(match[0]);
       else if (context.classe !== requiredClass || context.nivel < Number(match[1])) missing.push(match[1] + "º nível de " + requiredClass);
       remaining = remaining.replace(match[0], " ");
@@ -296,6 +297,7 @@ var T20Rules = (function () {
     var devotionPattern = /devoto\s+de\s+(?:uma\s+divindade\s*\([^)]*\)|um\s+deus\s+maior|[^,;]+)/ig;
     while ((match = devotionPattern.exec(text))) {
       if (!context.patrono) missing.push("devoção a uma divindade");
+      else if (/\(|deus\s+maior/i.test(match[0])) unsupported.push(match[0] + " — confira a equivalência em Beastheim");
       remaining = remaining.replace(match[0], " ");
     }
 
@@ -324,11 +326,20 @@ var T20Rules = (function () {
     }
     return { valid: missing.length === 0 && unsupported.length === 0, missing: missing, unsupported: unsupported };
   }
+  function powerChoiceStatus(power, context, acquired) {
+    var result = prerequisiteStatus(power, context);
+    if (acquired.some(function (name) { return normalize(name) === normalize(power.name); })) {
+      result.missing.push("poder já escolhido; repetições com escolhas diferentes exigem conferência manual");
+      result.valid = false;
+    }
+    return result;
+  }
   return {
     normalize: normalize,
     attributePoints: attributePoints,
     canAdjustAttribute: canAdjustAttribute,
     originPlan: originPlan,
+    powerChoiceStatus: powerChoiceStatus,
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,

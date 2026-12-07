@@ -194,9 +194,8 @@
     var level = Math.max(1, Math.min(20, Math.floor(Number(v.nivel) || 1)));
     var allowed = T20Rules.classPowerSlots(v.classe, level);
     var classOptions = (T20_DATA.classPowers[v.classe] || []).slice();
-    var combatOptions = T20_DATA.generalCombat || [];
+    var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || []);
     var featureData = T20_DATA.classFeatures.find(function (item) { return item.class === v.classe; });
-    var features = featureData ? featureData.features.filter(function (feature) { return feature.nivel <= level; }).map(function (feature) { return feature.nome; }) : [];
     var automaticFeatures = new Set(featureData ? featureData.features.map(function (feature) { return feature.nome; }) : []);
     classOptions = classOptions.filter(function (power) {
       return !automaticFeatures.has(power.name) && !(v.classe === "Mago" && power.name.indexOf("Caminho do Arcanista:") === 0);
@@ -211,19 +210,31 @@
     classPowerRows.forEach(function (entry) {
       var field = entry.select.dataset.field, selected = v[field] || "";
       var inProgression = entry.index <= allowed;
-      var options = classOptions.concat(combatOptions);
+      var divineOptions = (BEAST_DATA.powers[v.patrono] || []).map(function (name) {
+        return { name: name, requirements: "" };
+      });
+      var names = new Set();
+      var options = classOptions.concat(generalOptions, divineOptions).filter(function (power) {
+        var key = T20Rules.normalize(power.name);
+        if (names.has(key)) return false;
+        names.add(key);
+        return true;
+      });
       entry.row.hidden = !inProgression && !selected;
       if (!entry.row.hidden) selectedCount += selected ? 1 : 0;
       entry.select.disabled = false;
       entry.select.replaceChildren();
       var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Selecione um poder"; entry.select.appendChild(blank);
+      var choiceLevel = entry.index + 1;
+      var features = featureData ? featureData.features.filter(function (feature) { return feature.nivel <= choiceLevel; }).map(function (feature) { return feature.nome; }) : [];
       var context = {
-        classe: v.classe, nivel: level, attributes: attributes, trained: plan.selected,
+        classe: v.classe, nivel: choiceLevel, attributes: attributes, trained: plan.selected,
         proficiencies: (T20_DATA.classes[v.classe] || {}).proficiencies || [],
         patrono: v.patrono, powers: validPowers.concat(knownSpells), features: features
       };
+      var acquired = validPowers.concat(plan.origin.powers, v.poder ? [v.poder] : []);
       options.forEach(function (power) {
-        var status = T20Rules.prerequisiteStatus(power, context);
+        var status = T20Rules.powerChoiceStatus(power, context, acquired);
         var option = document.createElement("option");
         option.value = power.name;
         option.disabled = !status.valid && power.name !== selected;
@@ -247,7 +258,7 @@
           entry.state.className = "power-state invalid";
           invalidCount++;
         } else {
-          var selectedStatus = T20Rules.prerequisiteStatus(selectedPower, context);
+          var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired);
           if (!selectedStatus.valid) {
             var issues = selectedStatus.missing.map(function (item) { return "falta " + item; })
               .concat(selectedStatus.unsupported.map(function (item) { return "requisito não automatizado: " + item; }));
@@ -255,7 +266,7 @@
             entry.state.className = "power-state invalid";
             invalidCount++;
           } else {
-            entry.state.textContent = "Pré-requisitos atendidos";
+            entry.state.textContent = "Requisitos atuais atendidos; confira atributos e treinamentos no " + choiceLevel + "º nível.";
             entry.state.className = "power-state valid";
             validPowers.push(selected);
           }
