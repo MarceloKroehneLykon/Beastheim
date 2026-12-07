@@ -56,9 +56,54 @@ var T20Rules = (function () {
     var result = attributePoints(next);
     return result.valid && (result.remaining >= 0 || result.spent < current.spent);
   }
+  function arcanistPath(values) {
+    if (values.classe !== "Mago") return "";
+    return ["Mago", "Bruxo", "Feiticeiro"].indexOf(values.magias_caminho) !== -1 ? values.magias_caminho : "Mago";
+  }
+  function arcanistProgress(values) {
+    var path = arcanistPath(values);
+    if (!path) return null;
+    var level = Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1)));
+    var circle = 1 + Math.floor((level - 1) / 4);
+    return {
+      path: path,
+      circle: circle,
+      baseSpells: path === "Feiticeiro" ? 3 + Math.floor((level - 1) / 2)
+        : path === "Mago" ? 4 + level - 1 + circle - 1 : 3 + level - 1
+    };
+  }
+  function arcanistSpellStatus(values, extraSpells) {
+    var progress = arcanistProgress(values);
+    if (!progress) return null;
+    var baseSpells = knownSpells(values);
+    var spells = baseSpells.concat(extraSpells || []);
+    var baseUnique = new Set(baseSpells.map(normalize).filter(Boolean));
+    var normalized = spells.map(normalize).filter(Boolean);
+    var unique = Array.from(new Set(normalized));
+    var circles = {};
+    for (var circle = 1; circle <= 5; circle++) {
+      circles[circle] = String(values["magias_circulo_" + circle] || "").trim()
+        ? knownSpells({ ["magias_circulo_" + circle]: values["magias_circulo_" + circle] }).length
+        : 0;
+    }
+    return {
+      progress: progress,
+      knownCount: unique.length,
+      baseKnownCount: baseUnique.size,
+      duplicateCount: normalized.length - unique.length,
+      circleCounts: circles,
+      unavailableCircles: Object.keys(circles).map(Number).filter(function (circle) {
+        return circle > progress.circle && circles[circle] > 0;
+      }),
+      missingNewCircle: progress.path === "Mago" && !String(values.magias || "").trim()
+        ? Array.from({ length: Math.max(0, progress.circle - 1) }, function (_, index) { return index + 2; })
+          .filter(function (circle) { return circles[circle] === 0; })
+        : []
+    };
+  }
   function spellAttribute(values) {
     if (pointBuyAttributes.indexOf(values.magias_atributo) !== -1) return values.magias_atributo;
-    if (values.classe === "Mago") return values.magias_caminho === "Feiticeiro" ? "car" : "int";
+    if (values.classe === "Mago") return arcanistPath(values) === "Feiticeiro" ? "car" : "int";
     return { "Bardo": "car", "Clérigo": "sab" }[values.classe] || "";
   }
   function spellDC(values, result) {
@@ -122,11 +167,14 @@ var T20Rules = (function () {
   function tormentaNames(powers) {
     var names = new Set((T20_DATA.generalTormenta || []).map(function (power) { return normalize(power.name); }));
     return Array.from(new Set(powers.map(function (power) {
-      return normalize(typeof power === "string" ? power : power.name);
-    }).filter(function (name) { return names.has(name); })));
+      var name = normalize(typeof power === "string" ? power : power.name);
+      return names.has(name) || (typeof power !== "string" && power.tormentaHeranca) ? name : "";
+    }).filter(Boolean)));
   }
   function tormentaPenalty(powers) {
-    return Math.ceil(tormentaNames(powers).length / 2);
+    return Math.ceil(tormentaNames(powers.filter(function (power) {
+      return typeof power === "string" || !power.tormentaHeranca;
+    })).length / 2);
   }
   function applyTormentaEffects(values, result, powers) {
     var names = tormentaNames(powers);
@@ -176,8 +224,11 @@ var T20Rules = (function () {
     return Object.keys(summaries).filter(function (name) { return names.indexOf(normalize(name)) !== -1; })
       .map(function (name) { return name + ": " + summaries[name] + "."; });
   }
-  function externalPowerPlan(text, level, classe, patrono, beastData) {
-    var classPowers = (T20_DATA.classPowers[classe] || []).slice();
+  function externalPowerPlan(text, level, classe, patrono, beastData, caminho) {
+    var classPowers = (T20_DATA.classPowers[classe] || []).filter(function (power) {
+      return power.name.indexOf("Caminho do Arcanista:") !== 0 && power.name !== "Herança Básica"
+        && power.name.indexOf("Linhagem ") !== 0;
+    });
     if (T20_DATA.classes[classe]) classPowers.push({ name: "Aumento de Atributo" });
     var general = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [],
       T20_DATA.generalMagic || [], T20_DATA.generalTormenta || []);
@@ -194,6 +245,10 @@ var T20Rules = (function () {
         result.reasons.push("Linha " + (index + 1) + ": informe nível válido e poder do catálogo disponível à classe e à divindade.");
       } else if (levels.missing.length || levels.unsupported.length) {
         result.reasons.push("Linha " + (index + 1) + ": requisito de nível não atendido ou não reconhecido: " + levels.missing.concat(levels.unsupported).join(", ") + ".");
+      } else if (power.path && (classe !== "Mago" || arcanistPath({ classe: classe, magias_caminho: caminho }) !== power.path)) {
+        result.reasons.push("Linha " + (index + 1) + ": poder exige o caminho " + power.path + ".");
+      } else if (power.name === "Especialista em Escola" && classe === "Mago" && arcanistPath({ classe: classe, magias_caminho: caminho }) === "Feiticeiro") {
+        result.reasons.push("Linha " + (index + 1) + ": Especialista em Escola exige Bruxo ou Mago.");
       } else if (specialtyPowers[power.name] && !parts[2]) {
         result.reasons.push("Linha " + (index + 1) + ": informe a escolha específica.");
       } else if (power.name === "Proficiência" && ["armas marciais", "armas de fogo", "armaduras pesadas", "escudos", "armas exoticas"].indexOf(normalize(parts[2])) === -1) {
@@ -218,7 +273,7 @@ var T20Rules = (function () {
   function applyClassEffects(values, result, validPowers) {
     var level = Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1)));
     var out = Object.assign({}, result);
-    var manaAttributes = { "Bardo": "car_total", "Clérigo": "sab_total", "Mago": "int_total", "Paladino": "car_total" };
+    var manaAttributes = { "Bardo": "car_total", "Clérigo": "sab_total", "Mago": arcanistPath(values) === "Feiticeiro" ? "car_total" : "int_total", "Paladino": "car_total" };
     if (manaAttributes[values.classe]) {
       out.pm_max = Math.max(0, out.pm_max + number(out[manaAttributes[values.classe]]));
     }
@@ -286,7 +341,23 @@ var T20Rules = (function () {
     }
     return out;
   }
-  function originPlan(values, fixedClassSkills) {
+  function applyArcanistEffects(values, result, powers) {
+    var out = Object.assign({}, result);
+    if (arcanistPath(values) !== "Feiticeiro") return out;
+    var superior = powers.some(function (power) {
+      return (typeof power === "string" ? power : power.name) === "Herança Superior";
+    });
+    if (values.arcano_linhagem === "Dracônica") {
+      var initialCharisma = values.arcano_car_pv_inicial === "" || values.arcano_car_pv_inicial == null
+        ? Math.max(1, Math.min(20, Math.floor(number(values.nivel) || 1))) === 1 ? number(out.car_total) : 0
+        : number(values.arcano_car_pv_inicial);
+      var bonus = initialCharisma * (superior ? 2 : 1);
+      out.pv_max += Math.max(1, 8 + number(out.con_total) + bonus) - Math.max(1, 8 + number(out.con_total));
+    }
+    if (values.arcano_linhagem === "Rubra" && superior) out.pm_max += 4 * tormentaNames(powers).length;
+    return out;
+  }
+  function originPlan(values, fixedClassSkills, inherentSkills) {
     var origin = T20_DATA.origins.find(function (item) { return item.name === values.origem; });
     var result = { skills: [], powers: [], reasons: [], selected: 0 };
     if (!origin) return result;
@@ -315,6 +386,7 @@ var T20Rules = (function () {
           skill = "oficio:" + craft;
         }
         if (fixedClassSkills.indexOf(skill) !== -1) result.reasons.push(displaySkill(skill) + " já é obrigatória da classe; revise a escolha.");
+        else if ((inherentSkills || []).indexOf(skill) !== -1) result.reasons.push(displaySkill(skill) + " já é concedida pela linhagem; revise a escolha.");
         else result.skills.push(skill);
       } else if (!amnesic && choice.indexOf("poder:") === 0 && powerOptions.indexOf(choice.slice(6)) !== -1) {
         var power = choice.slice(6);
@@ -344,7 +416,9 @@ var T20Rules = (function () {
       if (group.indexOf(selected) !== -1 && fixed.indexOf(selected) === -1) fixed.push(selected);
       else reasons.push("Escolha uma perícia obrigatória da classe.");
     });
-    var origin = originPlan(values, fixed);
+    var inherentSkills = arcanistPath(values) === "Feiticeiro" && values.arcano_linhagem === "Feérica" ? ["enganacao"] : [];
+    var origin = originPlan(values, fixed, inherentSkills);
+    powerSkills = (powerSkills || []).concat(inherentSkills);
     var originCrafts = origin.skills.filter(function (skill) { return skill.indexOf("oficio:") === 0; });
     var originSelections = origin.skills.filter(function (skill) { return skill.indexOf("oficio:") !== 0; });
     reasons = reasons.concat(origin.reasons);
@@ -414,7 +488,8 @@ var T20Rules = (function () {
     var text = String(power.requirements || "").trim();
     var missing = [], unsupported = [];
     var remaining = text;
-    if (power.path && context.classe !== power.path) missing.push("caminho " + power.path);
+    if (power.path && (context.classe !== "Mago" || arcanistPath({ classe: context.classe, magias_caminho: context.caminho }) !== power.path)) missing.push("caminho " + power.path);
+    if (["Herança Aprimorada", "Herança Superior"].indexOf(power.name) !== -1 && context.classe === "Mago" && !context.linhagem) missing.push("linhagem do feiticeiro");
     if (!text) return { valid: missing.length === 0, missing: missing, unsupported: unsupported };
 
     var levelPattern = /(\d+)\s*[º°o]?\s*nível\s+de\s+([a-zá-ú]+)/ig, match;
@@ -433,9 +508,11 @@ var T20Rules = (function () {
 
     var trainingPattern = /treinad[oa]s?\s+em\s+([^,;]+)/ig;
     while ((match = trainingPattern.exec(text))) {
-      var trainedSkills = match[1].split(/\s+e\s+|\s*,\s*/i).map(function (name) { return name.replace(/\s*\([^)]*\)/g, "").trim(); });
+      var trainedSkills = match[1].split(/\s+e\s+|\s*,\s*/i).map(function (name) {
+        return /^\s*of[ií]cio\s*\(/i.test(name) ? name.trim() : name.replace(/\s*\([^)]*\)/g, "").trim();
+      });
       trainedSkills.forEach(function (name) {
-        var id = skillsByName[normalize(name)];
+        var id = skillId(name);
         if (!id) unsupported.push("treinado em " + name);
         else if (context.trained.indexOf(id) === -1) missing.push("treinado em " + name);
       });
@@ -452,9 +529,10 @@ var T20Rules = (function () {
       remaining = remaining.replace(match[0], " ");
     }
 
-    var pathMatch = remaining.match(/\b(mago|bruxo|feiticeiro)\b/i);
+    var pathMatch = remaining.match(/\b(mago|bruxo|feiticeiro)(?:\s+ou\s+(mago|bruxo|feiticeiro))?\b/i);
     if (pathMatch) {
-      if (context.classe !== "Mago" || normalize(pathMatch[1]) !== "mago") missing.push("caminho " + pathMatch[1]);
+      var path = arcanistPath({ classe: context.classe, magias_caminho: context.caminho });
+      if (![pathMatch[1], pathMatch[2]].filter(Boolean).some(function (name) { return normalize(name) === normalize(path); })) missing.push("caminho " + pathMatch[0]);
       remaining = remaining.replace(pathMatch[0], " ");
     }
 
@@ -680,6 +758,9 @@ var T20Rules = (function () {
     normalize: normalize,
     attributePoints: attributePoints,
     canAdjustAttribute: canAdjustAttribute,
+    arcanistPath: arcanistPath,
+    arcanistProgress: arcanistProgress,
+    arcanistSpellStatus: arcanistSpellStatus,
     spellAttribute: spellAttribute,
     spellDC: spellDC,
     knownSpells: knownSpells,
@@ -702,6 +783,7 @@ var T20Rules = (function () {
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,
+    applyArcanistEffects: applyArcanistEffects,
     trainingPlan: trainingPlan,
     prerequisiteStatus: prerequisiteStatus
   };
