@@ -33,7 +33,10 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18p
   min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: 8px;
   background: linear-gradient(140deg, #292825, #1b1d1c 58%); box-shadow: 0 14px 35px #0005;
 }
-.intro-panel, .core-panel, .faith-panel, .skills-panel, .spells-panel { grid-column: 1 / -1; }
+.intro-panel, .core-panel, .faith-panel, .skills-panel, .spells-panel, .story-panel { grid-column: 1 / -1; }
+.story-relationships { margin: 16px 0; padding: 14px; border: 1px solid #62533d; border-radius: 6px; min-width: 0; }
+.story-relationships legend { color: #f4dfb9; font: 700 14px Arial, sans-serif; padding: 0 5px; }
+.story-relationship-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .choice-card, #spell-card { margin: 14px 0; padding: 16px; border: 1px solid #62533d; border-radius: 6px; background: #1b1d1b; }
 .choice-card h3 { margin: 0; color: #f4dfb9; font: 700 15px Arial, sans-serif; }
 .choice-card .hint { margin: 8px 0; }
@@ -141,6 +144,7 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .vital-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .defense { grid-column: 1 / -1; }
   .divine, .text-grid { grid-template-columns: 1fr 1fr; }
+  .story-relationship-grid { grid-template-columns: 1fr; }
   .weapon { grid-template-columns: repeat(2, 1fr); }
   .inventory-heading { display: block; }
   .inventory-heading button { margin: 0 0 10px; }
@@ -185,6 +189,7 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .inventory-heading button { display: none; }
   .choice-card, #spell-card { background: white; border-color: #777; }
   .choice-card h3 { color: #111; }
+  .story-relationships legend { color: #111; }
 }
 .tormenta-effects { white-space: pre-line; }
 .strike-builder { margin: .5rem 0; }

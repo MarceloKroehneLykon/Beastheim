@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css?v=magias-1">
+  <link rel="stylesheet" href="estilo.css?v=historia-1">
   <script defer src="dados.js?v=correcoes-2"></script>
   <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
   <script defer src="regras.js?v=maldicoes-1"></script>
@@ -236,6 +236,24 @@
       <label>Anotações de inventário<textarea data-field="inventario" rows="3" placeholder="Itens sem peso, itens equipados ou observações"></textarea></label>
       <div class="text-grid campaign-notes"><label>Anotações de campanha<textarea data-field="notas" rows="8"></textarea></label></div>
       <div class="grid money"><label>Dinheiro / tesouros<input data-field="dinheiro"></label><label>Ofício 1 / especialidade<input data-field="oficio_nome"></label><label>Ofício 2 / especialidade<input data-field="oficio2_nome"></label></div>
+    </section>
+    <section class="panel story-panel"><div class="section-title"><span>08</span><div><h2>História do personagem</h2><p>Conte o que move seu personagem e quem faz parte de sua história.</p></div></div>
+      <label>Qual é a motivação para se aventurar?
+        <textarea data-field="historia_motivacao" rows="4"></textarea>
+      </label>
+      <fieldset class="story-relationships">
+        <legend>Quais são suas relações com outras pessoas?</legend>
+        <p class="hint">Descreva ao menos três pessoas: um inimigo, uma pessoa neutra e um amigo. Inclua nomes e detalhes da relação.</p>
+        <div class="story-relationship-grid">
+          <label>Inimigo<textarea data-field="historia_inimigo" rows="4"></textarea></label>
+          <label>Pessoa neutra<textarea data-field="historia_neutro" rows="4"></textarea></label>
+          <label>Amigo<textarea data-field="historia_amigo" rows="4"></textarea></label>
+        </div>
+        <label>Outras relações (opcional)<textarea data-field="historia_outras_relacoes" rows="3"></textarea></label>
+      </fieldset>
+      <label>Qual é a meta de vida do personagem?
+        <textarea data-field="historia_meta" rows="4"></textarea>
+      </label>
     </section>
   </main>
   <footer>BEASTHEIM · AS SETE COROAS <span>Uma ficha para suas próprias lendas</span></footer>
