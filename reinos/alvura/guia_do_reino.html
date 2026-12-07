@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#5a7a3a;--accent-dark:#3c5526">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Alvura</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Alvura</h1>
+<p class="tagline">O Refúgio da Lã Branca</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/suma_pastora_helena.jpg" alt="Suma-Pastora Helena">
+<div class="cap">Suma-Pastora Helena — serena sem ser ingênua; a paz do continente cabe no seu cajado.</div></figure>
+<p class="intro">Entre colinas verdes e névoas mansas, Alvura é o único chão de Beastheim onde nenhum emissário pode portar lâmina desembainhada. Hortas, hospedarias de peregrinos e casas de cura cercam o grande salão de madeira clara — e, sobre tudo isso, flutuam as Ilhas Serenas, cujas cascatas caem do céu como um milagre que ninguém explica.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Ovelha</td><td>Clérigo</td><td>Lânis</td><td>Refúgio da Lã Branca</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Suma-Pastora Helena</td><td colspan="2">Solária</td><td>Uivo-Negro</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Alvura</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes do acordo, Alvura pagava em sangue o preço de fazer fronteira com a alcateia: ataques de Uivo-Negro queimavam pastagens e abrigos, e o reino tornou-se, por necessidade, refúgio de feridos e peregrinos de todas as bandeiras. Foi dessa ferida que nasceu sua força — ninguém em Beastheim sabe curar como as ovelhas de Lânis, porque ninguém sangrou tanto.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Sob a proteção de Solária, Helena ergueu santuários de cura e diplomacia e fez do Refúgio o salão neutro onde as Sete Coroas ainda se sentam à mesma mesa. A neutralidade, porém, obriga: Alvura acolhe quem todos os outros temem, e cada hóspede perigoso é uma brasa no feno. Helena sabe que a calmaria do norte é frágil — o instinto da alcateia apenas adormeceu.</p>
+<h3 class="grupo">O Governante — Suma-Pastora Helena</h3>
+<p class="body">Helena carrega o cajado há três décadas e nunca o ergueu em raiva. Recebe cada delegação com pão quente e olhos que não piscam; quer as coroas conversando até a próxima lua cheia, nem que precise trancá-las no salão. Não aceitará que a neutralidade de Alvura vire tribunal — nem que a sua paciência seja confundida com fraqueza. Poucos notam que a Suma-Pastora conhece o nome de cada ovelha do reino; nenhum percebe que ela também conta, toda noite, quantas pedras do chão do salão já foram consagradas.</p>
+<div class="deity"><span class="dname">Lânis, a Pastora Silenciosa</span><br>
+<span class="ddom">Cura, sacrifício, proteção, comunidade e paz</span>
+<p class="dquote">“O escudo mais forte é aquele que absorve o golpe para devolver esperança. Cure o ferido antes de julgar o culpado.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_alvura.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Refúgio da Lã Branca</b> — Capital e salão neutro das Sete Coroas. Sob suas vigas de madeira clara, nenhuma lâmina sai da bainha — e nenhuma palavra dita à mesa redonda é esquecida.</li><li><b>Ilhas Serenas</b> — Ilhas que flutuam sobre o vale leste, vertendo cascatas do céu. Os peregrinos as chamam de milagre de Lânis, mas ninguém sabe por que flutuam ou o que existe nelas, nem mesmo os habitantes de Alvura.</li><li><b>Santuário das Mil Curas</b> — O maior hospital de Beastheim. Suas alas já abrigaram, na mesma noite, um incursor de Uivo-Negro e o pastor que ele feriu — camas vizinhas, por insistência de Helena.</li><li><b>Ponte dos Peregrinos</b> — Travessia coberta onde todo viajante pendura um fio de lã com um pedido. A ponte inteira, hoje, é um tapete de orações.</li><li><b>Colinas da Névoa</b> — Fronteira norte, onde lobos-espirituais emergem da bruma para testar os vigias. Os batedores de Alvura os saúdam pelo nome — e nunca atiram primeiro.</li><li><b>Hortas do Crepúsculo</b> — Terraços de ervas medicinais colhidas apenas ao entardecer. Metade da colheita cura; a outra metade, bem destilada, faz dormir um urso.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Alvura</h2></div>
+<p class="body">O povo de Alvura mede o ano por colheitas e peregrinações. Seus clérigos curam nas enfermarias de pedra qualquer ferido que chegue sem armas em punho — até o lobo que ontem rondava o rebanho —, e suas clérigas acompanham os caminhos enevoados abençoando quem parte. A lã é sagrada: cada família tece um fio da própria história no manto comunal da aldeia, e vender lã de Alvura fora do reino exige licença da própria Suma-Pastora.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_clerigo.jpg" alt="Súdito"><figcaption>Clérigo das Mil Curas — cura-se o lobo ferido antes de perguntar o que caçava.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_cleriga.jpg" alt="Súdita"><figcaption>Clériga dos Caminhos — a bênção que acompanha cada peregrino até a névoa.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Um projeto oculto de Helena</div>
+<h3>O Ritual da Ascensão</h3>
+<p>Há quatro gerações, as tecelãs-sacerdotisas de Lânis pesquisam como erguer o Refúgio com magia de vida. As <b>Ilhas Serenas inspiram o ritual, mas sua origem e seu interior continuam desconhecidos, até para Helena</b>. Sob o salão do Refúgio, na Câmara da Ascensão, cresce a Tapeçaria da Subida — tecida com a lã dos fiéis, um fio por batismo, um nó por funeral. Quando estiver completa, e se a guerra voltar, o Refúgio inteiro — salão, santuário, hortas e rebanhos — se erguerá ao céu, fora do alcance de qualquer alcateia, exército ou cerco. A arca da Pastora.</p>
+<p>O segredo viaja de quatro patas: peregrinos em forma de ovelha, misturados aos rebanhos comuns e invisíveis entre iguais, carregam as pedras-runa consagradas até a Câmara — e voltam à forma humanoide sem que rosto algum os ligue à carga. Helena mantém a obra fora de todos os registros; nem Solária, a aliada mais fiel, sabe. Porque, se os aliados descobrissem, fariam as duas perguntas que a Pastora mais teme: quantas pessoas cabem na arca — e quem ficará no chão quando ela subir?</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Uma pedra-runa caiu de um rebanho em trânsito e foi vendida como curiosidade num mercado de Escória. As tecelãs precisam reavê-la antes que alguém pergunte o que ela sustenta.</li><li>Um lobo-espiritual das Colinas começou a rondar a Câmara, uivando para o chão. Os vigias temem que Kragor esteja farejando o que Lânis esconde.</li><li>Um clérigo jovem, horrorizado com a ideia de «escolher quem sobe», ameaça contar tudo a Solária. Helena pede que os personagens o encontrem antes — e decidam, no caminho, de que lado da lã estão.</li></ul>
+<footer class="fim">Beastheim • Reino de Alvura • O Refúgio da Lã Branca</footer>
+</div>
+</body></html>

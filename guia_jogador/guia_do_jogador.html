@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Beastheim — Guia do Jogador</title><style>
+@page { size:A4; margin:16mm 14mm;
+  @top-left { content:"BEASTHEIM"; font:8pt Georgia,serif; color:#741e26; }
+  @top-right { content:"GUIA DO JOGADOR"; font:7pt Georgia,serif; color:#745931; }
+  @bottom-center { content:"— " counter(page) " —"; font:9pt Georgia,serif; color:#741e26; }
+}
+@page :first {
+  @top-left { content:none; }
+  @top-right { content:none; }
+  @bottom-center { content:none; }
+}
+:root { --paper:#f1e7cf; --red:#741e26; --gold:#aa8744; --ink:#29251e; }
+* { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html { background:var(--paper); }
+body { margin:0; color:var(--ink); font:9.7pt/1.43 Georgia,"Times New Roman",serif;
+       background:linear-gradient(#eadbc3,var(--paper) 22%,var(--paper) 78%,#e5d6bb); }
+p { margin:2.2mm 0; orphans:3; widows:3; }
+h1,h2,h3,h4 { line-height:1.18; break-after:avoid; }
+h1 { font-size:34pt; color:var(--red); }
+h2 { font-size:20pt; color:var(--red); border-bottom:1.4pt solid var(--gold); padding-bottom:2mm; margin:0 0 4mm; }
+h3 { font-size:13pt; color:var(--red); margin:4mm 0 2mm; }
+h4 { font-size:11pt; color:var(--red); }
+a { color:var(--red); text-decoration:none; overflow-wrap:anywhere; }
+ul,ol { padding-left:6mm; margin:2mm 0; }
+li { margin-bottom:1.5mm; orphans:2; widows:2; }
+table { width:100%; border-collapse:collapse; margin:3mm 0; font-size:8.8pt; }
+th { background:var(--red); color:#fff9ee; font-weight:bold; text-align:left; }
+td,th { border:.6pt solid #b9a37a; padding:2mm; vertical-align:top; overflow-wrap:anywhere; }
+tr { break-inside:avoid; }
+thead { display:table-header-group; }
+figure { margin:3mm 0; break-inside:avoid; text-align:center; }
+img { max-width:100%; display:block; margin:auto; object-fit:contain; }
+figcaption,.cap { color:#65553e; font-size:8.5pt; line-height:1.35; margin-top:2mm; }
+.chapter,.section,.part,.npc-profile,.combat { break-before:page; }
+.chapter>.combat:first-of-type { break-before:auto; }
+.cover { height:255mm; border:2pt solid var(--gold); padding:12mm; text-align:center;
+         display:flex; flex-direction:column; justify-content:center; gap:3mm; break-after:page; }
+.cover img { max-height:95mm; }
+.cover h1 { margin:4mm 0; }
+.kicker,.badge,.skicker { font-size:8.5pt; letter-spacing:.12em; text-transform:uppercase; color:#745931; }
+.lead { font-size:13pt; font-style:italic; color:#665137; }
+.part-banner .kicker { display:none; }
+.deity,.notice { border-left:3pt solid var(--gold); padding:3mm 4mm; background:#e8dbc0; margin:3mm 0; }
+.dname { font-weight:bold; color:var(--red); }
+.dquote { font-style:italic; }
+.secret { background:#30271f; color:#fff6df; border:1.2pt solid var(--gold); padding:4mm; margin:3mm 0; }
+.secret h3 { color:#f9dc9d; margin-top:0; }
+.secret b,.secret .skicker { color:#f9dc9d; }
+.secret p { font-size:9.7pt; }
+.duo { display:flex; gap:5mm; align-items:start; }
+.duo figure { flex:1; min-width:0; }
+.duo img { max-height:80mm; }
+.map img,.plate>img { max-height:125mm; }
+.portrait img { max-height:74mm; }
+.npc-profile>h3,.combat>h3 { color:#fff6df; background:var(--red); padding:3mm 4mm; font-size:15pt; margin:0 0 3mm; }
+.npc-profile>h3 small,.combat>h3 small { display:block; font-size:10pt; margin-top:1mm; font-weight:normal; }
+.combat table { text-align:center; margin:2.5mm 0; }
+.combat th { text-align:center; font-size:9pt; }
+.combat td { font-size:14pt; font-weight:bold; background:#e9dcbd; }
+.combat table:first-of-type td:last-child { font-size:10pt; }
+.combat[data-highland-creature] { font-size:9.5pt; line-height:1.36; }
+.combat[data-highland-creature] p { margin:1.6mm 0; }
+.combat[data-highland-creature] li { margin-bottom:1mm; }
+.missing-art { padding:3mm; border:1pt dashed #a68a59; font-size:9pt; color:#64523c; margin:3mm 0; }
+.toc ol { list-style:none; padding:0; }
+.toc li { margin:0; padding:1.2mm 0; border-bottom:.5pt dotted #bca880; break-inside:avoid; }
+.toc a { display:flex; gap:4mm; justify-content:space-between; }
+.toc .page { flex:none; min-width:9mm; text-align:right; }
+.toc .nested { padding-left:5mm; font-size:9pt; }
+.toc h2 { break-before:page; }
+.form-lines td { height:9mm; }
+.forms-reference { font-size:9.3pt; line-height:1.35; }
+.forms-reference p { margin:1.6mm 0; }
+.forms-reference h3 { margin:3mm 0 1.5mm; }
+.forms-reference table { break-inside:avoid; font-size:8.6pt; }
+.forms-reference td,.forms-reference th { padding:1.4mm; }
+[data-event] { break-inside:avoid; }
+@media screen { body { max-width:210mm; margin:8mm auto; padding:16mm 14mm; box-shadow:0 2px 18px #665b4855; }
+  .chapter,.section,.part,.npc-profile,.combat { margin-top:12mm; }
+  .toc { margin-top:12mm; } }
+@media print { html,body { background:transparent; } }
+
+@page :first { margin:0; }
+.player-cover { height:297mm; width:210mm; padding:16mm 14mm; break-after:page; }
+.cover-frame { height:100%; border:1.5pt solid var(--gold); padding:10mm 6mm;
+  display:flex; flex-direction:column; justify-content:space-between; gap:5mm; text-align:center; }
+.cover-frame h1 { font-size:42pt; letter-spacing:.04em; margin:3mm 0; }
+.cover-subtitle { font-size:24pt; color:var(--red); margin:0; }
+.cover-frame .kicker { line-height:1.6; }
+.cover-art { margin:0; }
+.cover-art img { width:100%; height:auto; border:1pt solid var(--gold); }
+.cover-art figcaption { margin-top:3mm; }
+.cover-frame .lead { font-size:13pt; margin:0; }
+.cover-author { color:var(--red); font-size:11pt; }
+.people { font-size:9.3pt; line-height:1.35; }
+.people p { margin:1.8mm 0; }
+.people h3 { margin:2.5mm 0 1.5mm; font-size:11.5pt; }
+.people li { margin-bottom:1mm; }
+.people figure { margin:2mm 0; }
+.people figure img { width:100%; max-height:105mm; }
+.people .identity { display:grid; grid-template-columns:1fr 1fr; gap:1.5mm 5mm;
+  padding:2.5mm 3mm; background:#e8dbc0; border-left:3pt solid var(--gold); }
+.people .identity p { margin:0; }
+.attributes { color:var(--red); font-size:11pt; font-weight:bold; padding:2mm 0; }
+.curse { break-inside:avoid; margin:2mm 0 3mm; padding:2mm 3mm; border-left:2pt solid var(--gold); background:#eaddc3; }
+.curse h3 { margin:0 0 1mm; font-size:11pt; }
+.curse p { margin:0; font-size:9.3pt; line-height:1.35; }
+.god figure img { width:100%; max-height:116mm; }
+.god blockquote { margin:3mm 0; padding:2mm 4mm; border-left:3pt solid var(--gold); }
+.toc li { padding:.9mm 0; font-size:9pt; }
+.myth h3 { margin-top:5mm; }
+@media screen { .player-cover { width:100%; height:auto; padding:0; }
+  .cover-frame { min-height:250mm; } }
+</style></head><body><section aria-label="Capa" class="player-cover"><div class="cover-frame"><header><div class="kicker">Cenário de fantasia sombria para Tormenta20</div><h1>BEASTHEIM</h1><p class="cover-subtitle">Guia do Jogador</p></header><figure class="cover-art"><img alt="Os sete deuses de Beastheim em formas humanas, reunidos em um pórtico dourado" src="_print/capa_deuses_humanos.jpg"/><figcaption>Vexis · Brundor · Lânis · Aureon · Kragor · Miravelle · Nyxar</figcaption></figure><p class="lead">Sete reinos. Três formas. Uma história para viver.</p><p>Reinos, povos, formas, deuses e o mito da criação.</p><footer><p class="kicker">Um cenário criado por</p><p class="cover-author">Marcelo Rodrigo Kroehne Junior</p><p class="cap">O Tratado das Sete Coroas aguarda os seus emissários.</p></footer></div></section><nav aria-label="Sumário" class="toc"><!-- TOC_START --><h2>Sumário do jogador</h2><p>Capítulos em ordem de leitura. As páginas são físicas, incluindo a capa e este sumário.</p><ol><li><a href="#boas-vindas"><span>Bem-vindo a Beastheim</span><span class="page" data-page-ref="boas-vindas">3</span></a></li><li><a href="#criacao"><span>Seu personagem, passo a passo</span><span class="page" data-page-ref="criacao">4</span></a></li><li><a href="#atlas"><span>Mapa e relações entre as coroas</span><span class="page" data-page-ref="atlas">5</span></a></li><li><a href="#vinte-anos"><span>Os 20 Anos de Paz em Beastheim</span><span class="page" data-page-ref="vinte-anos">6</span></a></li><li><a href="#povos"><span>Povos e formas animais</span><span class="page" data-page-ref="povos">8</span></a></li><li><a href="#povo-solaria"><span>Leão — Solária</span><span class="page" data-page-ref="povo-solaria">9</span></a></li><li><a href="#devocao-solaria"><span>Solária — devoção a outros deuses</span><span class="page" data-page-ref="devocao-solaria">10</span></a></li><li><a href="#povo-alvura"><span>Ovelha — Alvura</span><span class="page" data-page-ref="povo-alvura">11</span></a></li><li><a href="#devocao-alvura"><span>Alvura — devoção a outros deuses</span><span class="page" data-page-ref="devocao-alvura">12</span></a></li><li><a href="#povo-escoria"><span>Rato — Escória</span><span class="page" data-page-ref="povo-escoria">13</span></a></li><li><a href="#devocao-escoria"><span>Escória — devoção a outros deuses</span><span class="page" data-page-ref="devocao-escoria">14</span></a></li><li><a href="#povo-uivo-negro"><span>Lobo — Uivo-Negro</span><span class="page" data-page-ref="povo-uivo-negro">15</span></a></li><li><a href="#devocao-uivo-negro"><span>Uivo-Negro — devoção a outros deuses</span><span class="page" data-page-ref="devocao-uivo-negro">16</span></a></li><li><a href="#povo-forja-funda"><span>Urso — Forja-Funda</span><span class="page" data-page-ref="povo-forja-funda">17</span></a></li><li><a href="#devocao-forja-funda"><span>Forja-Funda — devoção a outros deuses</span><span class="page" data-page-ref="devocao-forja-funda">18</span></a></li><li><a href="#povo-veludo"><span>Gato — Veludo</span><span class="page" data-page-ref="povo-veludo">19</span></a></li><li><a href="#devocao-veludo"><span>Veludo — devoção a outros deuses</span><span class="page" data-page-ref="devocao-veludo">20</span></a></li><li><a href="#povo-nocturna"><span>Morcego — Nocturna</span><span class="page" data-page-ref="povo-nocturna">21</span></a></li><li><a href="#devocao-nocturna"><span>Nocturna — devoção a outros deuses</span><span class="page" data-page-ref="devocao-nocturna">22</span></a></li><li><a href="#deuses"><span>Os Sete Deuses</span><span class="page" data-page-ref="deuses">23</span></a></li><li><a href="#deus-aureon"><span>Aureon, o Sol Soberano</span><span class="page" data-page-ref="deus-aureon">24</span></a></li><li><a href="#deus-lanis"><span>Lânis, a Pastora Silenciosa</span><span class="page" data-page-ref="deus-lanis">25</span></a></li><li><a href="#deus-vexis"><span>Vexis, a Senhora dos Cacos</span><span class="page" data-page-ref="deus-vexis">26</span></a></li><li><a href="#deus-kragor"><span>Kragor, o Senhor das Quatro Luas</span><span class="page" data-page-ref="deus-kragor">27</span></a></li><li><a href="#deus-brundor"><span>Brundor, o Pilar de Granito</span><span class="page" data-page-ref="deus-brundor">28</span></a></li><li><a href="#deus-miravelle"><span>Miravelle, a Dama do Espelho Dourado</span><span class="page" data-page-ref="deus-miravelle">29</span></a></li><li><a href="#deus-nyxar"><span>Nyxar, o Tecelão do Véu Noturno</span><span class="page" data-page-ref="deus-nyxar">30</span></a></li><li><a href="#mito"><span>O Espelho, a Fera e a Cinza</span><span class="page" data-page-ref="mito">31</span></a></li><li><a href="#pronto-para-jogar"><span>Pronto para jogar</span><span class="page" data-page-ref="pronto-para-jogar">33</span></a></li></ol><!-- TOC_END --></nav><section class="chapter" data-editorial="boas-vindas">
+<h2 data-index="capitulo" id="boas-vindas">Bem-vindo a Beastheim</h2>
+<p class="lead">Sete coroas. Uma paz frágil. Uma história que depende de suas escolhas.</p>
+<p>Beastheim é um continente dividido entre sete reinos, cada qual ligado a uma forma animal e a uma divindade bestial. A paz entre eles é mantida pelo Tratado das Sete Coroas, assinado há vinte anos — e agora ameaçado por conspirações, desaparecimentos e mortes que ninguém consegue explicar.</p>
+<p>Este guia reúne o que você precisa para criar e interpretar um personagem: os povos, suas formas animais, os deuses e seus dogmas, as consequências da devoção e o mito da criação. Não revela culpados, projetos secretos dos reinos ou soluções da campanha.</p>
+<div class="notice"><b>Ordem de leitura.</b> Comece pela <a href="#criacao">criação do personagem</a>, conheça o <a href="#atlas">continente</a> e consulte seu <a href="#povos">povo de origem</a>. Depois escolha sua fé em <a href="#deuses">Os Sete Deuses</a> e volte às consequências de devoção do seu reino. O <a href="#mito">mito da criação</a> oferece contexto para essas relações.</div>
+<h3>Sessão zero: um acordo antes da aventura</h3>
+<ul>
+<li>Combinem o tom: investigação política, aventura heroica ou fantasia sombria não exigem a mesma intensidade.</li>
+<li>Definam limites de conteúdo, uma forma de pausar e assuntos que devem ficar fora de cena.</li>
+<li>Escolham uma razão para cooperar. Rivalidades entre coroas não obrigam personagens a sabotar o grupo.</li>
+<li>Acertem nível inicial, recursos, regras permitidas e como resolver as lacunas das habilidades autorais.</li>
+<li>Decidam o que todos sabem no início. Notícias, crenças e acusações não equivalem a provas.</li>
+</ul>
+<h3>De quem é esta história?</h3>
+<p>Você pode defender o reino em que nasceu, criticar suas tradições ou tentar aproximá-lo de um rival. Sua cultura é um ponto de partida, não uma personalidade obrigatória. Nem todo leão é honrado, nem todo rato é criminoso, nem todo morcego é cruel.</p>
+<p>O cenário complementa Tormenta20; não substitui suas regras básicas de criação, classes, combate e equipamento. As formas animais e maldições aqui reunidas são regras autorais de Beastheim. Não transforme nomes de poderes em efeitos improvisados: consulte a referência adotada pela mesa.</p>
+</section><section class="chapter" data-editorial="criacao">
+<h2 data-index="capitulo" id="criacao">Seu personagem, passo a passo</h2>
+<ol class="steps">
+<li><b>Conceito.</b> Escreva quem você é, o que deseja e por que ainda não conseguiu. Um ofício, uma promessa e uma dificuldade já oferecem material para jogar.</li>
+<li><b>Reino e povo.</b> Escolha sua origem em <a href="#povos">Povos e formas animais</a>. Registre os modificadores de atributos e as habilidades correspondentes. A sinergia cultural é uma sugestão, não uma restrição de classe.</li>
+<li><b>Classe e demais escolhas.</b> Siga as regras de Tormenta20 e os acordos da mesa para atributos, origem mecânica, classe, perícias, poderes, equipamento e recursos iniciais. Reino de nascimento e a escolha mecânica de origem não são a mesma decisão.</li>
+<li><b>Devoção.</b> Se for devoto, escolha uma divindade, registre suas Obrigações e Restrições e selecione um poder disponível. Clérigos e Paladinos escolhem dois poderes diferentes da própria divindade.</li>
+<li><b>Consequência da fé.</b> Na seção do seu reino, encontre apenas o deus que você cultua. Não some as outras entradas. O patrono do próprio reino não recebe uma maldição adicional dessa tabela; “Sem consequência” não dispensa as obrigações da fé.</li>
+<li><b>Vínculos.</b> Escolha alguém que você protege, alguém a quem deve algo e um companheiro de outro reino em quem decidiu confiar.</li>
+<li><b>Conferência.</b> Preencha a ficha e combine com o mestre os detalhes ainda não definidos. Use a <a href="#pronto-para-jogar">lista final</a> antes da primeira sessão.</li>
+</ol>
+<h3>Exemplo sem prender sua escolha</h3>
+<p>Uma estudiosa de Solária pode escolher uma classe arcana e cultuar Nyxar. Ela usa os modificadores e habilidades do leão, não os do morcego; segue as obrigações de Nyxar, escolhe seus poderes conforme a regra de devoção e consulta a entrada “Nyxar — Trevas Impuras” entre as consequências de Solária. O conflito entre origem e fé é parte de sua história, não uma troca de povo.</p>
+<div class="notice"><b>Ferramentas da mesa.</b> Há uma <a href="../ficha/index.html">ficha web interativa</a> e uma <a href="../ficha/Beastheim-Ficha-Editavel.pdf">ficha PDF preenchível</a>. No PDF deste guia, os links externos para arquivos locais dependem do aplicativo; os arquivos ficam na pasta <b>ficha</b> do projeto.</div>
+</section><section class="chapter"><h2 data-index="capitulo" id="atlas">Mapa e relações entre as coroas</h2><figure class="map"><img alt="Mapa ilustrado da superfície de Beastheim, com os seis reinos e suas capitais" src="_print/mapa-Beastheim-ilustrado.jpg"/><figcaption>Mapa artístico da superfície, com nomes de reinos e capitais. Sem escala numérica.</figcaption></figure><table><thead><tr><th>Reino</th><th>Forma</th><th>Sinergia</th><th>Governante</th><th>Aliado / rival</th></tr></thead><tbody><tr><td><a href="#povo-solaria">Solária</a></td><td>Leão</td><td>Paladino</td><td>Rei Aurélio Valen</td><td>Alvura / Nocturna</td></tr><tr><td><a href="#povo-alvura">Alvura</a></td><td>Ovelha</td><td>Clérigo</td><td>Suma-Pastora Helena</td><td>Solária / Uivo-Negro</td></tr><tr><td><a href="#povo-escoria">Escória</a></td><td>Rato</td><td>Ladino</td><td>Rato-Rei Vesper</td><td>Nocturna / Veludo</td></tr><tr><td><a href="#povo-uivo-negro">Uivo-Negro</a></td><td>Lobo</td><td>Bárbaro</td><td>Chefe-Alfa Fenrir Krag</td><td>Forja-Funda / Alvura</td></tr><tr><td><a href="#povo-forja-funda">Forja-Funda</a></td><td>Urso</td><td>Guerreiro</td><td>Grão-Senhor Torin Pedra-Firme</td><td>Uivo-Negro / Veludo</td></tr><tr><td><a href="#povo-veludo">Veludo</a></td><td>Gato</td><td>Bardo</td><td>Duque Cassian Mirel</td><td>Solária / Escória</td></tr><tr><td><a href="#povo-nocturna">Nocturna</a></td><td>Morcego</td><td>Mago, Feiticeiro ou Bruxo</td><td>Arconte Malakor</td><td>Escória / Solária</td></tr></tbody></table><p>Estas relações são posições das coroas, não obrigações pessoais. As listas são vistas de cada reino: não presuma que toda aliança ou rivalidade seja recíproca.</p></section><section class="chapter"><h2 data-index="capitulo" id="vinte-anos">Os 20 Anos de Paz em Beastheim</h2>
+<p>Vinte anos atrás, os exércitos recuaram das fronteiras após uma era de conflitos desgastantes que quase exauriram os sete reinos. A paz firmada não nasceu da amizade entre todos os povos, mas de um equilíbrio tenso sustentado por alianças estratégicas, tratados de não agressão e uma vigilância constante sobre os antigos inimigos. Durante essas duas décadas, cada governante moldou seu reino para prosperar na calmaria — sem jamais abaixar a guarda.</p>
+<hr/>
+<h3>Os Governantes e os 20 Anos de Paz</h3>
+<h4>Solária <em>(Leões — Rei Aurélio Valen)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Alvura | <strong>Inimigo:</strong> Nocturna</li>
+<li><strong>Antes e durante a paz:</strong> Antes do tratado, Rei Aurélio Valen liderava as hostes douradas de paladinos em campanhas abertas contra as incursões sombrias de Nocturna. Durante os 20 anos de paz, consolidou sua aliança sagrada com <strong>Alvura</strong>, financiando rotas seguras e torneios de honra. No entanto, Aurélio jamais confiou no silêncio de <strong>Nocturna</strong>, mantendo vigias constantes nas fronteiras onde a luz do dia encontra as sombras eternas.</li>
+</ul>
+<h4>Escória <em>(Ratos — Rato-Rei Vesper)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Nocturna | <strong>Inimigo:</strong> Veludo</li>
+<li><strong>Antes e durante a paz:</strong> Antes da trégua, os ratos operavam nas ruínas e túneis, sabotando suprimentos e travando uma guerra suja contra a aristocracia de <strong>Veludo</strong>. Ao longo das duas décadas de paz, Rato-Rei Vesper transformou Escória no maior entreposto clandestino do continente, estreitando laços subterrâneos com <strong>Nocturna</strong>. Para Vesper, a paz é apenas uma guerra travada com moedas, segredos e venenos discretos contra os interesses de Duque Cassian Mirel.</li>
+</ul>
+<h4>Alvura <em>(Ovelhas — Suma-Pastora Helena)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Solária | <strong>Inimigo:</strong> Uivo-Negro</li>
+<li><strong>Antes e durante a paz:</strong> Antes do acordo, Alvura pagava um preço alto em sangue para conter os ataques ferozes de <strong>Uivo-Negro</strong>, tornando-se refúgio de feridos e peregrinos. Durante os 20 anos de paz, a Suma-Pastora Helena ergueu santuários de cura e diplomacia sob a proteção de seu aliado <strong>Solária</strong>. Ainda assim, ela sabe que a calmaria nas fronteiras do norte é frágil e que o instinto da alcateia apenas adormeceu.</li>
+</ul>
+<h4>Uivo-Negro <em>(Lobos — Chefe-Alfa Fenrir Krag)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Forja-Funda | <strong>Inimigo:</strong> Alvura</li>
+<li><strong>Antes e durante a paz:</strong> Antes da paz, Fenrir Krag comandava incursões implacáveis contra os rebanhos e postos avançados de <strong>Alvura</strong>. Nos últimos 20 anos, conteve a fúria dos bárbaros da alcateia honrando o pacto ancestral com <strong>Forja-Funda</strong>, mantendo patrulhas rigorosas nas montanhas e florestas geladas. Fenrir teme que duas décadas sem guerra amoleçam os jovens lobos, enquanto observa com desconfiança a crescente influência espiritual de Alvura.</li>
+</ul>
+<h4>Forja-Funda <em>(Ursos — Grão-Senhor Torin Pedra-Firme)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Uivo-Negro | <strong>Inimigo:</strong> Veludo</li>
+<li><strong>Antes e durante a paz:</strong> Antes da trégua, os guerreiros e ferreiros de Forja-Funda sustentavam as linhas de frente ao lado de <strong>Uivo-Negro</strong>, desprezando a ostentação e as manipulações políticas de <strong>Veludo</strong>. Durante os 20 anos de paz, o Grão-Senhor Torin Pedra-Firme dedicou-se a erguer cidadelas inexpugnáveis e forjar aço de qualidade insuperável, recusando-se a ceder aos jogos de luxo e dívidas oferecidos pelos emissários de Duque Cassian Mirel.</li>
+</ul>
+<h4>Veludo <em>(Gatos — Duque Cassian Mirel)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Solária | <strong>Inimigo:</strong> Escória</li>
+<li><strong>Antes e durante a paz:</strong> Antes do tratado, Veludo travava embates constantes contra os infiltradores de <strong>Escória</strong>, enquanto se aproveitava das disputas entre os reinos vizinhos. Nesses 20 anos de paz, Duque Cassian Mirel transformou sua corte no centro cultural e diplomático do continente, cultivando uma aliança reluzente com <strong>Solária</strong> e usando bardos e cortesãos para minar, por baixo dos panos, tanto a influência de <strong>Escória</strong> quanto o prestígio rústico de <strong>Forja-Funda</strong>.</li>
+</ul>
+<h4>Nocturna <em>(Morcegos — Arconte Malakor)</em></h4>
+<ul>
+<li><strong>Aliado:</strong> Escória | <strong>Inimigo:</strong> Solária</li>
+<li><strong>Antes e durante a paz:</strong> Antes da paz, o Arconte Malakor conduzia conjuradores e espiões noturnos em disputas arcanas e territoriais diretas contra <strong>Solária</strong>. Durante as duas décadas de calmaria, recolheu-se às torres sombrias para catalogar magias proibidas e relíquias antigas, mantendo uma parceria discreta e eficiente com <strong>Escória</strong>. Malakor aceitou a trégua por cálculo estratégico, aguardando o momento em que o brilho de Rei Aurélio Valen mostre sua primeira rachadura.</li>
+</ul>
+<hr/></section><section class="chapter forms-reference"><h2 data-index="capitulo" id="povos">Povos e formas animais</h2><h3 id="tres-formas">Uma pessoa, três formas</h3>
+<p>Todos os habitantes de Beastheim possuem três formas: <strong>humana</strong>, <strong>híbrida</strong> e <strong>animal</strong>. São manifestações da mesma pessoa, não indivíduos separados.</p>
+<ul>
+<li><strong>Humana:</strong> aparência humana, sem os traços animais da forma híbrida.</li>
+<li><strong>Híbrida:</strong> corpo humanoide com características do animal associado ao reino de origem, como pelagem, focinho, orelhas ou outros traços próprios desse povo.</li>
+<li><strong>Animal:</strong> aparência completa do animal associado ao reino de origem.</li>
+</ul>
+<p>Em Beastheim, todo personagem pode se transformar na forma animal associada ao reino de sua origem. As classes são livres; a classe indicada é apenas a sinergia natural de cada reino.</p>
+<h3>Uso de cada forma</h3>
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Armas</th>
+<th>Magias</th>
+<th>Habilidades raciais</th>
+<th>Deslocamento básico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Humana</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Não</td>
+<td>9 m</td>
+</tr>
+<tr>
+<td>Híbrida</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>9 m</td>
+</tr>
+<tr>
+<td>Animal</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+<td>12 m</td>
+</tr>
+</tbody>
+</table>
+<p>Armas e magias continuam sujeitas aos requisitos e custos normais do personagem. Na forma humana, as habilidades raciais listadas abaixo não podem ser usadas; na híbrida, podem ser combinadas com armas e magias. Na forma animal, não é possível usar armas nem lançar magias, mas as habilidades raciais continuam disponíveis, sem custo de PM em ambas as formas que as permitem.</p>
+<p>A proibição de lançar magias na forma animal não impede usar uma habilidade racial com efeito mágico, como Absorção Arcana da ovelha: ela continua podendo absorver e liberar a magia conforme o texto da habilidade.</p>
+<p>O deslocamento básico é 9 m nas formas humana e híbrida e passa a 12 m na animal, antes de outros modificadores. Por exemplo, Poder das Quatro Luas dobra o deslocamento na Lua Minguante (também na Cheia): 18 m na forma híbrida ou 24 m na animal. Esse poder não está disponível na forma humana.</p><p>As ilustrações dos povos colocam a forma híbrida e a animal lado a lado para comparação; a forma humana também está disponível a todos os habitantes. Isso não concede um companheiro animal nem cria pessoas separadas.</p><p>Os modificadores raciais são somados aos atributos base, independentemente da forma atual. Escolher outra divindade não troca sua forma animal.</p><h3>O que acertar antes de jogar</h3><p>Os textos autorais nem sempre definem a ação de transformação, a interação com equipamento, a CD das habilidades ou todos os limites de frequência e alcance. Leiam a habilidade completa e registrem a decisão da mesa antes de usá-la. Este guia não cria respostas mecânicas novas para preencher essas lacunas.</p><p>Os modificadores de raça são somados aos atributos base do personagem, independentemente da forma atual.</p>
+<table>
+<thead>
+<tr>
+<th>Raça</th>
+<th>Modificadores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leão</td>
+<td>+1 Força, +1 Constituição, +1 Carisma</td>
+</tr>
+<tr>
+<td>Rato</td>
+<td>+3 Destreza, −1 Carisma</td>
+</tr>
+<tr>
+<td>Ovelha</td>
+<td>+2 Sabedoria, +1 Constituição</td>
+</tr>
+<tr>
+<td>Lobo</td>
+<td>+1 Força, +2 Constituição</td>
+</tr>
+<tr>
+<td>Urso</td>
+<td>+2 Força, +1 Constituição</td>
+</tr>
+<tr>
+<td>Gato</td>
+<td>+2 Carisma, +1 Constituição</td>
+</tr>
+<tr>
+<td>Morcego</td>
+<td>+2 Inteligência, +1 Sabedoria</td>
+</tr>
+</tbody>
+</table></section><section class="chapter people" data-people="solaria"><h2 data-index="capitulo" id="povo-solaria">Leão — Solária</h2><div class="identity"><p><b>Governante:</b> Rei Aurélio Valen</p><p><b>Patrono:</b> <a href="#deus-aureon">Aureon</a></p><p><b>Forma:</b> Leão · <b>Classe de sinergia:</b> Paladino</p><p><b>Aliado:</b> Alvura · <b>Rival:</b> Nocturna</p></div><figure><img alt="Solária: forma híbrida e representação da forma animal." src="_print/povo_solaria.jpg"/><figcaption>Solária: forma híbrida e representação da forma animal.</figcaption></figure><p>Solária é o reino das estradas douradas e dos juramentos pronunciados em voz alta. Estátuas de antigos heróis ladeiam as rotas para a capital, e cada praça guarda o registro de promessas feitas diante de testemunhas. A luz do sol é tratada como testemunha divina: contratos, duelos e coroações acontecem ao meio-dia, quando nenhuma sombra pode esconder a verdade. Entre os solarianos, a honra não é uma virtude — é a moeda que compra confiança, comando e perdão.</p>
+<p>Os filhos do Leão carregam o porte de reis mesmo quando nascem em cabanas. Sua presença inspira aliados e intimida rivais, e seu rugido em batalha ecoa como um comando que ninguém consegue ignorar. Em forma de leão, tornam-se o escudo da matilha: o primeiro corpo entre o perigo e quem juraram proteger.</p><h3>Modificadores de atributos</h3><div class="attributes">+1 Força, +1 Constituição, +1 Carisma</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Ataques em Cone:</strong> Todos os ataques e habilidades do personagem transformado têm efeito em cone.</li>
+<li><strong>Guardião da Matilha:</strong> Se um inimigo atacar um aliado a até 3 metros do leão, o atacante deve fazer um teste de Vontade contra a CD do leão. Se falhar, deve redirecionar o ataque para o leão.</li>
+<li><strong>Limite de Vigor:</strong> Guardião da Matilha é desativado automaticamente quando os PV atuais do leão ficam abaixo de 20%.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-solaria">as consequências para Solária</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-solaria">Solária — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="solaria:Lânis"><h3>Lânis — Sem consequência <small>· Nível 0</small></h3><p>O leão segue em harmonia luminosa sob a bênção do céu e do sol. Aureon não pune quem caminha ao lado de uma aliada celeste.</p></article><article class="curse" data-curse="solaria:Brundor"><h3>Brundor — Luz que toca a terra <small>· Nível 2</small></h3><p>Aureon marca os olhos do leão com o próprio fogo solar para impedi-lo de encontrar conforto nas cavernas de Brundor. Sempre que você entrar em um local não iluminado, faça um teste de Vontade (CD 15); se falhar, o contraste da chama interna ofusca sua visão e você fica Cego por 1d4 turnos ou pela cena. Aureon pune o traidor fazendo sua própria luz queimar os olhos de quem tenta se esconder na terra.</p></article><article class="curse" data-curse="solaria:Vexis"><h3>Vexis — Presença Leonina <small>· Nível 3</small></h3><p>Sua juba é lustrosa e magnífica demais para passar despercebida nas sombras: sofre <strong>-3 em Furtividade</strong> e, se falhar em um teste furtivo, um brilho dourado denuncia sua posição. Aureon impede que seu leão se esconda como um rato, impondo sua própria glória solar como castigo à furtividade de Vexis.</p></article><article class="curse" data-curse="solaria:Miravelle"><h3>Miravelle — Orgulho Inflexível <small>· Nível 3</small></h3><p>O leão não pode baixar a cabeça diante de provocações ou humilhações; sempre que for insultado ou desafiado publicamente, deve fazer um teste de Vontade (CD 15) ou será forçado a responder no mesmo tom, sofrendo <strong>-2 em Furtividade e Enganação</strong> na cena. Aureon impõe sua própria soberania solar para que o leão não dependa da vaidade de Miravelle, mas exija respeito pelo brilho próprio.</p></article><article class="curse" data-curse="solaria:Kragor"><h3>Kragor — Fulgor Noturno <small>· Nível 4</small></h3><p>A inimizade com o inverno e a lua exige calor e luz: deve estar sempre perto de uma fonte de luz, ou faz um teste de Vontade (CD 15) — se falhar, fica <strong>Abalado</strong>. Aureon força o devoto a depender da luz para não sucumbir ao frio e às sombras de Kragor.</p></article><article class="curse" data-curse="solaria:Nyxar"><h3>Nyxar — Trevas Impuras <small>· Nível 5</small></h3><p>A inimizade mortal com as trevas corrói o espírito do devoto: sempre que lançar magias, o custo aumenta em <strong>+2 PM</strong> (ou <strong>+1 PM</strong> e 1d4 de dano de luz em si mesmo). Aureon pune a traição sombria fazendo a própria luz solar arder contra quem abraçou as trevas de Nyxar.</p></article></section><section class="chapter people" data-people="alvura"><h2 data-index="capitulo" id="povo-alvura">Ovelha — Alvura</h2><div class="identity"><p><b>Governante:</b> Suma-Pastora Helena</p><p><b>Patrono:</b> <a href="#deus-lanis">Lânis</a></p><p><b>Forma:</b> Ovelha · <b>Classe de sinergia:</b> Clérigo</p><p><b>Aliado:</b> Solária · <b>Rival:</b> Uivo-Negro</p></div><figure><img alt="Alvura: forma híbrida e representação da forma animal." src="_print/povo_alvura.jpg"/><figcaption>Alvura: forma híbrida e representação da forma animal.</figcaption></figure><p>Alvura é o refúgio de Beastheim: colinas verdes, hospedarias de peregrinos e casas de cura que não fecham as portas para ninguém. A Suma-Pastora governa de um salão de madeira clara onde nenhuma lâmina pode ser desembainhada. A paz de Alvura não é fraqueza — é uma disciplina diária, mantida por quem já viu o que a guerra faz com os inocentes.</p>
+<p>Os filhos da Ovelha aprenderam que resistir é mais difícil do que atacar. Sua lã é um milagre tecido: amortece lâminas, absorve feitiços e aquece quem o mundo esqueceu. Em forma de ovelha, são a muralha gentil do rebanho — e os lobos já aprenderam que derrubar essa muralha custa caro.</p><h3>Modificadores de atributos</h3><div class="attributes">+2 Sabedoria, +1 Constituição</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Lã Protetora:</strong> Recebe bônus +2 em Defesa, Reflexos e Fortitude.</li>
+<li><strong>Absorção Arcana:</strong> Ao receber um ataque mágico e passar no teste de resistência, absorve a magia em seu pelo e pode liberá-la à vontade até o final de seu próximo turno.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-alvura">as consequências para Alvura</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-alvura">Alvura — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="alvura:Aureon"><h3>Aureon — Sem consequência <small>· Nível 0</small></h3><p>A ovelha floresce sob o calor generoso que acompanha a primavera. Lânis não pune quem mantém vínculo com seu aliado solar.</p></article><article class="curse" data-curse="alvura:Miravelle"><h3>Miravelle — Lã Despenteada <small>· Nível 1</small></h3><p>A lã da ovelha perde o caimento uniforme diante da curiosidade pela ostentação de Miravelle; sempre que tentar impressionar alguém ou negociar socialmente, sofre <strong>-1 em Diplomacia</strong> por parecer desalinhada. Lânis aplica esse toque leve para lembrar que a pureza simples dispensa afetação.</p></article><article class="curse" data-curse="alvura:Vexis"><h3>Vexis — Ouro Peludo <small>· Nível 2</small></h3><p>Sempre que esconder dinheiro ou objetos valiosos que não lhe pertencem, começa a espirrar descontroladamente (sofrendo <strong>-2 em Furtividade</strong> na ação). Lânis faz a pureza da lã reagir contra o furto sorrateiro associado a Vexis.</p></article><article class="curse" data-curse="alvura:Nyxar"><h3>Nyxar — Cura Sombria <small>· Nível 3</small></h3><p>Curas de devotos de Lânis aplicadas em você têm <strong>apenas metade da eficiência</strong>, como se a sombra filtrasse a pureza do gesto. Lânis restringe a plenitude de sua cura por ver o devoto ligado às trevas de Nyxar.</p></article><article class="curse" data-curse="alvura:Brundor"><h3>Brundor — Golpe Atordoante <small>· Nível 4</small></h3><p>A inimizade com a dureza da pedra abala sua defesa: sempre que receber um ataque físico, não pode usar a absorção de magia até o próximo turno. Lânis faz o impacto bruto quebrar a suavidade protetora do devoto.</p></article><article class="curse" data-curse="alvura:Kragor"><h3>Kragor — Troca de Primavera <small>· Nível 5</small></h3><p>A inimizade mortal contra Kragor faz a própria primavera cobrar um preço alto quando você tenta absorver magia. Ao usar sua habilidade de absorver uma magia que causa dano, você sofre o dano inteiro, a menos que gaste uma ação de movimento para sacudir a lã e dissipar a energia (nesse caso, absorve normalmente, mas perde o deslocamento bônus da rodada, ainda pode refletir a magia até o próximo turno). Lânis impõe esse peso porque vê na devoção a Kragor uma traição à leveza do rebanho, dando ao jogador a escolha entre apanhar ou perder mobilidade.</p></article></section><section class="chapter people" data-people="escoria"><h2 data-index="capitulo" id="povo-escoria">Rato — Escória</h2><div class="identity"><p><b>Governante:</b> Rato-Rei Vesper</p><p><b>Patrono:</b> <a href="#deus-vexis">Vexis</a></p><p><b>Forma:</b> Rato · <b>Classe de sinergia:</b> Ladino</p><p><b>Aliado:</b> Nocturna · <b>Rival:</b> Veludo</p></div><figure><img alt="Escória: forma híbrida e representação da forma animal." src="_print/povo_escoria.jpg"/><figcaption>Escória: forma híbrida e representação da forma animal.</figcaption></figure><p>Sob as cidades que os outros reinos exibem, Escória construiu o seu império de túneis, mercados e passagens esquecidas. Nada ali é lixo enquanto alguém souber para que serve: engrenagens quebradas viram fechaduras, vitrais estilhaçados viram mapas. A lei de Escória é a da esperteza — quem sobrevive com astúcia é respeitado, e quem ostenta é lembrado pelos motivos errados.</p>
+<p>Os filhos do Rato são os sobreviventes definitivos. Pequenos, rápidos e subestimados por todos — exatamente como preferem. Em forma de rato, enxergam rotas onde outros veem paredes, e sua mordida carrega as pragas antigas dos subterrâneos, um lembrete de que desprezar Escória sempre teve um preço.</p><h3>Modificadores de atributos</h3><div class="attributes">+3 Destreza, −1 Carisma</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Mestre da Infiltração:</strong> Recebe bônus +2 em Furtividade.</li>
+<li><strong>Mordida Pestilenta:</strong> Seus ataques de mordida causam dano adicional por doença 2d8. Role teste de Fortitude do alvo contra a CD do rato, não pode ser aplicado mais vezes caso o alvo já tenha falhado.</li>
+<li><strong>Roedor Implacável:</strong> Pode roer madeira e paredes de pedra comum para abrir passagens; paredes de pedra exigem consideravelmente mais tempo.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-escoria">as consequências para Escória</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-escoria">Escória — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="escoria:Nyxar"><h3>Nyxar — Sem consequência <small>· Nível 0</small></h3><p>Os túneis e as sombras acolhem o rato sem qualquer resistência. Vexis não pune a afinidade natural com Nyxar.</p></article><article class="curse" data-curse="escoria:Aureon"><h3>Aureon — Sombras Fugidias <small>· Nível 1</small></h3><p>Ao buscar o brilho aberto de Aureon, o rato perde parte do conforto nas trevas profundas; não pode dormir durante a noite sem fazer um teste de Vontade (CD 15) para não ter pesadelos que o deixam <strong>Debilitado</strong> no dia seguinte. Vexis impõe esse revés sutil como aviso de quem trocou a segurança das galerias pela luz do sol.</p></article><article class="curse" data-curse="escoria:Kragor"><h3>Kragor — Lua de Queijo <small>· Nível 2</small></h3><p>Sempre que for lua cheia, deve comer um queijo na sua forma de rato; caso contrário, sofre <strong>efeitos de fome</strong> (-2 em testes de Constituição e Fortitude até comer). Vexis zomba da mudança de postura fazendo o instinto faminto do rato falar mais alto sob a lua.</p></article><article class="curse" data-curse="escoria:Lânis"><h3>Lânis — Nuvem de Algodão Doce <small>· Nível 3</small></h3><p>Sempre que vir uma ovelha, deve fazer um teste de Vontade (CD 15); caso contrário, vai tentar mordê-la, achando que ela parece uma nuvem macia e doce. Vexis distorce a percepção do rato de forma irônica diante da suavidade associada a Lânis.</p></article><article class="curse" data-curse="escoria:Brundor"><h3>Brundor — Infortúnio dos Fortes <small>· Nível 4</small></h3><p>A inimizade com a força bruta da pedra faz o impacto pesar mais: sempre que receber um ataque de impacto, sofre <strong>+2 de dano de impacto</strong>. Vexis pune o devoto por se aproximar da brutalidade terrena de Brundor em vez de confiar na esperteza dos túneis.</p></article><article class="curse" data-curse="escoria:Miravelle"><h3>Miravelle — Rato de Vitrine <small>· Nível 5</small></h3><p>A inimizade mortal com a vaidade felina obriga o rato a se expor em momentos críticos; sempre que tentar se esconder ou escapar de um perigo, deve fazer um teste de Vontade (CD 15) ou será tomado por uma pose exibicionista que o deixa <strong>Desprevenido</strong> e revela sua posição. Vexis aplica esse castigo cruel porque o rato abandonou a astúcia furtiva das galerias para imitar a ostentação dos gatos de Miravelle.</p></article></section><section class="chapter people" data-people="uivo-negro"><h2 data-index="capitulo" id="povo-uivo-negro">Lobo — Uivo-Negro</h2><div class="identity"><p><b>Governante:</b> Chefe-Alfa Fenrir Krag</p><p><b>Patrono:</b> <a href="#deus-kragor">Kragor</a></p><p><b>Forma:</b> Lobo · <b>Classe de sinergia:</b> Bárbaro</p><p><b>Aliado:</b> Forja-Funda · <b>Rival:</b> Alvura</p></div><figure><img alt="Uivo-Negro: forma híbrida e representação da forma animal." src="_print/povo_uivo-negro.jpg"/><figcaption>Uivo-Negro: forma híbrida e representação da forma animal.</figcaption></figure><p>Nas encostas frias de Uivo-Negro, o vento leva notícias mais rápido que qualquer mensageiro. A sociedade se organiza em matilhas, e as disputas de liderança se resolvem em desafios públicos — não por crueldade, mas porque um alfa fraco coloca todos em risco quando o inverno chega. Sob as quatro luas, o reino inteiro uiva: é oração, calendário e juramento.</p>
+<p>Os filhos do Lobo nascem caçadores. Seus sentidos leem o vento, suas pernas conhecem a neve e sua fúria obedece ao ciclo das luas. Em forma de lobo, tornam-se a matilha encarnada: quanto mais cheia a lua, mais o sangue de Kragor desperta.</p><h3>Modificadores de atributos</h3><div class="attributes">+1 Força, +2 Constituição</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Sentidos de Caçador:</strong> Possui Visão na Penumbra, Faro e a capacidade de Amedrontar inimigos.</li>
+<li><strong>Poder das Quatro Luas:</strong> Suas capacidades dependem da fase lunar vigente:</li>
+<li><strong>Lua Nova:</strong> Se cair a 0 PV, retorna uma vez com 10% da vida máxima.</li>
+<li><strong>Lua Crescente:</strong> Pode realizar 1 ataque extra em cada turno.</li>
+<li><strong>Lua Minguante:</strong> Possui o dobro do deslocamento normal.</li>
+<li><strong>Lua Cheia:</strong> Recebe simultaneamente os três benefícios acima.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-uivo-negro">as consequências para Uivo-Negro</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-uivo-negro">Uivo-Negro — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="uivo-negro:Brundor"><h3>Brundor — Sem consequência <small>· Nível 0</small></h3><p>O lobo caminha em paz sob a bênção compartilhada da alcateia e da terra firme. Kragor não pune o filho que segue Brundor por reconhecer a aliança antiga entre a caçada e a terra.</p></article><article class="curse" data-curse="uivo-negro:Nyxar"><h3>Nyxar — Sombra Inquieta <small>· Nível 1</small></h3><p>Nas noites sem lua, o lobo sente o peso das sombras alheias puxando seus sentidos; se falhar em um teste de Percepção ou Investigação no escuro, não pode tentar novamente na mesma cena. Kragor lança esse aviso para lembrar que as sombras de Nyxar não substituem o faro da matilha.</p></article><article class="curse" data-curse="uivo-negro:Vexis"><h3>Vexis — Lealdade das Palavras <small>· Nível 2</small></h3><p>O lobo sente dificuldade em mentir para membros do seu grupo ou criaturas não hostis, sofrendo <strong>-2 em Enganação</strong> nesses casos. Kragor impõe esse entrave porque a artimanha sorrateira de Vexis fere a franqueza que ele espera de sua alcateia.</p></article><article class="curse" data-curse="uivo-negro:Miravelle"><h3>Miravelle — Surto Bestial <small>· Nível 3</small></h3><p>O sangue lupino ferve por tentar conter sua natureza em meio a poses e cortesias; em encontros sociais, deve assumir a forma bestial e uivar ao menos uma vez, ou fica <strong>Abalado</strong>. Kragor exige a manifestação da fera para zombar da vaidade artificial de Miravelle.</p></article><article class="curse" data-curse="uivo-negro:Aureon"><h3>Aureon — Disputa da Matilha <small>· Nível 4</small></h3><p>A inimizade entre o sol e a lua cobra seu preço quando a noite cai. Sempre ao entardecer, faça um teste de Vontade (CD 15, ou <strong>CD 20</strong> se for lua cheia); se falhar, não pode usar suas habilidades raciais pelo resto da noite. Kragor pune o devoto por dar as costas ao domínio lunar em favor da luz solar, negando-lhe o próprio sangue da matilha quando a noite assume.</p></article><article class="curse" data-curse="uivo-negro:Lânis"><h3>Lânis — Caça Incontrolável <small>· Nível 5</small></h3><p>A inimizade mortal contra a presa desperta uma fúria cega. Ao se transformar na forma de lobo, faça um teste de Vontade (CD 15); se falhar, realiza um ataque de mordida (conta como ação padrão) à criatura mais próxima, incluindo aliados e ficando <strong>Agarrado</strong> ao alvo. Kragor condena o traidor transformando a caçada em um impulso descontrolado pela inimizade absoluta com Lânis.</p></article></section><section class="chapter people" data-people="forja-funda"><h2 data-index="capitulo" id="povo-forja-funda">Urso — Forja-Funda</h2><div class="identity"><p><b>Governante:</b> Grão-Senhor Torin Pedra-Firme</p><p><b>Patrono:</b> <a href="#deus-brundor">Brundor</a></p><p><b>Forma:</b> Urso · <b>Classe de sinergia:</b> Guerreiro</p><p><b>Aliado:</b> Uivo-Negro · <b>Rival:</b> Veludo</p></div><figure><img alt="Forja-Funda: forma híbrida e representação da forma animal." src="_print/povo_forja-funda.jpg"/><figcaption>Forja-Funda: forma híbrida e representação da forma animal.</figcaption></figure><p>Forja-Funda é a montanha acesa: bigornas que repercutem em galerias de basalto, rios de brasa e artesãos que conhecem cada minério pelo peso, pelo cheiro e pela cor do fogo. Aqui, o trabalho honesto é sagrado — uma arma bem forjada vale mais que um discurso, e uma promessa cumprida vale mais que ouro. O minério mágico do reino alimenta metade das maravilhas de Beastheim, e os ferreiros sabem disso.</p>
+<p>Os filhos do Urso são a resistência feita carne. Crescem entre o calor da forja e o peso da pedra, e aprendem cedo que a montanha não discute com a tempestade — ela espera o vento cansar. Em forma de urso, cada golpe errado é apenas o anúncio do próximo.</p><h3>Modificadores de atributos</h3><div class="attributes">+2 Força, +1 Constituição</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Colosso da Montanha:</strong> Recebe bônus +2 por nível em Pontos de Vida (PV), +2 em Luta ou pontaria e Defesa.</li>
+<li><strong>Investida Obstinada:</strong> Ao errar um ataque, pode tentar atacar novamente no mesmo turno, sofrendo -2 no modificador de ataque a cada nova tentativa. A sequência termina assim que acertar ou quando o modificador de ataque chegar a 0.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-forja-funda">as consequências para Forja-Funda</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-forja-funda">Forja-Funda — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="forja-funda:Kragor"><h3>Kragor — Sem consequência <small>· Nível 0</small></h3><p>A aliança antiga entre a forja e o inverno mantém o corpo firme e sem punições. Brundor não amaldiçoa quem honra um aliado de longa data.</p></article><article class="curse" data-curse="forja-funda:Nyxar"><h3>Nyxar — Filho Recluso <small>· Nível 1</small></h3><p>O urso sente o chamado familiar mesmo à distância; deve tentar manter-se perto de alguém do grupo, e se ficar sozinho, faz um teste de Vontade (CD 15) — se falhar, fica <strong>Esmorecido</strong>. Brundor impõe esse laço protetor por conta de sua relação de pai e filho com Nyxar, fazendo o devoto sentir a ausência do convívio.</p></article><article class="curse" data-curse="forja-funda:Vexis"><h3>Vexis — Infortúnio dos Fracos <small>· Nível 2</small></h3><p>Sofre <strong>-2 em testes de Força e perícias baseadas nesse atributo</strong> que não sejam considerados ataques a um alvo. Brundor pune o devoto por buscar atalhos e trapaças de Vexis em vez da força firme do trabalho direto.</p></article><article class="curse" data-curse="forja-funda:Lânis"><h3>Lânis — Pelos Fracos <small>· Nível 3</small></h3><p>Sempre que precisar ajudar alguém, seu pelo de sua forma animal e cabelo em sua forma humana começa a cair aos tufos, podendo ficar totalmente sem pelos  ou careca (e sofrendo <strong>-2 em testes sociais</strong> até crescer de novo). Brundor aplica esse revés porque a leveza aérea de Lânis não combina com a robustez rústica de sua cria.</p></article><article class="curse" data-curse="forja-funda:Aureon"><h3>Aureon — Peso de Pedra <small>· Nível 4</small></h3><p>A inimizade com o sol faz Brundor pesar a mão sobre o traidor: sempre que você tirar um 1 natural em qualquer teste físico, incluindo ataques, seu corpo fica pesado como uma rocha e você cai Caído no chão na hora, fazendo um estrondo que denuncia sua posição. Brundor aplica esse castigo porque vê na devoção a Aureon uma vaidade aérea que esqueceu o peso da terra.</p></article><article class="curse" data-curse="forja-funda:Miravelle"><h3>Miravelle — Ouro Sagrado <small>· Nível 5</small></h3><p>A inimizade mortal contra o luxo vazio exige desapego: sempre que receber alguma quantia em dinheiro, deve doar metade (ou o equivalente), caso contrário perde todos os seus PMs atuais e fica <strong>Esmorecido</strong> até cumprir. Brundor lança essa punição porque abomina o ouro fútil e a vaidade de Miravelle acima do esforço honesto.</p></article></section><section class="chapter people" data-people="veludo"><h2 data-index="capitulo" id="povo-veludo">Gato — Veludo</h2><div class="identity"><p><b>Governante:</b> Duque Cassian Mirel</p><p><b>Patrono:</b> <a href="#deus-miravelle">Miravelle</a></p><p><b>Forma:</b> Gato · <b>Classe de sinergia:</b> Bardo</p><p><b>Aliado:</b> Solária · <b>Rival:</b> Escória</p></div><figure><img alt="Veludo: forma híbrida e representação da forma animal." src="_print/povo_veludo.jpg"/><figcaption>Veludo: forma híbrida e representação da forma animal.</figcaption></figure><p>Veludo é a cidade que observa: salões espelhados, teatros e jardins suspensos onde a etiqueta é uma linguagem de poder. Um elogio bem colocado abre passagens secretas; uma humilhação pública fecha mais portas que qualquer exército. O duque governa como quem conduz uma ópera — e em Veludo, todos estão em cena, gostem ou não.</p>
+<p>Os filhos do Gato nasceram para serem vistos. Movem-se como música, fascinam como espelhos e caem — quando caem — com a elegância de quem planejou a queda. Em forma de gato, descobrem que a beleza é também uma armadura: há quem simplesmente não consiga ferir algo tão magnífico.</p><h3>Modificadores de atributos</h3><div class="attributes">+2 Carisma, +1 Constituição</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Presença Hipnótica:</strong> Possui a habilidade de causar Fascínio.</li>
+<li><strong>Beleza Felina:</strong> Quando é alvo de um ataque físico ou mágico, há 20% de chance de o ataque não acontecer, por achar o alvo belo ou fofo demais. Essa habilidade não funciona contra ataques de outro gato.</li>
+<li><strong>Queda Suave:</strong> Recebe apenas metade do dano de queda.</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-veludo">as consequências para Veludo</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-veludo">Veludo — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="veludo:Aureon"><h3>Aureon — Sem consequência <small>· Nível 0</small></h3><p>O esplendor dourado do sol dialoga com a elegância da corte sem punição. Miravelle não pune quem busca o brilho solar aliado à sua corte.</p></article><article class="curse" data-curse="veludo:Nyxar"><h3>Nyxar — Medo de Altura <small>· Nível 1</small></h3><p>Sofre o efeito de <strong>medo de altura</strong> (fica <strong>Abalado</strong> quando estiver em posições elevadas sem apoio firme). Miravelle abala o equilíbrio do devoto por ter se aproximado das sombras abissais de Nyxar.</p></article><article class="curse" data-curse="veludo:Brundor"><h3>Brundor — Joia da Família <small>· Nível 2</small></h3><p>Deve sempre ter consigo um objeto de valor dado pela sua família ou amigos; caso esteja sem ele, fica <strong>Desprevenido</strong>. Miravelle exige um símbolo de linhagem e posse para que o devoto não se perca na rusticidade associada a Brundor.</p></article><article class="curse" data-curse="veludo:Lânis"><h3>Lânis — Bola de Pelo <small>· Nível 3</small></h3><p>Quando um inimigo passar com sucesso no teste de 20% de chance de erro e acertar você, em vez de apenas sofrer o golpe, você solta uma <strong>bola de pelo</strong> na hora e o inimigo não precisa mais fazer testes de chance de erro para acertá-lo novamente na cena. Miravelle pune a perda de compostura com um vexame que quebra a defesa graciosa associada a Lânis.</p></article><article class="curse" data-curse="veludo:Kragor"><h3>Kragor — Luar Teatral <small>· Nível 4</small></h3><p>A inimizade com a selvageria do lobo cobra uma cena dramática: toda noite de lua cheia, deve subir no local mais alto possível e miar sob a luz da lua, ou fica <strong>Fascinado</strong> pela lua. Miravelle transforma a influência lupina em um espetáculo ridículo que expõe a falta de compostura.</p></article><article class="curse" data-curse="veludo:Vexis"><h3>Vexis — Peste Pestilenta <small>· Nível 5</small></h3><p>A inimizade mortal contra a sordidez dos esgotos faz o corpo rejeitar a imundície: só de ficar perto de locais sujos, sofre o efeito de <strong>Enjoo</strong>. Miravelle lança essa maldição por desprezar profundamente a imundície de Vexis e punir qualquer aproximação com a escória.</p></article></section><section class="chapter people" data-people="nocturna"><h2 data-index="capitulo" id="povo-nocturna">Morcego — Nocturna</h2><div class="identity"><p><b>Governante:</b> Arconte Malakor</p><p><b>Patrono:</b> <a href="#deus-nyxar">Nyxar</a></p><p><b>Forma:</b> Morcego · <b>Classe de sinergia:</b> Mago, Feiticeiro ou Bruxo</p><p><b>Aliado:</b> Escória · <b>Rival:</b> Solária</p></div><figure><img alt="Nocturna: forma híbrida e representação da forma animal." src="_print/povo_nocturna.jpg"/><figcaption>Nocturna: forma híbrida e representação da forma animal.</figcaption></figure><p>Em Nocturna, a luz rareia por escolha, não por acidente. Torres de pedra escura guardam bibliotecas proibidas, sinos e correntes guiam viajantes pela penumbra, e os eruditos do Arconte escutam o que o vento repete. O reino aprendeu que o escuro não esconde apenas perigos — esconde também respostas que a luz do sol queimaria.</p>
+<p>Os filhos do Morcego são os navegantes da noite. Onde outros veem escuridão, eles ouvem o mundo inteiro: cada parede, cada presa, cada mentira tem um eco. Em forma de morcego, voam entre segredos e bebem deles — um gole de vida ou de magia de cada vez.</p><h3>Modificadores de atributos</h3><div class="attributes">+2 Inteligência, +1 Sabedoria</div><h3>Habilidades raciais — formas híbrida e animal</h3>
+<ul>
+<li><strong>Predador Noturno:</strong> Possui Visão Noturna e capacidade de Voar.</li>
+<li><strong>Mordida Sifão:</strong> Ao morder um alvo com sucesso, pode drenar 2d6 de seus Pontos de Vida (PV) ou Pontos de Mana (PM).</li>
+</ul><p class="cap">Outra fé? Consulte <a href="#devocao-nocturna">as consequências para Nocturna</a>.</p></section><section class="chapter"><h2 data-index="capitulo" id="devocao-nocturna">Nocturna — devoção a outros deuses</h2><p>Escolha somente a entrada do deus cultuado. O nível é o valor da tabela de maldições, não o nível de classe. “Sem consequência” não cancela obrigações religiosas.</p><article class="curse" data-curse="nocturna:Vexis"><h3>Vexis — Sem consequência <small>· Nível 0</small></h3><p>As galerias ocultas e os segredos subterrâneos unem os dois sem penalidade. Nyxar não pune quem compartilha dos caminhos ocultos com Vexis.</p></article><article class="curse" data-curse="nocturna:Brundor"><h3>Brundor — Pai Bruto <small>· Nível 1</small></h3><p>Como um filho rebelde que ainda sente o peso do velho pai, sempre que encontrar um urso, o morcego hesita e sofre <strong>-2 em testes de Carisma</strong> diante dele. Nyxar mantém essa fricção familiar para lembrar que, mesmo rebelde, carrega a herança pesada de Brundor.</p></article><article class="curse" data-curse="nocturna:Miravelle"><h3>Miravelle — Elegância Extrema <small>· Nível 2</small></h3><p>Não pode usar a habilidade de sifão em devotos de deuses não primordiais — apenas a essência de devotos primordiais satisfaz o seu paladar sombrio. Nyxar impõe esse filtro seletivo para ridicularizar a exigência aristocrática de Miravelle.</p></article><article class="curse" data-curse="nocturna:Lânis"><h3>Lânis — Mordida Fofa <small>· Nível 3</small></h3><p>Ao usar sua habilidade de sifão, recebe <strong>apenas metade da vida ou mana sugadas</strong> (arredondado para baixo). Nyxar enfraquece a drenagem por considerar a leveza de Lânis incompatível com a fome profunda das trevas.</p></article><article class="curse" data-curse="nocturna:Kragor"><h3>Kragor — Vinho Lunar <small>· Nível 4</small></h3><p>A inimizade com o espírito da caçada noturna exige tributo: sempre que for lua cheia, deve fazer uma oferenda de sangue para a lua, usando o sifão em si mesmo e recuperando <strong>apenas metade dos pontos</strong>. Nyxar cobra esse sangue como preço por ceder espaço ao chamado selvagem de Kragor.</p></article><article class="curse" data-curse="nocturna:Aureon"><h3>Aureon — Sombras Cegantes <small>· Nível 5</small></h3><p>A inimizade mortal com o sol faz a escuridão se voltar contra quem traiu as trevas: sempre que estiver na escuridão, sofre penalidade de <strong>+2 no custo de magias</strong>. Nyxar pune o devoto por abraçar a luz solar de Aureon em vez de honrar o domínio sombrio que lhe pertence.</p></article></section><section class="chapter"><h2 data-index="capitulo" id="deuses">Os Sete Deuses</h2><p>Quatro pilares primordiais e três deuses nascidos das tensões do mundo moldam as crenças de Beastheim. Origem, classe e divindade são escolhas distintas.</p>
+<p>Cada devoto segue as Obrigações e Restrições de sua divindade e escolhe <strong>um</strong> dos três poderes disponíveis na criação do personagem. Clérigos e Paladinos escolhem <strong>dois poderes diferentes</strong> da própria divindade.</p><p>As páginas seguintes apresentam reino, forma, domínios, símbolo, dogma, obrigações e poderes disponíveis de cada divindade. Os nomes dos poderes são referências: os efeitos devem ser consultados no material de regras adotado pela mesa.</p><h3>Devoção fora do próprio reino</h3><p>Escolha a divindade e retorne à seção de devoção do seu reino de nascimento. Aplique somente essa combinação. O patrono do próprio reino não tem entrada adicional na tabela. “Sem consequência” significa ausência de efeito extra por essa combinação, não ausência de fé.</p><div class="notice"><b>Texto incompleto ou ambíguo?</b> Combine com o mestre os detalhes não definidos, inclusive a escolha entre duração em turnos ou pela cena quando indicada. Não some punições de outros deuses nem invente custos adicionais.</div></section><section class="chapter god"><h2 data-index="capitulo" id="deus-aureon">Aureon, o Sol Soberano</h2><figure><img alt="Aureon em seu aspecto divino." src="_print/deus_aureon.jpg"/><figcaption>Aureon em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Solária — Leão<br/>
+<strong>Domínios:</strong> Luz, justiça, liderança, juramentos e orgulho.<br/>
+<strong>Símbolo sagrado:</strong> Uma juba solar dourada emoldurando uma espada apontada para cima.</p>
+<p><strong>Dogma:</strong> “A luz não pede licença para entrar na sombra. Proteja o rebanho, cumpra sua palavra diante dos homens e jamais recue diante do mal.”</p>
+<p><strong>Obrigações e Restrições:</strong> Deve sempre agir com honra declarada, nunca atacar inimigos desprevenidos ou pelas costas e intervir se presenciar uma injustiça flagrante.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Espada Solar
+- Fulgor Solar
+- Coragem Total</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-lanis">Lânis, a Pastora Silenciosa</h2><figure><img alt="Lânis em seu aspecto divino." src="_print/deus_lanis.jpg"/><figcaption>Lânis em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Alvura — Ovelha<br/>
+<strong>Domínios:</strong> Cura, sacrifício, proteção, comunidade e paz.<br/>
+<strong>Símbolo sagrado:</strong> Um cajado de madeira branca enrolado em um fio de lã prateada.</p>
+<p><strong>Dogma:</strong> “O escudo mais forte é aquele que absorve o golpe para devolver esperança. Cure o ferido antes de julgar o culpado.”</p>
+<p><strong>Obrigações e Restrições:</strong> Não pode desferir o primeiro golpe letal em seres inteligentes e deve oferecer cura ou abrigo a qualquer ferido que peça socorro sem armas em punho.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Aura de Paz
+- Aura Restauradora
+- Cura Gentil</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-vexis">Vexis, a Senhora dos Cacos</h2><figure><img alt="Vexis em seu aspecto divino." src="_print/deus_vexis.jpg"/><figcaption>Vexis em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Escória — Rato<br/>
+<strong>Domínios:</strong> Sobrevivência, astúcia, segredos, sucata e pragas.<br/>
+<strong>Símbolo sagrado:</strong> Um olho refletido dentro de um caco de espelho rachado.</p>
+<p><strong>Dogma:</strong> “O que os reis jogam fora constrói impérios no escuro. Veja tudo através dos reflexos, nunca confie em rostos inteiros e sobreviva a qualquer custo.”</p>
+<p><strong>Obrigações e Restrições:</strong> Jamais pode ostentar riquezas públicas ou desperdiçar recursos úteis; deve sempre manter uma rota de fuga ou um plano reserva antes de agir.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Golpista Divino
+- Sorte dos Loucos
+- Liberdade Divina</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-kragor">Kragor, o Senhor das Quatro Luas</h2><figure><img alt="Kragor em seu aspecto divino." src="_print/deus_kragor.jpg"/><figcaption>Kragor em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Uivo-Negro — Lobo<br/>
+<strong>Domínios:</strong> Caça, instinto, ciclos lunares, fúria e matilha.<br/>
+<strong>Símbolo sagrado:</strong> Quatro fases da lua alinhadas verticalmente sobre uma presa de lobo.</p>
+<p><strong>Dogma:</strong> “A lua muda, o sangue ferve e a matilha decide quem vive. Nunca abandone os seus na caçada e honre a fera que habita sua pele.”</p>
+<p><strong>Obrigações e Restrições:</strong> Deve aceitar desafios diretos de força ou liderança dentro de seu grupo e realizar um ritual de uivo ou caça a cada mudança de fase lunar.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Fúria Divina
+- Kiai Divino
+- Poder Oculto</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-brundor">Brundor, o Pilar de Granito</h2><figure><img alt="Brundor em seu aspecto divino." src="_print/deus_brundor.jpg"/><figcaption>Brundor em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Forja-Funda — Urso<br/>
+<strong>Domínios:</strong> Resistência, guerra honrada, forja, terra e persistência.<br/>
+<strong>Símbolo sagrado:</strong> Uma bigorna marcada por três garras profundas.</p>
+<p><strong>Dogma:</strong> “A montanha não corre da tempestade; ela espera o vento cansar. Se o primeiro golpe falhar, bata de novo até a pedra ceder.”</p>
+<p><strong>Obrigações e Restrições:</strong> É proibido fugir de um combate enquanto um aliado ainda estiver em perigo no campo de batalha; deve manter suas armas e armaduras sempre reparadas.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Sangue de Ferro
+- Urro Divino
+- Armas da Ambição</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-miravelle">Miravelle, a Dama do Espelho Dourado</h2><figure><img alt="Miravelle em seu aspecto divino." src="_print/deus_miravelle.jpg"/><figcaption>Miravelle em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Veludo — Gato<br/>
+<strong>Domínios:</strong> Beleza, vaidade, ilusão, sedução e intriga.<br/>
+<strong>Símbolo sagrado:</strong> Uma máscara teatral metade sorridente, metade felina.</p>
+<p><strong>Dogma:</strong> “O mundo é um palco feito para quem nasceu para brilhar. Cative os olhares, humilhe os medíocres com elegância e nunca suje as mãos quando uma palavra basta.”</p>
+<p><strong>Obrigações e Restrições:</strong> Deve sempre manter a aparência impecável e recusar tarefas consideradas degradantes ou sujas; nunca pode admitir inferioridade artística ou social em público.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Talento Artístico
+- Farsa do Fingidor
+- Voz da Civilização</p></section><section class="chapter god"><h2 data-index="capitulo" id="deus-nyxar">Nyxar, o Tecelão do Véu Noturno</h2><figure><img alt="Nyxar em seu aspecto divino." src="_print/deus_nyxar.jpg"/><figcaption>Nyxar em seu aspecto divino.</figcaption></figure><p><strong>Reino e forma:</strong> Nocturna — Morcego<br/>
+<strong>Domínios:</strong> Magia oculta, noite, ecos, sangue e conhecimento proibido.<br/>
+<strong>Símbolo sagrado:</strong> Duas asas abertas formando um eclipse sobre um tomo fechado.</p>
+<p><strong>Dogma:</strong> “Na escuridão, os olhos enganam, mas o som revela a verdade. Beba do segredo arcano, mesmo que o preço seja cobrado em sangue ou sanidade.”</p>
+<p><strong>Obrigações e Restrições:</strong> Deve registrar ou preservar todo conhecimento mágico raro que encontrar e jamais revelar os segredos de seu pacto ou grimório a não iniciados.</p>
+<p><strong>Poderes disponíveis:</strong>
+- Bênção do Mana
+- Conhecimento Enciclopédico
+- Carícia Sombria</p></section><section class="chapter myth"><h2 data-index="capitulo" id="mito">O Espelho, a Fera e a Cinza</h2><p class="lead">O mito da criação de Beastheim.</p>
+<p>Antes que o tempo tivesse ritmo e antes que as fronteiras de <strong>Beastheim</strong> fossem erguidas, o mundo era uma tela de instinto bruto, vazio de ordem e repleto de forças que ainda não conheciam o próprio nome. Dessa vastidão indomável surgiram os quatro pilares primordiais — cada um carregando uma estação, um elemento e uma postura irredutível diante da existência.</p>
+<hr/>
+<h3>Os Quatro Pilares Primordiais</h3>
+<p>Do Sol nasceu <strong>Aureon</strong>, o Verão em carne e luz. Ele trouxe o calor, a justiça e a clareza que expõe todas as coisas sem esconderijos. Convencido de ser o primeiro e único deus legítimo, Aureon ergueu-se sobre o panteão com orgulho inabalável: ele respeita aqueles que considera dignos e suporta alguns, mas despreza o que enxerga como impureza, recusando-se a se envolver ou agir em favor de quem não nasceu da essência primordial.</p>
+<p>Como seu contraponto noturno, a Lua deu origem a <strong>Kragor</strong>, o Inverno. Ele trouxe o frio cortante, a lealdade feroz e a noite. Movido por um ímpeto profundo de liderança, Kragor sempre acreditou que o panteão deveria ser guiado por ele, entrando em choque constante com a soberania de Aureon — um conflito que só não se tornou sua obsessão total porque sua fúria e revolta consumiram boa parte de suas energias em uma caçada interminável.</p>
+<p>Das entranhas da terra e de seu calor profundo ergueu-se <strong>Brundor</strong>, o Outono. Ele trouxe as terras, as montanhas, a pedra, o ferro e a perseverança que não cede ao desgaste. Sagrado para ele é o peso honesto da matéria e o esforço de quem molda o mundo golpe a golpe.</p>
+<p>Por fim, das nuvens do céu e da calmaria dos campos veio <strong>Lânis</strong>, a Primavera. Ela trouxe a gentileza, a brisa dos ventos, a criação da natureza e a fertilidade, desejando que todas as formas de vida florescessem e prosperassem.</p>
+<hr/>
+<h3>Paixão, Ruptura e a Caçada Eterna</h3>
+<p>No início, <strong>Kragor</strong> e <strong>Lânis</strong> viveram uma paixão selvagem, onde o vento da primavera se entrelaçava ao rigor do inverno. Porém, com o passar do tempo, a caça incessante e a morte que Kragor trazia romperam o equilíbrio entre vida e morte. Enfurecida pela devastação, Lânis rompeu o vínculo e fugiu dele.</p>
+<p>Tomado pela ira e pela recusa em aceitar a perda, Kragor jurou caçá-la por toda a eternidade. Desde então, Lânis buscou refúgio sob a proteção de <strong>Aureon</strong> — embora a imparcialidade do deus do Sol frequentemente a frustre e irrite. Aureon move-se apenas pelo que julga justo, sem agir se não for por justiça, e muitas vezes parece atribuir mais valor a certas vidas do que a outras em nome desse princípio, ferindo o anseio de Lânis por uma proteção irrestrita a tudo o que vive.</p>
+<hr/>
+<h3>Os Nascidos da Sombra, do Desejo e do Capricho</h3>
+<p>Enquanto os quatro pilares definiram a estrutura do mundo, fissuras de orgulho, vaidade e capricho geraram três deuses marcados pela tensão e pela transgressão.</p>
+<h4>Miravelle: O Espelho e a Vaidade</h4>
+<p><strong>Miravelle</strong> nasceu da inveja diante da luz de <strong>Aureon</strong> e da fome de sempre se destacar onde o Sol já reinava sozinho. Dela vieram o narcisismo, a inveja, a sedução, a arte e a nobreza. Por trás de sua rivalidade e vaidade, ela nutre uma secreta admiração por Aureon, julgando que apenas ele seria digno de ser seu esposo — mas Aureon permanece soberano e solitário, recusando-se a se unir a quem não é primordial, respeitando-a à distância sem jamais mover-se em seu favor.</p>
+<p>O sangue de <strong>Brundor</strong> ferve diante de Miravelle. Ele odeia o modo como ela transformou em comércio, estética, sedução e futilidade aquilo que ele extraiu da terra e consagrou: armas, ferramentas e pedras que, para ele, são sagradas.</p>
+<h4>Vexis: O Subterrâneo e o Primeiro Roubo</h4>
+<p><strong>Vexis</strong> nasceu de tudo aquilo que <strong>Miravelle</strong> não desejava e mandava descartar para os subterrâneos e esgotos — o que perdeu o brilho, o que era incômodo ou o que a elegância fingia não existir. Ela trouxe a astúcia, a furtividade e o roubo, sendo a primeira a tomar para si algo que não lhe pertencia por direito.</p>
+<p>Entre <strong>Vexis</strong> e <strong>Miravelle</strong> há um ódio declarado: sempre que se cruzam, trocam farpas como inimigas juradas, uma encarnando o luxo que descarta e a outra o submundo que toma de volta. Aos olhos de <strong>Aureon</strong>, Vexis é fruto da impureza e alvo de seu desprezo.</p>
+<h4>Nyxar: A Escuridão das Cavernas e a Magia Obscura</h4>
+<p><strong>Nyxar</strong> nasceu na escuridão das cavernas moldadas por <strong>Brundor</strong> — um capricho do senhor da pedra, que jamais permitiu que aquelas profundezas fossem tocadas pela luz de <strong>Aureon</strong>, reservando-as apenas à noite e ao escuro. Nyxar trouxe a inteligência, o papel de guia para aqueles que se perdem na noite e o marco sombrio de ter sido o primeiro deus a tomar a vida e o poder de outro ser para absorvê-los por meio de magias obscuras.</p>
+<p>Embora seja "filho" da escuridão guardada por Brundor e sinta um respeito secreto por ele, Nyxar despreza o jeito bruto e robusto com que o senhor da pedra age, pois preza a inteligência e a calma — traços que não cabem na natureza pesada de Brundor. Para Aureon, assim como Vexis, Nyxar representa uma mancha nascida fora da pureza primordial.</p>
+<hr/>
+<h3>Alianças Tácitas e Fios Ocultos</h3>
+<p>Mesmo entre conflitos e orgulhos, <strong>Beastheim</strong> é sustentada por laços inesperados:</p>
+<ul>
+<li><strong>A Irmandade Silenciosa da Pedra e do Uivo:</strong> <strong>Brundor</strong> e <strong>Kragor</strong> nutrem profundo respeito mútuo pela força um do outro. Costumam beber juntos e medir vigor em disputas físicas; jamais se chamam abertamente de amigos, mas entre eles existe um laço firme de companheirismo e consideração.</li>
+<li><strong>Cumplicidade nas Sombras:</strong> <strong>Nyxar</strong> e <strong>Vexis</strong> tornaram-se próximos. Ambos se movem escondidos nas sombras e ambos tomaram o que não lhes pertencia. Não formam um casal, mas entre eles há um flerte constante e o reconhecimento silencioso de que compartilham a mesma natureza furtiva e faminta.</li>
+</ul></section><section class="chapter" data-editorial="pronto">
+<h2 data-index="capitulo" id="pronto-para-jogar">Pronto para jogar</h2>
+<h3>Conferência da ficha</h3>
+<ul>
+<li>Reino, povo, classe, nível e conceito registrados.</li>
+<li>Modificadores raciais aplicados uma única vez aos atributos base.</li>
+<li>PV, PM, Defesa, deslocamento e resistências calculados pelas regras adotadas.</li>
+<li>Permissões de armas, magias e habilidades raciais conferidas por forma; deslocamento básico de 9 m nas formas humana e híbrida ou 12 m na animal.</li>
+<li>Se devoto: divindade, obrigações, poderes e uma única combinação de consequência conferidos.</li>
+<li>Equipamento, recursos iniciais e vínculos aprovados com a mesa.</li>
+</ul>
+<h3>O que leva você além da fronteira?</h3>
+<p>Escolha uma proposta e adapte-a com o mestre: proteger uma caravana de outra coroa; reencontrar alguém que não voltou de uma viagem; pagar uma dívida sem alimentar a guerra; provar que sua fé e seu nascimento não determinam sua lealdade.</p>
+<p>Para ligar dois personagens, completem juntos: “Quando ninguém mais ajudou, você…”. Em seguida, escolham uma promessa compartilhada. Divergências podem gerar boas cenas sem tirar de ninguém o direito de participar.</p>
+<h3>Durante a investigação</h3>
+<p>Anotem separadamente o que viram, o que alguém contou e o que estão supondo. Procurem testemunhas, objetos e versões independentes. Uma acusação contra um reino não prova a culpa de seus habitantes. Se uma pista se perder, expliquem o que tentam descobrir: a aventura não depende de adivinhar uma única pergunta.</p>
+<div class="notice"><b>Antes de começar.</b> Confirmem o ponto de encontro, o motivo para permanecer juntos e quais notícias da crise já são conhecidas. O mestre apresenta a situação inicial sem precisar revelar seus bastidores.</div>
+<h3>Créditos</h3>
+<p>Cenário criado por Marcelo Rodrigo Kroehne Junior. Material de fã para Tormenta20. Esta edição reorganiza o guia original e apresenta quatorze novas ilustrações de povos e deuses geradas com assistência de IA, usando as pinturas existentes dos governantes e súditos como referências visuais. A nova capa reúne os sete deuses em formas humanas. O mapa continental foi repintado na mesma linguagem artística, com os seis reinos da superfície e suas capitais; o reino subterrâneo não é representado. Os rótulos foram compostos separadamente para preservar a grafia dos nomes.</p>
+<p class="lead">“Que a próxima lua encontre as sete coroas conversando.”</p>
+</section></body></html>
+

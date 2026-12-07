@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#6b4a23;--accent-dark:#45301a">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Escória</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Escória</h1>
+<p class="tagline">As Galerias que Respiram</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/rato_rei_vesper.jpg" alt="Rato-Rei Vesper">
+<div class="cap">Rato-Rei Vesper — coroa de moedas tortas, trono de tudo o que os reinos de cima jogaram fora.</div></figure>
+<p class="intro">Escória não aparece nos mapas de superfície — e seus filhos gostam assim. Sob todos os sete reinos, galerias de metal recuperado e vidro rachado respiram com o vai-e-vem de mercados, dívidas e segredos. Nada é lixo enquanto alguém souber para que serve; ninguém é inocente enquanto dever um favor.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Rato</td><td>Ladino</td><td>Vexis</td><td>Corte do Caco</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Rato-Rei Vesper</td><td colspan="2">Nocturna</td><td>Veludo</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Escória</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes da trégua, os ratos travavam a guerra que ninguém admitia: sabotavam suprimentos, vendiam venenos aos dois lados e esvaziavam os porões da aristocracia de Veludo. Cada túnel novo era uma trincheira; cada mercado, um quartel. Foi nessa época que Vesper, então um batedor de esgoto sem nome, descobriu que informação pesa mais que ouro — e corrói mais que ácido.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Com o tratado, Vesper transformou Escória no maior entreposto clandestino do continente. Estreitou laços subterrâneos com Nocturna — relíquias por rotas, segredos por silêncio — e fez da paz uma guerra de moedas e venenos discretos contra os interesses do Duque Cassian Mirel. Hoje, não há carga que cruze Beastheim sem que uma página do livro-caixa do Rato-Rei a registre.</p>
+<h3 class="grupo">O Governante — Rato-Rei Vesper</h3>
+<p class="body">Vesper não governa: cobra. Cada cidadão de Escória lhe deve algo — abrigo, um nome limpo, um antídoto entregue a tempo — e é assim que ele prefere. Ajuda qualquer investigação que impeça Escória de virar bode expiatório, mas cobra acesso a toda prova recuperada. Dizem que nunca dorme duas noites no mesmo salão, que usa sósias em três mercados ao mesmo tempo, e que a única coisa que ama de verdade é o som de uma dívida sendo reconhecida.</p>
+<div class="deity"><span class="dname">Vexis, a Senhora dos Cacos</span><br>
+<span class="ddom">Sobrevivência, astúcia, segredos, sucata e pragas</span>
+<p class="dquote">“O que os reis jogam fora constrói impérios no escuro. Veja tudo através dos reflexos, nunca confie em rostos inteiros e sobreviva a qualquer custo.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_escoria.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Corte do Caco</b> — Trono de caixotes, canos e tesouros recuperados onde Vesper recebe — cercado por tudo o que os reinos perderam e ele achou. Apresente algo que um rei perdeu, e ele mostrará o que não queriam que você encontrasse.</li><li><b>Mercado-que-Respira</b> — Garrafas coloridas, lâminas polidas e vozes que chegam de túneis laterais. Tudo se compra; o troco vem em favores.</li><li><b>Boca de Ferro</b> — Galeria que sobe até as minas de Forja-Funda. Por ela desce minério «extraviado» — e já desceu, dizem, um lote inteiro que três reinos procuram.</li><li><b>Boca da Lã</b> — Saída discreta entre as colinas de Alvura, usada por peregrinos que precisam sumir. Helena finge que não sabe; Vesper cobra por cada esquecimento.</li><li><b>Ninho dos Mensageiros</b> — Pombal invertido: ratos-correio partem por dutos para cada capital. Uma mensagem entregue aqui chega antes do cavaleiro mais rápido.</li><li><b>Vidraria do Eco</b> — Oficina onde artesãos remontam afinadores de eco comprados de Nocturna. O que eles gravam, Vesper escuta.</li><li><b>Canal das Moedas Afogadas</b> — Veia d'água que liga os mercados. Quem não paga o barqueiro nada — e a água, dizem, lembra o rosto de todo caloteiro.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Escória</h2></div>
+<p class="body">O povo das galerias mede riqueza em utilidade: um fecho que funciona vale mais que um brasão. Seus ladinos cruzam o mercado-que-respira cobrando favores, e suas espiãs sobem aos telhados dos reinos de cima para colher o que reluz. Ostentar é pecado contra Vexis; desperdiçar, heresia. Toda criança aprende duas rotas de fuga antes de aprender a ler.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_ladino.jpg" alt="Súdito"><figcaption>Ladino do Mercado — todo favor tem preço, toda dívida tem juros.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_ladina.jpg" alt="Súdita"><figcaption>Ladina dos Telhados — o que brilha lá em cima acaba, cedo ou tarde, lá embaixo.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Escória sabem</div>
+<h3>As Veias do Rei</h3>
+<p>Há sete anos, escavadeiras silenciosas abrem um segundo anel de túneis — mais fundo, mais estreito, sem mercados nem lanternas. As <b>Veias do Rei</b> passam sob os tronos, os cofres e as salas de conselho de todas as capitais de Beastheim. Em câmaras forradas de lã roubada de Alvura, afinadores de eco de Nocturna gravam cada palavra dita sobre as cabeças coroadas. O reino inteiro virou um ouvido.</p>
+<p>A obra só é possível por causa da segunda pele: em forma de rato, os escavadores e escutas de Vesper são indistinguíveis dos vermes comuns que infestam qualquer palácio. Nenhuma cicatriz os trai — Vesper não aceita nas Veias quem tenha marca, mordida ou falta que atravesse as formas. Quando o tratado cair, Escória poderá esvaziar qualquer tesouro, chantagear qualquer coroa ou salvar qualquer aliado numa única noite. Até lá, o Rato-Rei coleciona vozes — inclusive, sussurram alguns, a gravação de um certo escrivão itinerante autorizando um desvio de minério.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Uma escuta das Veias gravou a voz de Dorian Vhal, o escrivão da Mesa do Tratado, autorizando o desvio do minério — uma prova capaz de inocentar Uivo-Negro e evitar a guerra. Mas apresentá-la em público revelaria que Escória escuta todos os tronos do continente. Vesper vende a gravação... por um preço quase impagável.</li><li>Um escavador ganhou uma mordida de rato-gigante que o marca nas duas formas. Sabe demais para ser dispensado e é visível demais para continuar. Procura, em pânico, quem o esconda.</li><li>Engenheiros de Forja-Funda detectaram «ecos ocos» sob uma cidadela e contratam os personagens para investigar o som — sem saber que a resposta fica a dez metros sob o trono do Grão-Senhor.</li></ul>
+<footer class="fim">Beastheim • Reino de Escória • As Galerias que Respiram</footer>
+</div>
+</body></html>

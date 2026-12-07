@@ -1,6 +1,26 @@
 # Raças e Formas Animais
 
-Em Beastheim, todo personagem pode se transformar na forma animal associada ao reino de sua origem. Nenhuma habilidade de forma animal custa Pontos de Mana (PM). As classes são livres; a classe indicada é apenas a sinergia natural de cada reino.
+Todos os habitantes de Beastheim possuem três formas: **humana**, **híbrida** e **animal**. São manifestações da mesma pessoa, não indivíduos separados.
+
+- **Humana:** aparência humana, sem os traços animais da forma híbrida.
+- **Híbrida:** corpo humanoide com características do animal associado ao reino de origem, como pelagem, focinho, orelhas ou outros traços próprios desse povo.
+- **Animal:** aparência completa do animal associado ao reino de origem.
+
+Em Beastheim, todo personagem pode se transformar na forma animal associada ao reino de sua origem. As classes são livres; a classe indicada é apenas a sinergia natural de cada reino.
+
+### Uso de cada forma
+
+| Forma | Armas | Magias | Habilidades raciais | Deslocamento básico |
+|---|---|---|---|---|
+| Humana | Sim | Sim | Não | 9 m |
+| Híbrida | Sim | Sim | Sim | 9 m |
+| Animal | Não | Não | Sim | 12 m |
+
+Armas e magias continuam sujeitas aos requisitos e custos normais do personagem. Na forma humana, as habilidades raciais listadas abaixo não podem ser usadas; na híbrida, podem ser combinadas com armas e magias. Na forma animal, não é possível usar armas nem lançar magias, mas as habilidades raciais continuam disponíveis, sem custo de PM em ambas as formas que as permitem.
+
+A proibição de lançar magias na forma animal não impede usar uma habilidade racial com efeito mágico, como Absorção Arcana da ovelha: ela continua podendo absorver e liberar a magia conforme o texto da habilidade.
+
+O deslocamento básico é 9 m nas formas humana e híbrida e passa a 12 m na animal, antes de outros modificadores. Por exemplo, Poder das Quatro Luas dobra o deslocamento na Lua Minguante (também na Cheia): 18 m na forma híbrida ou 24 m na animal. Esse poder não está disponível na forma humana.
 
 ## Modificadores de atributos
 

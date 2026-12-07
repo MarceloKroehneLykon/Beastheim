@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#3a566b;--accent-dark:#263c4d">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Uivo-Negro</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Uivo-Negro</h1>
+<p class="tagline">O Círculo da Matilha</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/chefe_alfa_fenrir_krag.jpg" alt="Chefe-Alfa Fenrir Krag">
+<div class="cap">Chefe-Alfa Fenrir Krag — vinte anos segurando a fúria de um reino inteiro pelos dentes.</div></figure>
+<p class="intro">No norte branco de Beastheim, o vento percorre as encostas e leva notícias antes dos mensageiros. Uivo-Negro não tem cortes nem salões espelhados: tem o círculo da matilha, onde disputas se resolvem em desafio público, e um convite para caçar pode ser honra, interrogatório ou ambos.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Lobo</td><td>Bárbaro</td><td>Kragor</td><td>Trono-da-Matilha</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Chefe-Alfa Fenrir Krag</td><td colspan="2">Forja-Funda</td><td>Alvura</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Uivo-Negro</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes da paz, Fenrir Krag comandava incursões implacáveis contra os rebanhos e postos avançados de Alvura. As quatro luas de Kragor marcavam o calendário da guerra: lua cheia para caçar, lua nova para sumir. Nenhum exército do sul jamais venceu a alcateia na neve — apenas o inverno, e o inverno é aliado dos lobos.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Honrando o pacto ancestral com Forja-Funda, Fenrir conteve a fúria dos seus por vinte anos: patrulhas rigorosas, caçadas cerimoniais, desafios no círculo em vez de guerra na fronteira. Mas duas décadas sem inimigo amolecem presas jovens — e os filhotes que nunca viram guerra agora uivam que o Chefe-Alfa envelheceu manso, enquanto observam com desconfiança a crescente influência espiritual de Alvura.</p>
+<h3 class="grupo">O Governante — Chefe-Alfa Fenrir Krag</h3>
+<p class="body">Fenrir Krag tem uma orelha rasgada, três cicatrizes de desafios vencidos e a paciência de quem já enterrou todos os impacientes. Exige que seus enviados sejam tratados como aliados, não como suspeitos por usarem garras; aceita investigações de quem fala com franqueza e despreza quem fareja medo. Teme duas coisas: que os jovens quebrem a paz antes da hora — e que a hora chegue antes do que ele mesmo espera.</p>
+<div class="deity"><span class="dname">Kragor, o Senhor das Quatro Luas</span><br>
+<span class="ddom">Caça, instinto, ciclos lunares, fúria e matilha</span>
+<p class="dquote">“A lua muda, o sangue ferve e a matilha decide quem vive. Nunca abandone os seus na caçada e honre a fera que habita sua pele.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_uivo-negro.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Trono-da-Matilha</b> — Grande salão de madeira e troféus de osso onde Fenrir recebe. Não há portas trancadas: quem entra sem ser convidado já declarou o próprio desafio.</li><li><b>Pico do Uivo</b> — Monte sagrado das Quatro Luas. A cada fase, a matilha sobe para o ritual do uivo; dizem que Kragor responde do cume — e que às vezes a resposta vem de baixo.</li><li><b>Círculo dos Desafios</b> — Arena de pedras eretas onde disputas de liderança se resolvem diante de todos. Sangue derramado aqui não gera vingança: a matilha viu, a matilha decidiu.</li><li><b>Pinheiros-Negros</b> — Floresta fechada onde caçadas cerimoniais testam lealdade. A presa é sempre um animal ferido — e o teste nunca é sobre a presa.</li><li><b>Marca-do-Rebanho</b> — Posto de fronteira diante das colinas de Alvura. Vinte anos sem incursões — e vinte anos de jovens sentinelas perguntando por quê.</li><li><b>Vau do Gelo-Vivo</b> — Travessia do rio congelado que corta o reino. No degelo, o rio «uiva» — e os batedores leem no som quantos dias de inverno restam.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Uivo-Negro</h2></div>
+<p class="body">O povo da alcateia mede honra em invernos sobrevividos. Seus guerreiros correm a neve com machados de aço frio, e suas guerreiras pintam o focinho de ocre antes de uivar para a aurora — promessa de que a fúria tem dono. Desafios diretos resolvem tudo: liderança, disputas, até casamentos. Mentir é crime; emboscar, covardia; mas vencer pelo cheiro do medo alheio é apenas... caçar.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_barbaro.jpg" alt="Súdito"><figcaption>Bárbaro da Alcateia — o machado é emprestado; as presas são suas.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_barbara.jpg" alt="Súdita"><figcaption>Bárbara do Gelo-Vivo — uiva para a aurora, e a aurora responde.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Uivo-Negro sabem</div>
+<h3>O Centésimo Uivo</h3>
+<p>Sob o Pico do Uivo dorme a <b>Toca do Primeiro Lobo</b> — e nela, o espírito-ancestral de toda a alcateia. A cada lua cheia, os cem anciãos mais velhos do reino sobem em segredo até a Toca. Noventa e nove uivam para a pedra, alimentando o sono do espírito e fazendo-o crescer em força; o centésimo ancião permanece sempre em silêncio. No dia em que os cem uivarem juntos, o Primeiro Lobo despertará. Quando isso acontecer, os espíritos dos lobos mortos de todas as guerras vestirão a pele dos guerreiros escolhidos — uma geração inteira de berserkers habitados pelos próprios antepassados.</p>
+<p>O treino já começou. Veteranos de Fenrir correm além das fronteiras em forma de lobo, misturados às matilhas selvagens — ninguém distingue, ninguém rastreia, nenhum rosto humanoide responde pelos territórios violados. Fenrir guarda o segredo até dos aliados de Forja-Funda: teme que os jovens radicais, sabendo do Primeiro Lobo, tentem despertá-lo antes da hora — e um deus-fera acordado por fúria, e não por necessidade, não escolheria inimigos. Escolheria presas.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Um jovem desafiante descobriu a trilha dos anciãos e planeja uivar o centésimo uivo na próxima lua para forçar a guerra. Fenrir precisa detê-lo sem revelar à matilha o que existe para despertar.</li><li>Batedores de Alvura avistaram «lobos que caminham como sentinelas» perto das Colinas da Névoa e pedem explicações. A verdade quebraria a paz; a mentira, farejada, também.</li><li>Um veterano voltou de uma corrida selvagem com uma cicatriz de armadilha de prata — agora identificável nas duas formas. A armadilha não era de pastor: era de alguém que sabia onde os lobos de Fenrir correm.</li></ul>
+<footer class="fim">Beastheim • Reino de Uivo-Negro • O Círculo da Matilha</footer>
+</div>
+</body></html>

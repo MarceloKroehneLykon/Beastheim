@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#8a5a10;--accent-dark:#6b4208">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Solária</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Solária</h1>
+<p class="tagline">A Estrada de Ouro</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/rei_aurelio_valen.jpg" alt="Rei Aurélio Valen">
+<div class="cap">Rei Aurélio Valen — o Sol Soberano feito carne, guardião do tratado que ele mesmo mais teme ver quebrado.</div></figure>
+<p class="intro">No coração dourado de Beastheim, onde as dunas guardam juramentos mais antigos que os reis, estende-se Solária. Suas estradas são ladeadas por estátuas de votos cumpridos, sua lei é dita em voz alta diante de testemunhas, e seus leões acreditam — às vezes cegamente — que a luz basta para separar o justo do injusto.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Leão</td><td>Paladino</td><td>Aureon</td><td>Coroa do Meio-Dia</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Rei Aurélio Valen</td><td colspan="2">Alvura</td><td>Nocturna</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Solária</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes do Tratado das Sete Coroas, as hostes douradas de Aurélio Valen marchavam em campanha aberta contra as incursões sombrias de Nocturna. Foram décadas de guerra na fronteira onde o dia encontra a noite eterna: vilas queimadas ao entardecer, inquisidores caçando ecos nas ravinas, e o jovem rei-paladino erguendo a espada ao nascer de cada sol como quem renova um voto.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Nos vinte anos de paz, Aurélio consolidou a aliança sagrada com Alvura, financiou rotas seguras para peregrinos e mercadores e instituiu os torneios de honra que hoje atraem campeões de todos os reinos. Mas o Sol Soberano jamais confiou no silêncio de Nocturna: as guarnições da fronteira sombria nunca foram reduzidas, e cada caravana que cruza a Estrada de Ouro leva, além de especiarias, informantes discretos a serviço da coroa.</p>
+<h3 class="grupo">O Governante — Rei Aurélio Valen</h3>
+<p class="body">Aurélio Valen envelheceu como envelhecem os leões: a juba riscada de cinza, a voz mais baixa e mais pesada. É honrado até o osso — não ataca pelas costas, não mente diante de testemunhas, não recua. Mas duas décadas de paz ensinaram-lhe uma verdade amarga: a convicção pode virar cegueira, e a justiça declarada em voz alta nem sempre escuta. O desaparecimento de um alto inquisidor nos limites de Nocturna reacendeu nele a velha chama — e o velho medo de que a luz, desta vez, chegue tarde.</p>
+<div class="deity"><span class="dname">Aureon, o Sol Soberano</span><br>
+<span class="ddom">Luz, justiça, liderança, juramentos e orgulho</span>
+<p class="dquote">“A luz não pede licença para entrar na sombra. Proteja o rebanho, cumpra sua palavra diante dos homens e jamais recue diante do mal.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_solaria.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Coroa do Meio-Dia</b> — Capital do reino. No Salão do Zênite, a lei é pronunciada em voz alta e gravada diante de testemunhas; mentir sob o sol do meio-dia é crime capital.</li><li><b>Lança-Dourada</b> — Fortaleza-vigília da fronteira sombria. Seus archotes nunca se apagam, e seus sentinelas aprendem a contar os sinos de Nocturna para saber quando um eco mente.</li><li><b>Oásis de Veios</b> — Entreposto caravaneiro onde toda água é partilhada e toda notícia tem preço. Dizem que quem envenena um poço aqui é enterrado de pé, virado para o sol.</li><li><b>Obelisco Partido</b> — Túmulos anteriores ao reinado de Aurélio. Múmias de antigos campeões solares despertam quando escavadores violam as câmaras seladas — e as escavações recentes não cessam.</li><li><b>Templo das Areias Cegas</b> — Templo soterrado onde sacerdotes mortos-vivos conjuram tempestades contra intrusos. Peregrinos juram que a areia ali sussurra nomes de reis esquecidos.</li><li><b>Estátuas dos Juramentos</b> — Ao longo da Estrada de Ouro, centenas de estátuas eternizam votos cumpridos. Quebrar um juramento feito diante delas é tornar-se, por lei, um fantasma: ninguém mais pode falar seu nome.</li><li><b>Passo do Rugido</b> — Única passagem segura para Forja-Funda. O vento entre os paredões imita o rugido de um leão colossal — bênção de Aureon, dizem os guias.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Solária</h2></div>
+<p class="body">O povo de Solária vive sob a lei falada: contratos são jurados em praça pública, dívidas são pagas diante de estátuas, e cada aldeia mantém um sino de alvorada. Seus filhos servem nas muralhas e nos templos — paladinos que patrulham o deserto em forma de leão, confundindo-se com os grandes predadores das dunas, e sacerdotisas-guerreiras que erguem martelos consagrados nos salões de luz. A honra é moeda; a vergonha, exílio.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_paladino.jpg" alt="Súdito"><figcaption>Paladino das Muralhas — a lei pronunciada em voz alta, o aço consagrado ao alvorecer.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_paladina.jpg" alt="Súdita"><figcaption>Paladina do Templo — o martelo radiante que não distingue coroa de culpa.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Solária sabem</div>
+<h3>O Segundo Sol</h3>
+<p>Oficialmente, Solária está apenas «restaurando o Obelisco Partido». Na verdade, numa câmara escondida sob as dunas, mestres-vidreiros e paladinos fundem o ouro das oferendas de três gerações com vidro consagrado por juramentos, forjando uma lente colossal: o <b>Segundo Sol</b>. Se a guerra voltar, a lente será erguida no topo do Obelisco para concentrar a luz da alvorada num único facho — forte o bastante para queimar as névoas eternas de Nocturna e cegar seus exércitos. Aurélio reza para nunca precisar acendê-la.</p>
+<p>A obra é protegida pela <b>Mão da Alvorada</b>: cavaleiros escolhidos justamente por não terem cicatrizes, marcas ou falhas de pelagem. Em forma de leão, escoltam o ouro pelas dunas confundidos com os predadores selvagens do deserto; de volta à forma humanoide, nada liga a fera que cruzou as areias ao fidalgo que janta na corte. O reino da honra declarada age, pela primeira vez, em segredo absoluto — e esse silêncio pesa sobre o velho rei como uma dívida com o próprio deus.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Um cavaleiro da Mão da Alvorada ganhou uma cicatriz em serviço — e cicatrizes atravessam as duas formas: agora qualquer um pode ligar o leão das dunas ao seu rosto. Ele pede aos personagens que encenem sua morte antes que algum espião faça essa ligação.</li><li>Carroças de «mármore para o Obelisco» pesam o triplo do declarado. Um fiscal de caravanas honesto demais começou a fazer perguntas na direção errada.</li><li>O calor da fundição secreta está despertando as múmias das câmaras vizinhas. Os escavadores não podem chamar ajuda sem revelar o que escavam.</li></ul>
+<footer class="fim">Beastheim • Reino de Solária • A Estrada de Ouro</footer>
+</div>
+</body></html>

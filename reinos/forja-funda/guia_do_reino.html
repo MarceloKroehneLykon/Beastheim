@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#8a4418;--accent-dark:#5c2c0e">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Forja-Funda</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Forja-Funda</h1>
+<p class="tagline">A Montanha Acesa</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/grao_senhor_torin_pedra_firme.jpg" alt="Grão-Senhor Torin Pedra-Firme">
+<div class="cap">Grão-Senhor Torin Pedra-Firme — largo como uma bigorna, paciente como a montanha que o coroou.</div></figure>
+<p class="intro">No noroeste vulcânico de Beastheim, bigornas repercutem em galerias de basalto e rios de magma iluminam cidadelas que nunca viram o sol. Forja-Funda despreza a ostentação: aqui, a palavra vale um contrato, o aço vale a palavra, e os artesãos conhecem cada minério pelo peso, pelo cheiro e pela cor do fogo que ele produz.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Urso</td><td>Guerreiro</td><td>Brundor</td><td>Cidadela Pedra-Firme</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Grão-Senhor Torin Pedra-Firme</td><td colspan="2">Uivo-Negro</td><td>Veludo</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Forja-Funda</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes da trégua, os guerreiros e ferreiros de Forja-Funda sustentavam as linhas de frente ao lado de Uivo-Negro — ursos e lobos, escudo e presa, o pacto mais antigo do continente. Enquanto isso, desprezavam abertamente as manipulações de Veludo, cuja seda, diziam, «enferruja mais espadas que a chuva».</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Nos vinte anos de paz, Torin ergueu cidadelas inexpugnáveis e forjou aço de qualidade insuperável, recusando os jogos de luxo e dívidas oferecidos pelos emissários do Duque Cassian Mirel. Mas a paz trouxe um problema novo: um carregamento de minério mágico saiu de Forja-Funda para compradores de Veludo e foi roubado antes da entrega, na fronteira entre os dois reinos — e uma forja experiente não aceita que lhe digam que foi «acidente».</p>
+<h3 class="grupo">O Governante — Grão-Senhor Torin Pedra-Firme</h3>
+<p class="body">Torin Pedra-Firme fala pouco e pesa tudo — inclusive as pessoas. Herdou o martelo do pai na mesma câmara onde hoje recebe emissários, e nunca sentou num trono: despacha de pé, junto à bigorna. Honra o pacto com Fenrir como se fosse liga de aço, trata dívidas como rachaduras — pequenas até o dia em que a parede cai — e guarda, sob sete chaves de bronze, a fúria lenta dos ursos: difícil de acender, impossível de apagar.</p>
+<div class="deity"><span class="dname">Brundor, o Pilar de Granito</span><br>
+<span class="ddom">Resistência, guerra honrada, forja, terra e persistência</span>
+<p class="dquote">“A montanha não corre da tempestade; ela espera o vento cansar. Se o primeiro golpe falhar, bata de novo até a pedra ceder.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_forja-funda.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Cidadela Pedra-Firme</b> — Capital escavada em basalto vivo. Seus portões de ferro pesam o que pesa um navio — e abrem para dentro, porque a montanha não se curva para receber ninguém.</li><li><b>Boca-de-Magma</b> — A fundição-mãe, instalada na garganta de um vulcão domado. O magma é canalizado por eclusas rúnicas; quando a Boca «tosse», o reino inteiro afia as ferramentas.</li><li><b>Veio-Mãe</b> — A grande mina do minério rúnico — o mesmo que sumiu no corredor de Veludo. Os veteranos juram que o veio «canta» para quem trabalha com as mãos limpas.</li><li><b>Cais de Ferro</b> — Único porto do reino, aberto no Mar de Cinzas. Navios de casco reforçado levam aço e trazem grão — e nenhuma seda de Veludo passa da alfândega.</li><li><b>Ponte de Basalto</b> — Vão único de pedra negra sobre o rio de magma. Dizem que Brundor a atravessou no primeiro inverno do mundo — e que ela range quando passa um mentiroso.</li><li><b>Câmara dos Autômatos</b> — Galeria selada onde dormem construtos antigos. Depois que runas de contenção foram adulteradas por sabotadores, Torin dobrou a guarda — e proibiu perguntas.</li><li><b>Salão dos Cem Martelos</b> — Academia das forjas, onde cada mestre deixa seu martelo ao morrer. Há exatamente cem; quando um novo mestre surge, o mais antigo é fundido — e sua história, recontada no fogo.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Forja-Funda</h2></div>
+<p class="body">O povo da montanha mede o tempo em têmperas: um bom machado leva três; um bom guerreiro, trinta. Seus ferreiros-soldados forjam de armadura a berço, e suas guardiãs seguram os portões das cidadelas com escudos-torre da altura de um lobo em pé. Desperdiçar minério é insulto; quebrar um contrato, guerra. Toda criança ganha ao nascer um prego de ferro — e deve devolvê-lo, transformado, antes de ser adulta.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_guerreiro.jpg" alt="Súdito"><figcaption>Guerreiro-Ferreiro dos Cem Martelos — a espada que ele forja hoje defenderá o neto que ele ainda não tem.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_guerreira.jpg" alt="Súdita"><figcaption>Guerreira dos Portões — o escudo-torre não recua; a montanha atrás dele, menos ainda.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Forja-Funda sabem</div>
+<h3>O Berço do Titã</h3>
+<p>Três carregamentos do minério rúnico deixaram o Veio-Mãe no último ano — e só o terceiro, o que o continente inteiro procura, foi realmente roubado. Os dois primeiros «sumiram» por ordem do próprio Torin: desceram em segredo a uma caverna sem nome sob a Ponte de Basalto, o <b>Berço do Titã</b>. Ali, os doze maiores mestres vivos forjam a <b>Alma-da-Montanha</b> — um titã-armadura colossal de aço rúnico, animado não por magia comum, mas por memória: a cada etapa da forja, um dos mestres sacrifica um ano inteiro das próprias lembranças, que passam a viver dentro do núcleo. Martelada a martelada, o titã aprende exatamente aquilo que eles esquecem. Quando a última placa fechar, o titã será o guerreiro perfeito de Brundor — paciente, incansável e leal ao pacto com os lobos até o fim do mundo.</p>
+<p>O transporte é a parte invisível: os lingotes cruzam os passos de montanha no lombo de ursos — mestres em forma animal, indistinguíveis dos ursos-pardos selvagens que todo caçador evita. Nenhuma carroça, nenhum registro, nenhum rosto. Mas o preço é íntimo: cada mestre que verteu memória carrega uma queimadura em forma de runa que atravessa as duas peles — e por isso os doze jamais aparecem juntos, jamais tiram a armadura em público, e contam, em silêncio, quantos anos de si mesmos ainda têm para dar.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>O terceiro lote — o roubado de verdade — era a liga final do núcleo do titã. Torin precisa recuperá-lo antes que o comprador descubra o que realmente tem nas mãos... e antes que os investigadores do tratado sigam a trilha do minério até o Berço.</li><li>Um dos doze mestres verteu memórias demais e esqueceu o rosto da própria filha. Ela contrata os personagens para descobrir que segredo consumiu a mente do pai — sem imaginar que ele aceitou pagar esse preço de livre vontade, e pagaria de novo.</li><li>Caçadores de Veludo abateram um «urso-pardo» nos passos e encontraram, sob o pelo, uma queimadura rúnica. O corpo está a caminho de um taxidermista da corte — e com ele, a prova de que Forja-Funda move algo que não declara.</li></ul>
+<footer class="fim">Beastheim • Reino de Forja-Funda • A Montanha Acesa</footer>
+</div>
+</body></html>

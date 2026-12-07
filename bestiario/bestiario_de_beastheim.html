@@ -4,7 +4,27 @@
 <meta charset="UTF-8">
 <title>Beastheim — Bestiário dos Sete Reinos</title>
 <style>
-  @page { size: A4; margin: 0; }
+  @page {
+    size: A4; margin: 15mm 14mm;
+    @top-left {
+      content: "BEASTHEIM";
+      font: 8pt Georgia, serif; color: #6e1414;
+    }
+    @top-right {
+      content: "BESTIÁRIO DOS SETE REINOS";
+      font: 7pt Georgia, serif; color: #6b5740;
+    }
+    @bottom-center {
+      content: "—  " counter(page) "  —";
+      font: 9pt Georgia, serif; color: #6e1414;
+    }
+  }
+  @page cover {
+    size: A4; margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   :root {
@@ -20,17 +40,29 @@
 
   html, body {
     margin: 0; padding: 0;
-    background: var(--parchment);
+    background: transparent;
     color: var(--ink);
     font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
     font-size: 10.2pt;
     line-height: 1.42;
   }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(74,13,13,.06) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(74,13,13,.08) 100%),
+      var(--parchment);
+  }
 
-  .page-pad { padding: 13mm 14mm; }
+  .page-pad { padding: 15mm 14mm; max-width: 210mm; margin: 0 auto; }
+  @media print {
+    .page-pad { padding: 0; }
+    body::before { display: none; }
+  }
 
   /* ---------- CAPA ---------- */
   .cover {
+    page: cover;
+    max-width: 210mm; margin: 0 auto;
     page-break-after: always;
     height: 297mm;
     overflow: hidden;
@@ -71,7 +103,7 @@
   }
   .rule-ornament span { color: var(--blood); font-size: 11pt; }
   .cover-art { margin: 3mm 0 2mm 0; }
-  .cover-art img { width: 100%; max-height: 108mm; object-fit: cover; display: block; border: 1.2pt solid var(--blood-dark); }
+  .cover-art img { width: auto; max-width: 100%; max-height: 100mm; object-fit: contain; display: block; margin: 0 auto; border: 1.2pt solid var(--blood-dark); }
   .cover-art .cap { text-align: center; font-size: 8.3pt; font-style: italic; color: #6b5740; margin-top: 1.2mm; }
   .cover .intro {
     margin-top: 2.5mm; text-align: justify; font-size: 9.8pt;
@@ -80,6 +112,10 @@
     margin-top: auto; text-align: center; font-variant: small-caps; letter-spacing: .14em;
     color: var(--blood-dark); font-size: 9.5pt; border-top: 1pt solid var(--gold);
     padding-top: 2.5mm;
+  }
+  .catalog-count {
+    text-align: center; color: var(--blood-dark); font-variant: small-caps;
+    letter-spacing: .08em; margin: 3mm 0; font-size: 10pt;
   }
 
   /* ---------- SUMÁRIO ---------- */
@@ -100,6 +136,28 @@
   }
   table.sumario tr:nth-child(even) td { background: var(--parchment-dark); }
   table.sumario td.nd { white-space: nowrap; color: var(--blood); font-weight: bold; }
+  .creature-index { page-break-before: always; page-break-after: always; }
+  .index-intro { margin: 0 0 5mm; color: #5a4632; font-size: 9.5pt; }
+  .index-columns { columns: 2; column-gap: 7mm; column-rule: .6pt solid #b89d6a; }
+  .index-group { break-inside: avoid; margin-bottom: 5mm; }
+  .index-group h3 {
+    margin: 0 0 1.5mm; padding: 1.5mm 2mm;
+    background: var(--blood-dark); color: var(--bone);
+    font-size: 10pt; font-variant: small-caps;
+  }
+  .index-table { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+  .index-table th { color: #6b5740; text-align: left; font-size: 7.8pt; padding: 1mm; }
+  .index-table td { border-bottom: .5pt solid #c9b58e; padding: 1.5mm 1mm; vertical-align: top; }
+  .index-table tr:nth-child(even) { background: var(--parchment-dark); }
+  .index-table a { color: var(--ink); text-decoration: none; }
+  .index-table .index-nd, .index-table .index-page { width: 8mm; text-align: center; white-space: nowrap; }
+  .index-table .index-page { color: var(--blood); font-weight: bold; }
+  .creature { break-inside: avoid; margin-bottom: 5mm; }
+  @media print {
+    .creature { break-after: page; }
+    .creature:last-of-type { break-after: auto; }
+    a { color: inherit; }
+  }
 
   /* ---------- PARTES E SEÇÕES ---------- */
   .part {
@@ -130,17 +188,19 @@
   h3.grupo {
     font-size: 13pt; color: var(--blood-dark); font-variant: small-caps; letter-spacing: .06em;
     margin: 5mm 0 1.5mm 0; border-bottom: 1.2pt solid var(--gold); padding-bottom: .8mm;
+    break-after: avoid;
   }
   p.lore { text-align: justify; margin: 0 0 3mm 0; font-style: italic; color: #4a3a28; }
 
   /* ---------- ILUSTRAÇÕES ---------- */
   figure.plate {
-    margin: 3mm 0 4mm 0; page-break-inside: avoid;
+    margin: 3mm 0 4mm 0; page-break-inside: avoid; page-break-after: avoid;
   }
   figure.plate img {
     width: 100%; display: block;
+    max-height: 96mm; object-fit: contain;
     border: 1.2pt solid var(--blood-dark);
-    box-shadow: 0 0 0 2.5pt var(--parchment), 0 0 0 3.3pt var(--gold);
+    border-bottom: 2pt solid var(--gold);
   }
   figure.plate figcaption {
     text-align: center; font-size: 8.5pt; font-style: italic; color: #6b5740; margin-top: 1.6mm;
@@ -148,40 +208,60 @@
   figure.plate figcaption b {
     font-style: normal; font-variant: small-caps; color: var(--blood-dark); letter-spacing: .05em;
   }
+  figure.realm-scene { break-after: page; }
+  .stat > figure.plate { margin: 0; padding-bottom: 2mm; }
+  .stat > figure.plate img { max-height: 80mm; border: none; border-bottom: 1pt solid var(--gold); }
+  .stat > figure.plate figcaption { padding: 0 3.5mm; }
 
   /* ---------- FICHAS (STAT BLOCKS) ---------- */
   .stat {
     border: 1pt solid var(--blood-dark);
     background: var(--bone);
-    margin: 0 0 4.5mm 0;
+    margin: 0;
     page-break-inside: avoid;
-    box-shadow: 2pt 2pt 0 rgba(74,13,13,.18);
   }
   .stat-head {
     background: linear-gradient(180deg, var(--blood) 0%, var(--blood-dark) 100%);
     color: var(--bone);
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 1.8mm 3mm;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2.5mm 3.5mm;
     border-bottom: 1.2pt solid var(--gold);
   }
-  .stat-head .nome { font-size: 11.5pt; font-weight: bold; font-variant: small-caps; letter-spacing: .04em; }
-  .stat-head .tipo { font-size: 8.3pt; font-style: italic; color: #e8d8b8; margin-left: 2mm; font-variant: normal; font-weight: normal; letter-spacing: 0; }
+  .stat-head .nome { font-size: 12pt; font-weight: bold; font-variant: small-caps; letter-spacing: .02em; }
+  .stat-head .tipo { display: block; font-size: 8.3pt; font-style: italic; color: #e8d8b8; margin-top: 1mm; font-variant: normal; font-weight: normal; letter-spacing: 0; }
   .stat-head .nd {
     font-weight: bold; color: var(--gold-light); white-space: nowrap; font-size: 10.5pt;
     border: 1pt solid var(--gold); padding: .4mm 2mm; border-radius: 1mm; margin-left: 3mm;
   }
-  .stat-body { padding: 2.2mm 3mm 2.5mm 3mm; font-size: 9.4pt; }
-  .linha-combate {
-    background: var(--parchment-dark);
-    border: .8pt solid #b89d6a;
-    padding: 1.4mm 2mm; margin-bottom: 1.8mm;
-    font-size: 9pt;
+  .stat-body { padding: 3mm 3.5mm; font-size: 9.6pt; line-height: 1.45; }
+  .combat-vitals, .combat-saves {
+    width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2mm 0;
+    margin: 0 0 2.5mm; break-inside: avoid;
   }
-  .stat-body p { margin: 0 0 1.4mm 0; text-align: justify; }
+  .combat-vitals td, .combat-saves td {
+    text-align: center; vertical-align: middle; background: var(--parchment-dark);
+    border: .7pt solid #b89d6a; padding: 2mm 1.5mm;
+  }
+  .metric-label { display: block; font-size: 8pt; font-variant: small-caps; color: #5a4632; }
+  .metric-value { display: block; font-size: 16pt; line-height: 1.2; margin-top: 1mm; }
+  .combat-vitals .vital-pv { border-top: 2pt solid var(--blood); color: var(--blood); }
+  .combat-vitals .vital-pm { border-top: 2pt solid #244857; color: #244857; }
+  .combat-vitals .vital-defense { border-top: 2pt solid var(--gold); color: var(--blood-dark); }
+  .combat-vitals .vital-speed { border-top: 2pt solid #6b5740; }
+  .vital-speed .metric-value { font-size: 10pt; line-height: 1.35; }
+  .combat-saves caption {
+    text-align: left; color: var(--blood-dark); font-variant: small-caps;
+    font-size: 9pt; font-weight: bold; padding: 0 2mm 1mm;
+  }
+  .combat-saves td { padding: 1mm; }
+  .combat-saves .metric-value { font-size: 12pt; margin-top: .5mm; }
+  .stat-body p.combat-senses { font-size: 9pt; margin-bottom: 2.5mm; }
+  .stat-body p { margin: 0 0 1.8mm 0; text-align: left; }
   .stat-body p b { color: var(--blood-dark); }
   .stat-body p.tesouro b, .stat-body p.gancho b { color: var(--gold); }
   .stat-body p.gancho {
-    border-top: .8pt dashed var(--gold); padding-top: 1.4mm; margin-top: 2mm; font-style: italic;
+    border-top: .8pt solid var(--gold); padding: 2mm; margin-top: 2mm; font-style: italic;
+    background: var(--parchment-dark);
   }
 
   .duo { display: flex; gap: 4mm; }
@@ -207,17 +287,135 @@
       <div class="cap">O Esqueleto de Crocodilo-de-Fosso emerge das águas mortas — um presságio dos horrores catalogados neste compêndio.</div>
     </div>
     <p class="intro">Vinte anos de trégua entre <b>Solária</b>, <b>Escória</b>, <b>Alvura</b>, <b>Uivo-Negro</b>, <b>Forja-Funda</b>, <b>Veludo</b> e <b>Nocturna</b> silenciaram os grandes exércitos, mas não pacificaram as sombras do continente. Nas fronteiras vigiadas, nos túneis clandestinos, nas dunas esquecidas e nos pântanos afastados, cultos profanos, necromantes oportunistas, corsários e monstros antigos aguardam a primeira fissura nos tratados para mergulhar Beastheim novamente em sangue.</p>
+    <p class="catalog-count">64 ameaças • Sete reinos • Um continente à beira da guerra</p>
     <table class="sumario">
-      <caption>Sumário do Compêndio</caption>
-      <tr><th>Seção / Categoria</th><th>Ameaças Catalogadas</th><th>ND</th></tr>
-      <tr><td><b>Parte I</b> — Ameaças Gerais</td><td>Culto do Sangue Mestiço, Necromantes, Piratas e Criaturas Não Mamíferas</td><td class="nd">ND 1 a 7</td></tr>
-      <tr><td><b>Parte II</b> — Solária &amp; Nocturna</td><td>Múmia do Sol Ardente, Sacerdote das Areias Cegas e Acólito do Véu</td><td class="nd">ND 3 a 6</td></tr>
-      <tr><td><b>Parte III</b> — Escória &amp; Veludo</td><td>Sabotador de Galerias e Nobre Conspirador da Corte</td><td class="nd">ND 2 a 4</td></tr>
-      <tr><td><b>Parte IV</b> — Alvura, Uivo-Negro &amp; Forja-Funda</td><td>Incursor de Uivo-Negro, Desafiante da Alcateia e Autômato de Fundição</td><td class="nd">ND 3 a 5</td></tr>
+      <caption>As Ameaças dos Sete Reinos</caption>
+      <tr><th>Seção / Categoria</th><th>Grupos e Ameaças Principais</th><th>ND</th></tr>
+      <tr><td><b>Parte I</b> — Ameaças Gerais</td><td>Cultos, necromantes, corsários, feras e perigos arcanos</td><td class="nd">ND 2 a 7</td></tr>
+      <tr><td><b>Parte II</b> — Solária &amp; Nocturna</td><td>Guardiões das dunas, cruzados e mestres das sombras</td><td class="nd">ND 3, 5 e 7</td></tr>
+      <tr><td><b>Parte III</b> — Escória &amp; Veludo</td><td>Sabotadores, assassinos e conspiradores da corte</td><td class="nd">ND 3, 5 e 7</td></tr>
+      <tr><td><b>Parte IV</b> — Alvura, Uivo-Negro &amp; Forja-Funda</td><td>Pastores, alcateias, guerreiros e horrores das profundezas</td><td class="nd">ND 3, 5 e 7</td></tr>
     </table>
     <div class="badge">Compêndio de Ameaças • Compatível com Tormenta 20</div>
   </div>
 </div>
+
+<!-- CREATURE_INDEX_START -->
+<section class="creature-index page-pad" id="sumario-criaturas">
+<div class="part-banner"><div class="kicker">Guia de consulta</div>
+<h2>Sumário das Criaturas</h2></div>
+<p class="index-intro">Todas as criaturas, organizadas por categoria e reino. Os números indicam a página do PDF; clique no nome para abrir a ficha.</p>
+<div class="index-columns">
+<div class="index-group">
+<h3>1. Culto do Sangue Mestiço</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-arauto-da-mare-vermelha">Arauto da Maré Vermelha</a></td><td class="index-nd">5</td><td class="index-page">5</td></tr>
+<tr><td><a href="#criatura-cacador-de-pelagens">Caçador de Pelagens</a></td><td class="index-nd">3</td><td class="index-page">6</td></tr>
+<tr><td><a href="#criatura-despertado-pelo-sangue">Despertado pelo Sangue</a></td><td class="index-nd">2</td><td class="index-page">7</td></tr>
+<tr><td><a href="#criatura-sacerdote-do-caldeirao-rubro">Sacerdote do Caldeirão Rubro</a></td><td class="index-nd">4</td><td class="index-page">8</td></tr>
+<tr><td><a href="#criatura-tecelao-de-cicatrizes">Tecelão de Cicatrizes</a></td><td class="index-nd">3</td><td class="index-page">9</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>2. Necromantes e Legiões de Ossos</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-arquiteto-de-carne-e-cinza">Arquiteto de Carne e Cinza</a></td><td class="index-nd">7</td><td class="index-page">10</td></tr>
+<tr><td><a href="#criatura-coletor-de-dividas-mortais">Coletor de Dívidas Mortais</a></td><td class="index-nd">3</td><td class="index-page">11</td></tr>
+<tr><td><a href="#criatura-esqueleto-de-crocodilo-de-fosso">Esqueleto de Crocodilo-de-Fosso</a></td><td class="index-nd">2</td><td class="index-page">12</td></tr>
+<tr><td><a href="#criatura-mestre-das-ossadas-esquecidas">Mestre das Ossadas Esquecidas</a></td><td class="index-nd">5</td><td class="index-page">13</td></tr>
+<tr><td><a href="#criatura-sussurrador-de-tumulos">Sussurrador de Túmulos</a></td><td class="index-nd">5</td><td class="index-page">14</td></tr>
+<tr><td><a href="#criatura-vidente-de-ossos-trincados">Vidente de Ossos Trincados</a></td><td class="index-nd">3</td><td class="index-page">15</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>3. Piratas, Corsários e Foras da Lei Itinerantes</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-arpoador-de-conves">Arpoador de Convés</a></td><td class="index-nd">2</td><td class="index-page">16</td></tr>
+<tr><td><a href="#criatura-capitao-mare-negra">Capitão Maré-Negra</a></td><td class="index-nd">4</td><td class="index-page">17</td></tr>
+<tr><td><a href="#criatura-corsario-renegado">Corsário Renegado</a></td><td class="index-nd">3</td><td class="index-page">18</td></tr>
+<tr><td><a href="#criatura-infiltrador-agente-duplo">Infiltrador / Agente Duplo</a></td><td class="index-nd">5</td><td class="index-page">19</td></tr>
+<tr><td><a href="#criatura-mercenario-de-companhia-livre">Mercenário de Companhia Livre</a></td><td class="index-nd">5</td><td class="index-page">20</td></tr>
+<tr><td><a href="#criatura-navegador-de-rotas-ocultas">Navegador de Rotas Ocultas</a></td><td class="index-nd">3</td><td class="index-page">21</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>4. Criaturas Não Mamíferas e Perigos Naturais</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-basilisco-das-ruinas-antigas">Basilisco das Ruínas Antigas</a></td><td class="index-nd">5</td><td class="index-page">22</td></tr>
+<tr><td><a href="#criatura-construto-ou-automato-antigo">Construto ou Autômato Antigo</a></td><td class="index-nd">5</td><td class="index-page">23</td></tr>
+<tr><td><a href="#criatura-corvo-carniceiro-rapina-das-carcacas">Corvo-Carniceiro / Rapina das Carcaças</a></td><td class="index-nd">3</td><td class="index-page">24</td></tr>
+<tr><td><a href="#criatura-enxame-de-escorpioes-ou-aranhas">Enxame de Escorpiões ou Aranhas</a></td><td class="index-nd">3</td><td class="index-page">25</td></tr>
+<tr><td><a href="#criatura-espirito-da-terra-elemental-local">Espírito da Terra / Elemental Local</a></td><td class="index-nd">7</td><td class="index-page">26</td></tr>
+<tr><td><a href="#criatura-jacare-de-fosso-das-aguas-mortas">Jacaré-de-Fosso das Águas Mortas</a></td><td class="index-nd">3</td><td class="index-page">27</td></tr>
+<tr><td><a href="#criatura-sapo-gigante-do-brejo">Sapo-Gigante do Brejo</a></td><td class="index-nd">2</td><td class="index-page">28</td></tr>
+<tr><td><a href="#criatura-serpente-estranguladora-das-ruinas">Serpente-Estranguladora das Ruínas</a></td><td class="index-nd">3</td><td class="index-page">29</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Solária — A Luz que Queima</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-arauto-do-sol-esquecido-solaria">Arauto do Sol Esquecido — Solária</a></td><td class="index-nd">7</td><td class="index-page">31</td></tr>
+<tr><td><a href="#criatura-escorpiao-das-dunas-vibora-do-deserto">Escorpião-das-Dunas / Víbora do Deserto</a></td><td class="index-nd">3</td><td class="index-page">32</td></tr>
+<tr><td><a href="#criatura-escriba-enfaixado-solaria">Escriba Enfaixado — Solária</a></td><td class="index-nd">3</td><td class="index-page">33</td></tr>
+<tr><td><a href="#criatura-infiltrador-das-sombras-de-nocturna-solaria">Infiltrador das Sombras de Nocturna — Solária</a></td><td class="index-nd">5</td><td class="index-page">34</td></tr>
+<tr><td><a href="#criatura-mumia-do-sol-ardente-solaria">Múmia do Sol Ardente — Solária</a></td><td class="index-nd">5</td><td class="index-page">35</td></tr>
+<tr><td><a href="#criatura-paladino-do-sol-cego-solaria">Paladino do Sol Cego — Solária</a></td><td class="index-nd">7</td><td class="index-page">36</td></tr>
+<tr><td><a href="#criatura-sacerdote-das-areias-cegas-solaria">Sacerdote das Areias Cegas — Solária</a></td><td class="index-nd">3</td><td class="index-page">37</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Nocturna — Sombras Catalogadas</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-acolito-do-veu-nocturna">Acólito do Véu — Nocturna</a></td><td class="index-nd">3</td><td class="index-page">38</td></tr>
+<tr><td><a href="#criatura-cruzado-inquisidor-de-solaria-nocturna">Cruzado / Inquisidor de Solária — Nocturna</a></td><td class="index-nd">5</td><td class="index-page">39</td></tr>
+<tr><td><a href="#criatura-guardiao-de-reliquias-proibidas-nocturna">Guardião de Relíquias Proibidas — Nocturna</a></td><td class="index-nd">5</td><td class="index-page">40</td></tr>
+<tr><td><a href="#criatura-morcego-gigante-nocturna">Morcego-Gigante — Nocturna</a></td><td class="index-nd">3</td><td class="index-page">41</td></tr>
+<tr><td><a href="#criatura-voz-do-eclipse-nocturna">Voz do Eclipse — Nocturna</a></td><td class="index-nd">7</td><td class="index-page">42</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Escória — O Império Sob as Ruas</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-barao-do-mercado-negro-escoria">Barão do Mercado Negro — Escória</a></td><td class="index-nd">7</td><td class="index-page">44</td></tr>
+<tr><td><a href="#criatura-envenenador-alquimista-de-escoria">Envenenador / Alquimista de Escória</a></td><td class="index-nd">5</td><td class="index-page">45</td></tr>
+<tr><td><a href="#criatura-lamina-do-rato-rei-escoria">Lâmina do Rato-Rei — Escória</a></td><td class="index-nd">5</td><td class="index-page">46</td></tr>
+<tr><td><a href="#criatura-rato-gigante-escoria">Rato-Gigante — Escória</a></td><td class="index-nd">3</td><td class="index-page">47</td></tr>
+<tr><td><a href="#criatura-sabotador-de-galerias-escoria">Sabotador de Galerias — Escória</a></td><td class="index-nd">3</td><td class="index-page">48</td></tr>
+<tr><td><a href="#criatura-sicario-das-sombras-de-veludo-escoria">Sicário das Sombras de Veludo — Escória</a></td><td class="index-nd">5</td><td class="index-page">49</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Veludo — Punhais Atrás do Sorriso</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-assassino-dos-tuneis-de-escoria-veludo">Assassino dos Túneis de Escória — Veludo</a></td><td class="index-nd">5</td><td class="index-page">50</td></tr>
+<tr><td><a href="#criatura-duelista-conspirador-da-corte-veludo">Duelista / Conspirador da Corte — Veludo</a></td><td class="index-nd">3</td><td class="index-page">51</td></tr>
+<tr><td><a href="#criatura-encantador-de-saloes-veludo">Encantador de Salões — Veludo</a></td><td class="index-nd">5</td><td class="index-page">52</td></tr>
+<tr><td><a href="#criatura-felino-selvagem-cacador-das-sombras-veludo">Felino Selvagem / Caçador das Sombras — Veludo</a></td><td class="index-nd">3</td><td class="index-page">53</td></tr>
+<tr><td><a href="#criatura-mestre-das-mascaras-veludo">Mestre das Máscaras — Veludo</a></td><td class="index-nd">7</td><td class="index-page">54</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Alvura — O Rebanho e a Névoa</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-batedor-incursor-de-uivo-negro-alvura">Batedor / Incursor de Uivo-Negro — Alvura</a></td><td class="index-nd">3</td><td class="index-page">56</td></tr>
+<tr><td><a href="#criatura-falso-peregrino-profanador-de-santuario-alvura">Falso Peregrino / Profanador de Santuário — Alvura</a></td><td class="index-nd">5</td><td class="index-page">57</td></tr>
+<tr><td><a href="#criatura-lobo-cinzento-selvagem-matilha-feroz-alvura">Lobo-Cinzento Selvagem / Matilha Feroz — Alvura</a></td><td class="index-nd">3</td><td class="index-page">58</td></tr>
+<tr><td><a href="#criatura-lobo-espiritual-da-nevoa-alvura">Lobo-Espiritual da Névoa — Alvura</a></td><td class="index-nd">3</td><td class="index-page">59</td></tr>
+<tr><td><a href="#criatura-o-pastor-silente-alvura">O Pastor Silente — Alvura</a></td><td class="index-nd">7</td><td class="index-page">60</td></tr>
+<tr><td><a href="#criatura-pastor-herege-do-rebanho-cego-alvura">Pastor Herege do Rebanho Cego — Alvura</a></td><td class="index-nd">5</td><td class="index-page">61</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Uivo-Negro — A Trégua que Range nos Dentes</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-barbaro-renegado-do-inverno-uivo-negro">Bárbaro Renegado do Inverno — Uivo-Negro</a></td><td class="index-nd">3</td><td class="index-page">62</td></tr>
+<tr><td><a href="#criatura-desafiante-da-alcateia-uivo-negro">Desafiante da Alcateia — Uivo-Negro</a></td><td class="index-nd">5</td><td class="index-page">63</td></tr>
+<tr><td><a href="#criatura-fanatico-de-sangue-das-fronteiras-uivo-negro">Fanático de Sangue das Fronteiras — Uivo-Negro</a></td><td class="index-nd">3</td><td class="index-page">64</td></tr>
+<tr><td><a href="#criatura-presa-de-gelo-alfa-exilado-uivo-negro">Presa-de-Gelo, Alfa Exilado — Uivo-Negro</a></td><td class="index-nd">7</td><td class="index-page">65</td></tr>
+<tr><td><a href="#criatura-urso-pardo-das-montanhas-predador-artico">Urso-Pardo das Montanhas / Predador Ártico</a></td><td class="index-nd">5</td><td class="index-page">66</td></tr>
+</tbody></table></div>
+<div class="index-group">
+<h3>Forja-Funda — O Que Dorme Sob as Fortalezas</h3>
+<table class="index-table"><thead><tr><th>Criatura</th><th class="index-nd">ND</th><th class="index-page">Pág.</th></tr></thead><tbody>
+<tr><td><a href="#criatura-agente-cortesao-sabotador-de-veludo-forja-funda">Agente Cortesão / Sabotador de Veludo — Forja-Funda</a></td><td class="index-nd">5</td><td class="index-page">67</td></tr>
+<tr><td><a href="#criatura-automato-de-fundicao-desgovernado-forja-funda">Autômato de Fundição Desgovernado — Forja-Funda</a></td><td class="index-nd">5</td><td class="index-page">68</td></tr>
+<tr><td><a href="#criatura-guerreiro-quebra-juramento-forja-funda">Guerreiro Quebra-Juramento — Forja-Funda</a></td><td class="index-nd">3</td><td class="index-page">69</td></tr>
+<tr><td><a href="#criatura-saqueador-de-veios-minerador-renegado">Saqueador de Veios / Minerador Renegado</a></td><td class="index-nd">3</td><td class="index-page">70</td></tr>
+<tr><td><a href="#criatura-verme-da-rocha-anciao-forja-funda">Verme-da-Rocha Ancião — Forja-Funda</a></td><td class="index-nd">7</td><td class="index-page">71</td></tr>
+</tbody></table></div>
+</div></section>
+<!-- CREATURE_INDEX_END -->
 
 <!-- ============================ PARTE I ============================ -->
 <div class="part page-pad">
@@ -226,21 +424,98 @@
     <h2>Ameaças Gerais de Beastheim</h2>
   </div>
 
+  <div class="contexto"><b>Como usar este compêndio:</b> As 64 fichas cobrem toda a lista de Inimigos de Beastheim. Cada reino mantém seu trio principal ND 3/5/7, seguido de ameaças complementares. Nomes separados por “/” ou “ou” são alternativas da mesma ficha. Invasores estrangeiros estão no reino onde atuam; grupos e criaturas convocadas devem ser contabilizados na dificuldade total do encontro.</div>
+
   <h3 class="grupo">1. Culto do Sangue Mestiço</h3>
   <p class="lore">Fanáticos selvagens que rejeitam a separação sagrada dos sete povos criadores. Para o culto, misturar o sangue de diferentes metamorfos — leões, lobos, ursos, ovelhas, ratos, gatos e morcegos — em rituais violentos desperta uma fúria primordial capaz de desafiar os próprios deuses.</p>
 
-  <figure class="plate">
-    <img src="_print/sacerdote_do_caldeirao_rubro.jpg" alt="Ritual do Caldeirão Rubro">
-    <figcaption><b>Ritual do Caldeirão Rubro</b> — sob a lua vermelha, o sacerdote ergue a adaga sobre o braseiro enquanto guerreiros marcados aguardam o sangue misturado.</figcaption>
+  <article class="creature">
+<div class="stat" id="criatura-arauto-da-mare-vermelha">
+<div class="stat-head">
+      <span class="nome">Arauto da Maré Vermelha <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/arauto_da_mare_vermelha.jpg" alt="Arauto da Maré Vermelha">
+    <figcaption><b>Arauto da Maré Vermelha</b> — bandeiras roubadas transformam a praça em palco de uma falsa guerra.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">130</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">28</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +9</p>
+      <p><b>Descrição:</b> Pregador itinerante que carrega bandeiras roubadas dos sete reinos. Fabrica atrocidades e testemunhos falsos para transformar disputas de fronteira em oferendas ao culto.</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 2, Des 2, Con 2, Int 3, Sab 2, Car 5.</p>
+      <p><b>Ataques:</b> Lança do Estandarte +15 (1d8+8 perfuração).</p>
+      <p><b>Incitar Massacre (Movimento, 3 PM):</b> Até três aliados em alcance curto recebem +2 em dano corpo a corpo até o início do próximo turno do arauto. Este bônus não se acumula consigo mesmo.</p>
+      <p><b>Acusação Sangrenta (Padrão, 3 PM):</b> Um inimigo que possa ouvi-lo em alcance curto faz Vontade (CD 19); se falhar, fica confuso por 1 rodada. Uma criatura que passar fica imune a esta habilidade até o fim da cena.</p>
+      <p class="tesouro"><b>Tesouro:</b> Bandeiras adulteradas, T$ 180 e cartas que atribuem crimes do culto a patrulhas reais.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-cacador-de-pelagens">
+<div class="stat-head">
+      <span class="nome">Caçador de Pelagens <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/cacador_de_pelagens.jpg" alt="Caçador de Pelagens">
+    <figcaption><b>Caçador de Pelagens</b> — rastreador do culto que espreita viajantes nas matas de fronteira, capturando metamorfos de reinos opostos para as cerimônias.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">82</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">10</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, escalar 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +9 (faro)</p>
+
+      <p><b>Atributos:</b> For 1, Des 4, Con 2, Int 1, Sab 3, Car 0.</p>
+      <p><b>Ataques:</b> Zarabatana Envenenada +12 (1d4+2 perfuração mais veneno: Fortitude CD 16 ou o alvo fica imóvel por 1 rodada) ou Rede com Pesos +12 (alcance curto; Reflexos CD 16 ou o alvo fica enredado).</p>
+      <p><b>Rastreador de Linhagens:</b> Recebe +5 em Sobrevivência para rastrear metamorfos e identifica o reino de origem de um alvo pelo odor.</p>
+      <p><b>Captura Silenciosa (Padrão, 2 PM):</b> Ataque furtivo (+2d6) contra alvo desprevenido; se o dano reduzir o alvo a menos da metade dos PV, ele deve passar em Fortitude (CD 16) ou fica atordoado por 1 rodada enquanto o caçador o amarra.</p>
+      <p class="tesouro"><b>Tesouro:</b> Rede reforçada, 3 doses de veneno paralisante, mapa de rotas de sequestro e T$ 80.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-despertado-pelo-sangue">
+<div class="stat-head">
+      <span class="nome">Despertado pelo Sangue <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+<figure class="plate">
+    <img src="_print/despertado_pelo_sangue.jpg" alt="Despertado pelo Sangue">
+    <figcaption><b>Despertado pelo Sangue</b> — veias carmesins pulsam sob a pelagem do iniciado que sobreviveu aos rituais profanos.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">68</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">18</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+5</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+2</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +4</p>
+
+      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int –1, Sab 0, Car –1.</p>
+      <p><b>Ataques:</b> Garras Mutantes +11 (1d8+6 corte) ou Mordida Selvagem +11 (1d6+6 perfuração e agarra).</p>
+      <p><b>Frenesi Carmesim (Livre):</b> Quando sofre dano pela primeira vez na cena, ganha +2 em ataques e dano corpo a corpo e redução de dano 3, mas não pode recuar nem usar perícias baseadas em Inteligência ou Carisma.</p>
+      <p class="tesouro"><b>Tesouro:</b> Amuleto de osso entalhado e T$ 35 em moedas mistas saqueadas.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-sacerdote-do-caldeirao-rubro">
+<div class="stat-head">
       <span class="nome">Sacerdote do Caldeirão Rubro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
       <span class="nd">ND 4</span>
     </div>
+<figure class="plate">
+    <img src="_print/sacerdote_do_caldeirao_rubro.jpg" alt="Ritual do Caldeirão Rubro">
+    <figcaption><b>Ritual do Caldeirão Rubro</b> — sob a lua vermelha, o sacerdote ergue a adaga sobre o braseiro enquanto guerreiros marcados aguardam o sangue misturado.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +7 | Percepção +8 | Defesa 21 | Fort +10, Ref +5, Von +11 | PV 115 | PM 28 | Desl. 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">115</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">28</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+5</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+11</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +8</p>
+
       <p><b>Atributos:</b> For 2, Des 1, Con 3, Int 1, Sab 4, Car 3.</p>
       <p><b>Ataques:</b> Adaga Ritualística +13 (1d4+7, 19) ou Toque Profano +14 (3d8+6 trevas e sangramento).</p>
       <p><b>Fervor do Sangue Misturado (Padrão, 3 PM):</b> Derrama sangue ritual no chão em raio de 6m. Aliados do culto na área recebem +2 em testes de ataque e dano e 10 PV temporários até o fim da cena.</p>
@@ -249,46 +524,124 @@
       <p class="gancho"><b>Gancho de Campanha:</b> O culto vem sequestrando viajantes de reinos aliados e rivais perto das estradas comerciais para forjar um “cálice dos sete povos” e incriminar guardas de fronteira pela quebra da paz.</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
-    <img src="_print/despertado_pelo_sangue.jpg" alt="Despertado pelo Sangue">
-    <figcaption><b>Despertado pelo Sangue</b> — veias carmesins pulsam sob a pelagem do iniciado que sobreviveu aos rituais profanos.</figcaption>
-  </figure>
-
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Despertado pelo Sangue <span class="tipo">Humanoide / Metamorfo Médio</span></span>
-      <span class="nd">ND 2</span>
+<article class="creature">
+<div class="stat" id="criatura-tecelao-de-cicatrizes">
+<div class="stat-head">
+      <span class="nome">Tecelão de Cicatrizes <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
     </div>
+<figure class="plate">
+    <img src="_print/tecelao_de_cicatrizes.jpg" alt="Tecelão de Cicatrizes">
+    <figcaption><b>Tecelão de Cicatrizes</b> — costuras de sangue ligam o fanático aos companheiros do culto.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +6 | Percepção +4 | Defesa 18 | Fort +8, Ref +5, Von +2 | PV 68 | Desl. 12m</div>
-      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int –1, Sab 0, Car –1.</p>
-      <p><b>Ataques:</b> Garras Mutantes +11 (1d8+6 corte) ou Mordida Selvagem +11 (1d6+6 perfuração e agarra).</p>
-      <p><b>Frenesi Carmesim (Livre):</b> Quando sofre dano pela primeira vez na cena, ganha +2 em ataques e dano corpo a corpo e redução de dano 3, mas não pode recuar nem usar perícias baseadas em Inteligência ou Carisma.</p>
-      <p class="tesouro"><b>Tesouro:</b> Amuleto de osso entalhado e T$ 35 em moedas mistas saqueadas.</p>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">90</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">16</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+5</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +5 | <b>Percepção:</b> +6</p>
+      <p><b>Descrição:</b> Um fanático cobre a própria pelagem de costuras rituais. Cada cicatriz registra um prisioneiro sacrificado; em combate, ele reabre essas marcas para proteger os companheiros do culto.</p>
+
+      <p><b>Atributos:</b> For 3, Des 1, Con 4, Int 0, Sab 2, Car 2.</p>
+      <p><b>Ataques:</b> Agulha de Osso +12 (1d6+6 perfuração).</p>
+      <p><b>Costura da Dor (Movimento, 2 PM):</b> Sofre 5 de dano que não pode ser reduzido e concede redução de dano 5 a si ou a um aliado em alcance curto até o início de seu próximo turno. Usável uma vez por rodada.</p>
+      <p><b>Exibir as Marcas (Padrão, 2 PM):</b> Inimigos em alcance curto que possam vê-lo fazem Vontade (CD 17); quem falhar fica abalado por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Agulhas cerimoniais, fios de prata (T$ 70) e um registro cifrado de vítimas.</p>
     </div>
   </div>
-
-  <figure class="plate">
-    <img src="_print/cacador_de_pelagens.jpg" alt="Caçador de Pelagens">
-    <figcaption><b>Caçador de Pelagens</b> — rastreador do culto que espreita viajantes nas matas de fronteira, capturando metamorfos de reinos opostos para as cerimônias.</figcaption>
-  </figure>
+</article>
 
   <h3 class="grupo">2. Necromantes e Legiões de Ossos</h3>
   <p class="lore">Conjuradores oportunistas que rondam antigos campos de batalha das guerras anteriores ao tratado de paz. Em vez de erguer apenas soldados caídos, muitos preferem reanimar ossadas de répteis gigantes e feras exóticas para aterrorizar patrulhas.</p>
 
-  <figure class="plate">
-    <img src="_print/mestre_das_ossadas_esquecidas.jpg" alt="Mestre das Ossadas Esquecidas">
-    <figcaption><b>Mestre das Ossadas Esquecidas</b> — pairando sobre o campo de batalha enevoado, o necromante morcego ergue carcaças de bestas antigas.</figcaption>
+  <article class="creature">
+<div class="stat" id="criatura-arquiteto-de-carne-e-cinza">
+<div class="stat-head">
+      <span class="nome">Arquiteto de Carne e Cinza <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/arquiteto_de_carne_e_cinza.jpg" alt="Arquiteto de Carne e Cinza">
+    <figcaption><b>Arquiteto de Carne e Cinza</b> — ossadas e placas de guerra compõem seu próximo engenho de cerco.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">200</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">44</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">25</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+11</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+15</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +11</p>
+      <p><b>Descrição:</b> Um necromante urso monta seus servos como engenhos de cerco: ossos encaixados em placas de armadura, tendões costurados e runas gravadas na cinza dos campos de batalha.</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 3, Des 0, Con 3, Int 6, Sab 3, Car 2.</p>
+      <p><b>Ataques:</b> Martelo de Ossuário +17 (2d6+8 impacto mais 2d6 trevas).</p>
+      <p><b>Reforçar Ossada (Padrão, 4 PM):</b> Um morto-vivo aliado em alcance curto recupera 30 PV e recebe redução de dano 5 até o início do próximo turno do arquiteto.</p>
+      <p><b>Demolição Fúnebre (Padrão, 5 PM):</b> Detona um cadáver ou uma ossada desocupada em alcance curto. Criaturas num raio de 6m sofrem 6d6 de impacto; Reflexos (CD 21) reduz à metade. O material é consumido.</p>
+      <p class="tesouro"><b>Tesouro:</b> Ferramentas rúnicas (T$ 650) e plantas de uma fortaleza construída sobre uma vala comum.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-coletor-de-dividas-mortais">
+<div class="stat-head">
+      <span class="nome">Coletor de Dívidas Mortais <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/coletor_de_dividas_mortais.jpg" alt="Coletor de Dívidas Mortais">
+    <figcaption><b>Coletor de Dívidas Mortais</b> — a carroça funerária segue uma estrada onde a cobrança não termina com a morte.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">78</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +7</p>
+      <p><b>Descrição:</b> Saqueador rato que compra os corpos dos endividados antes de sua morte. Segue exércitos com uma carroça funerária e cobra contratos usando os ossos dos antigos devedores.</p>
+
+      <p><b>Atributos:</b> For 1, Des 3, Con 2, Int 3, Sab 2, Car 2.</p>
+      <p><b>Ataques:</b> Gancho de Cobrador +11 (1d6+5 perfuração mais 1d6 trevas).</p>
+      <p><b>Penhor da Sepultura (Padrão, 2 PM):</b> Um inimigo em alcance curto faz Vontade (CD 17); se falhar, sofre –2 na Defesa até o fim do próximo turno do coletor. O efeito não se acumula.</p>
+      <p><b>Última Parcela (Padrão, 3 PM):</b> Um inimigo em alcance curto sofre 3d6 de trevas; Fortitude (CD 17) reduz à metade. O coletor recupera PV iguais à metade do dano efetivamente causado.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 95 e contratos cuja anulação libertaria famílias inteiras da servidão.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-esqueleto-de-crocodilo-de-fosso">
+<div class="stat-head">
+      <span class="nome">Esqueleto de Crocodilo-de-Fosso <span class="tipo">Morto-Vivo Grande</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+<figure class="plate">
+    <img src="_print/esqueleto_de_crocodilo_de_fosso.jpg" alt="Esqueleto de Crocodilo-de-Fosso">
+    <figcaption><b>Esqueleto de Crocodilo-de-Fosso</b> — as mandíbulas antigas voltam a caçar sob a vontade dos necromantes.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">64</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">4</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">18</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, natação 9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+3</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +5 | <b>Percepção:</b> +3 (visão no escuro)</p>
+
+      <p><b>Atributos:</b> For 4, Des 1, Con —, Int —, Sab 0, Car –3.</p>
+      <p><b>Imunidades:</b> Efeitos mentais, veneno, sono, paralisia, doença e fadiga. Redução de dano 5/impacto.</p>
+      <p><b>Ataques:</b> Mandíbula Óssea +11 (2d6+6 perfuração e agarrar) e Cauda de Ossos +9 (1d8+4 impacto, derruba).</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum (apenas ossos impregnados de energia necromântica).</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-mestre-das-ossadas-esquecidas">
+<div class="stat-head">
       <span class="nome">Mestre das Ossadas Esquecidas <span class="tipo">Humanoide Médio</span></span>
       <span class="nd">ND 5</span>
     </div>
+<figure class="plate">
+    <img src="_print/mestre_das_ossadas_esquecidas.jpg" alt="Mestre das Ossadas Esquecidas">
+    <figcaption><b>Mestre das Ossadas Esquecidas</b> — pairando sobre o campo de batalha enevoado, o necromante morcego ergue carcaças de bestas antigas.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +6 | Percepção +7 | Defesa 20 | Fort +6, Ref +7, Von +13 | PV 120 | PM 42 | Desl. 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">42</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+13</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +7</p>
+
       <p><b>Atributos:</b> For 0, Des 2, Con 2, Int 5, Sab 3, Car 2.</p>
       <p><b>Ataques:</b> Cajado de Fêmur +10 (1d6+2 impacto mais 2d6 trevas).</p>
       <p><b>Erguer Carcaça Bestial (Completa, 4 PM):</b> Reanima uma ossada próxima como um Esqueleto de Crocodilo (ND 2) ou duas tropas de esqueletos comuns (ND 1/2) sob seu comando até o fim da cena.</p>
@@ -296,36 +649,100 @@
       <p class="tesouro"><b>Tesouro:</b> Grimório encadernado em couro escamoso (T$ 300), componente arcano de ônix e mapa de valas comuns antigas.</p>
     </div>
   </div>
+</article>
 
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Esqueleto de Crocodilo-de-Fosso <span class="tipo">Morto-Vivo Grande</span></span>
-      <span class="nd">ND 2</span>
+<article class="creature">
+<div class="stat" id="criatura-sussurrador-de-tumulos">
+<div class="stat-head">
+      <span class="nome">Sussurrador de Túmulos <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
     </div>
+<figure class="plate">
+    <img src="_print/sussurrador_de_tumulos.jpg" alt="Sussurrador de Túmulos">
+    <figcaption><b>Sussurrador de Túmulos</b> — um crânio e seus pequenos sinos levam ordens às sentinelas distantes.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +5 | Percepção +3 (visão no escuro) | Defesa 18 | Fort +7, Ref +4, Von +3 | PV 64 | Desl. 9m, natação 9m</div>
-      <p><b>Atributos:</b> For 4, Des 1, Con —, Int —, Sab 0, Car –3.</p>
-      <p><b>Imunidades:</b> Efeitos mentais, veneno, sono, paralisia, doença e fadiga. Redução de dano 5/impacto.</p>
-      <p><b>Ataques:</b> Mandíbula Óssea +11 (2d6+6 perfuração e agarrar) e Cauda de Ossos +9 (1d8+4 impacto, derruba).</p>
-      <p class="tesouro"><b>Tesouro:</b> Nenhum (apenas ossos impregnados de energia necromântica).</p>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">115</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">32</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +10 (visão no escuro)</p>
+      <p><b>Descrição:</b> Um metamorfo morcego esconde sinos minúsculos em crânios. Seus sussurros atravessam essas peças, permitindo vigiar ruínas enquanto seu corpo permanece numa cripta distante.</p>
+
+      <p><b>Atributos:</b> For 0, Des 3, Con 1, Int 4, Sab 3, Car 2.</p>
+      <p><b>Ataques:</b> Adaga Funerária +12 (1d4+4 perfuração mais 2d6 trevas).</p>
+      <p><b>Ouvido Sepulcral (Completa, 2 PM):</b> Por uma cena, ouve através de um crânio previamente preparado a até 90m. Enquanto usa esse sentido, não percebe sons ao redor do próprio corpo.</p>
+      <p><b>Despertar Sentinela (Completa, 4 PM, 1/cena):</b> Reanima uma ossada próxima como Esqueleto de Crocodilo-de-Fosso, sob seu comando até o fim da cena. Inclua a sentinela no cálculo de dificuldade do encontro.</p>
+      <p><b>Sussurro da Cova (Padrão, 3 PM):</b> Um inimigo em alcance curto sofre 4d6 de trevas; Vontade (CD 19) reduz à metade.</p>
+      <p class="tesouro"><b>Tesouro:</b> Sinos de prata (T$ 140), chaves de criptas e um mapa de postos de vigia necromânticos.</p>
     </div>
   </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-vidente-de-ossos-trincados">
+<div class="stat-head">
+      <span class="nome">Vidente de Ossos Trincados <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/vidente_dos_ossos_trincados.jpg" alt="Vidente de Ossos Trincados">
+    <figcaption><b>Vidente de Ossos Trincados</b> — presságios verdes se erguem dos ossos espalhados diante do adivinho.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">75</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">22</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">18</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+5</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+10</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +4 | <b>Percepção:</b> +8 (visão no escuro)</p>
+
+      <p><b>Atributos:</b> For 0, Des 1, Con 1, Int 3, Sab 4, Car 2.</p>
+      <p><b>Ataques:</b> Cajado de Vértebras +8 (1d6+1 impacto mais 1d6 trevas).</p>
+      <p><b>Presságio Funesto (Padrão, 2 PM):</b> Aponta um crânio trincado para um alvo em alcance médio; Vontade (CD 16) ou o alvo sofre –2 em testes e Defesa por 1d4 rodadas, assombrado por visões da própria morte.</p>
+      <p><b>Ler os Ossos (Completa, 3 PM, 1/cena):</b> Lança ossos de bestas no chão e lê o futuro imediato: ele e seus aliados em alcance curto recebem +3 em Iniciativa (rolada novamente) e não ficam surpreendidos nesta cena.</p>
+      <p><b>Colher o Medo:</b> Sempre que uma criatura falha em um teste de Vontade contra suas habilidades, o vidente recupera 1d6 PV.</p>
+      <p class="tesouro"><b>Tesouro:</b> Sacola de crânios de bestas exóticas (foco necromântico, T$ 95) e presságios anotados em tiras de couro.</p>
+    </div>
+  </div>
+</article>
 
   <h3 class="grupo">3. Piratas, Corsários e Foras da Lei Itinerantes</h3>
   <p class="lore">Com os exércitos reais presos às fronteiras terrestres para vigiar antigos inimigos, corsários e mercenários encontraram liberdade nos mares, rios e canais estreitos. Atacam navios mercantes de Solária, Alvura e Veludo sem erguer bandeira de reino algum.</p>
 
-  <figure class="plate">
-    <img src="_print/capitao_mare_negra.jpg" alt="Abordagem nas Brumas">
-    <figcaption><b>Abordagem nas Brumas</b> — o Capitão Maré-Negra salta de sua embarcação fantasmagórica sobre o convés dourado de um mercante de Veludo.</figcaption>
+  <article class="creature">
+<div class="stat" id="criatura-arpoador-de-conves">
+<div class="stat-head">
+      <span class="nome">Arpoador de Convés <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+<figure class="plate">
+    <img src="_print/arpoador_de_conves.jpg" alt="Arpoador de Convés">
+    <figcaption><b>Arpoador de Convés</b> — correntes e arpões fazem da borda do navio uma armadilha.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">66</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">18</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, natação 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+3</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +5</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int 0, Sab 1, Car 0.</p>
+      <p><b>Ataques:</b> Arpão com Corrente +10 (1d8+6 perfuração; alcance curto) ou Machadinha de Abordagem +10 (1d6+6 corte).</p>
+      <p><b>Fisgar e Arrastar (Padrão):</b> Contra um alvo atingido pelo arpão na rodada anterior, faz teste de Atletismo oposto; se vencer, derruba o alvo ou o arrasta 4,5m em direção à borda, à água ou aos seus aliados.</p>
+      <p class="tesouro"><b>Tesouro:</b> Arpão farpado, 6m de corrente e T$ 45 em moedas misturadas de três reinos.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-capitao-mare-negra">
+<div class="stat-head">
       <span class="nome">Capitão Maré-Negra <span class="tipo">Humanoide / Metamorfo Médio</span></span>
       <span class="nd">ND 4</span>
     </div>
+<figure class="plate">
+    <img src="_print/capitao_mare_negra.jpg" alt="Abordagem nas Brumas">
+    <figcaption><b>Abordagem nas Brumas</b> — o Capitão Maré-Negra salta de sua embarcação fantasmagórica sobre o convés dourado de um mercante de Veludo.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +11 | Percepção +8 | Defesa 22 | Fort +7, Ref +11, Von +6 | PV 108 | PM 16 | Desl. 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">108</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">16</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+6</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +11 | <b>Percepção:</b> +8</p>
+
       <p><b>Atributos:</b> For 2, Des 4, Con 2, Int 2, Sab 1, Car 4.</p>
       <p><b>Ataques:</b> Sabre Certeiro +14 (1d6+8 corte, 18) e Pistola de Pederneira +13 (2d6+4 perfuração, alcance curto).</p>
       <p><b>Comando de Abordagem (Movimento, 2 PM):</b> Até três aliados em alcance curto podem realizar imediatamente um deslocamento de 4,5m e recebem +2 em ataques contra alvos flanqueados.</p>
@@ -333,27 +750,252 @@
       <p class="tesouro"><b>Tesouro:</b> Sabre obra-prima, luneta de latão, cartas náuticas de enseadas secretas e T$ 240 em barras comerciais.</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
+<article class="creature">
+<div class="stat" id="criatura-corsario-renegado">
+<div class="stat-head">
+      <span class="nome">Corsário Renegado <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/corsario_renegado.jpg" alt="Corsário Renegado">
+    <figcaption><b>Corsário Renegado</b> — um sinal de socorro oficial oculta a intenção do desertor.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">85</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, natação 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +7</p>
+      <p><b>Descrição:</b> Desertor de uma guarda costeira que ainda conserva seus códigos de sinalização. Ergue bandeiras de socorro para atrair os navios que antes jurou proteger.</p>
+
+      <p><b>Atributos:</b> For 3, Des 3, Con 2, Int 1, Sab 1, Car 2.</p>
+      <p><b>Ataques:</b> Sabre de Patrulha +12 (1d6+7 corte, 19) ou Besta +11 (1d8+4 perfuração, alcance curto).</p>
+      <p><b>Sinal Falso:</b> Enganação +12 para imitar protocolos navais; a vítima pode perceber a fraude com Percepção ou Conhecimento, em teste oposto.</p>
+      <p><b>Cortar o Velame (Padrão, 2 PM):</b> Faz um ataque de sabre. Se acertar, causa dano normal e reduz o deslocamento do alvo em 3m até o fim do próximo turno do corsário, prendendo-o em cordas. O efeito não se acumula.</p>
+      <p class="tesouro"><b>Tesouro:</b> Bandeiras oficiais roubadas, T$ 100 e códigos costeiros ainda em uso.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-infiltrador-agente-duplo">
+<div class="stat-head">
+      <span class="nome">Infiltrador / Agente Duplo <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/infliltrador_agente_duplo.jpg" alt="Infiltrador / Agente Duplo">
+    <figcaption><b>Infiltrador / Agente Duplo</b> — duas portas, dois contatos e duas versões incompatíveis da verdade.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">115</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">22</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+12</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+10</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +11 | <b>Percepção:</b> +10</p>
+      <p><b>Descrição:</b> Espião itinerante que vende informações a duas cortes e lealdade a nenhuma. Carrega ordens contraditórias para que qualquer descoberta pareça uma conspiração do reino errado.</p>
+
+      <p><b>Atributos:</b> For 1, Des 4, Con 1, Int 4, Sab 2, Car 3.</p>
+      <p><b>Ataques:</b> Estilete +14 (1d4+6 perfuração, 19).</p>
+      <p><b>Identidade Preparada:</b> Enganação +15 para disfarces e documentos falsos; Intuição em teste oposto pode revelar inconsistências.</p>
+      <p><b>Ataque Furtivo:</b> Causa +3d6 de dano contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Cegar Testemunha (Padrão, 3 PM):</b> Lança pó alquímico contra uma criatura a até 3m; Reflexos (CD 19) ou fica cega por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 160, sinetes falsos e duas versões incompatíveis do mesmo relatório.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-mercenario-de-companhia-livre">
+<div class="stat-head">
+      <span class="nome">Mercenário de Companhia Livre <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/mercenario_de_campanha_livre.jpg" alt="Mercenário de Companhia Livre / Caçador de Recompensa">
+    <figcaption><b>Mercenário de Companhia Livre</b> — a alabarda de captura vale tanto quanto os contratos que carrega.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">150</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">24</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+11</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+9</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +9</p>
+      <p><b>Descrição:</b> Também chamado Caçador de Recompensa, este veterano trabalha sem brasão. Prefere capturar alvos vivos: um prisioneiro vale a recompensa, o resgate e os segredos que carrega.</p>
+
+      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int 2, Sab 2, Car 1.</p>
+      <p><b>Ataques:</b> Alabarda de Captura +15 (1d10+9 corte).</p>
+      <p><b>Contrato Vivo:</b> Pode escolher causar dano não letal com a alabarda sem penalidade no ataque.</p>
+      <p><b>Derrubar e Algemar (Padrão, 3 PM):</b> Faz um ataque de alabarda; se acertar, causa dano normal e tenta derrubar com bônus +15 contra a resistência da vítima à manobra.</p>
+      <p><b>Estudar a Presa (Movimento, 2 PM):</b> Recebe +2 nos ataques contra um alvo visível até o fim de seu turno.</p>
+      <p class="tesouro"><b>Tesouro:</b> Algemas, T$ 220 e mandados que podem ser legítimos ou comprados.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-navegador-de-rotas-ocultas">
+<div class="stat-head">
+      <span class="nome">Navegador de Rotas Ocultas <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
     <img src="_print/navegador_de_rotas_ocultas.jpg" alt="Navegador de Rotas Ocultas">
     <figcaption><b>Navegador de Rotas Ocultas</b> — guiando a tripulação por recifes e enseadas onde nenhuma patrulha real ousa entrar.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">76</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+5</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+6</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +9 (visão na penumbra)</p>
+
+      <p><b>Atributos:</b> For 1, Des 4, Con 1, Int 3, Sab 2, Car 2.</p>
+      <p><b>Ataques:</b> Cimitarra +12 (1d6+5 corte, 18) ou Besta Leve +12 (1d8+4 perfuração).</p>
+      <p><b>Leitura das Marés:</b> O navegador e aliados em alcance curto ignoram penalidades de terreno difícil em conveses, recifes, margens e passarelas.</p>
+      <p><b>Rota de Fuga (Reação, 2 PM):</b> Quando um aliado em alcance curto é atingido por um ataque, o navegador e esse aliado podem se mover 3m sem provocar ataques de oportunidade.</p>
+      <p class="tesouro"><b>Tesouro:</b> Astrolábio de latão (T$ 150) e cartas náuticas cifradas de enseadas secretas.</p>
+    </div>
+  </div>
+</article>
 
   <h3 class="grupo">4. Criaturas Não Mamíferas e Perigos Naturais</h3>
   <p class="lore">Em Beastheim, toda civilização inteligente possui traços mamíferos; por isso, grandes répteis, anfíbios venenosos, aves carniceiras e construtos antigos causam profunda estranheza e repulsa instintiva aos habitantes dos sete reinos.</p>
 
-  <figure class="plate">
-    <img src="_print/jacare_de_fosso_das_aguas_mortas.jpg" alt="Jacaré-de-Fosso das Águas Mortas">
-    <figcaption><b>Jacaré-de-Fosso das Águas Mortas</b> — meio submerso sob as ruínas, o predador aguarda em absoluta imobilidade.</figcaption>
+  <article class="creature">
+<div class="stat" id="criatura-basilisco-das-ruinas-antigas">
+<div class="stat-head">
+      <span class="nome">Basilisco das Ruínas Antigas <span class="tipo">Monstro Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/basilisco_das_ruinas_antigas.jpg" alt="Basilisco das Ruínas Antigas">
+    <figcaption><b>Basilisco das Ruínas Antigas</b> — entre estátuas de viajantes petrificados, o olhar pálido do réptil coroado varre o pátio do templo.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">145</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">23</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+12</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+6</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +9 (visão no escuro)</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 4, Des 2, Con 4, Int –3, Sab 2, Car 0.</p>
+      <p><b>Ataques:</b> Mordida Tóxica +15 (1d10+7 perfuração mais 2d6 veneno).</p>
+      <p><b>Olhar Petrificante (Padrão):</b> Uma criatura em alcance curto deve passar em Fortitude (CD 19) ou fica lenta; se já estiver lenta e falhar novamente, fica petrificada até receber magia dissipadora ou bálsamo especial.</p>
+      <p class="tesouro"><b>Tesouro:</b> Glândulas de petrificação (T$ 350 para alquimistas) e moedas antigas no ninho.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-construto-ou-automato-antigo">
+<div class="stat-head">
+      <span class="nome">Construto ou Autômato Antigo <span class="tipo">Construto Grande</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/automato_antigo.jpg" alt="Construto ou Autômato Antigo">
+    <figcaption><b>Construto ou Autômato Antigo</b> — runas de passagem ainda brilham na sentinela de pedra e bronze.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">160</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">10</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">24</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+12</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +3 | <b>Percepção:</b> +8 (visão no escuro)</p>
+      <p><b>Descrição:</b> Sentinela de pedra e bronze, encontrada em ruínas de qualquer reino. Diferente do autômato de fundição de Forja-Funda, obedece a juramentos de passagem gravados em uma língua esquecida.</p>
+
+      <p><b>Atributos:</b> For 6, Des 0, Con —, Int —, Sab 2, Car –4.</p>
+      <p><b>Resistências:</b> Redução de dano 5; imunidade a veneno, doença, sangramento, fadiga e efeitos mentais.</p>
+      <p><b>Ataques:</b> Punho de Bronze +16 (2d8+9 impacto).</p>
+      <p><b>Interditar Passagem (Padrão, recarga 1d4 rodadas):</b> Runas atingem criaturas num cone de 6m, causando 4d6 de essência. Reflexos (CD 19) reduz à metade; quem falhar também fica lento por 1 rodada.</p>
+      <p><b>Senha Ancestral:</b> Decifrar sua inscrição com Conhecimento ou Misticismo (CD 22), como ação completa adjacente, revela a senha. Pronunciá-la como ação padrão o torna inativo por 1 minuto, salvo se for atacado.</p>
+      <p class="tesouro"><b>Tesouro:</b> Núcleo de bronze rúnico (T$ 400) e uma inscrição sobre os fundadores das ruínas.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-corvo-carniceiro-rapina-das-carcacas">
+<div class="stat-head">
+      <span class="nome">Corvo-Carniceiro / Rapina das Carcaças <span class="tipo">Animal Pequeno</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/corvo_carniceiro.jpg" alt="Corvo-Carniceiro / Rapina das Carcaças">
+    <figcaption><b>Corvo-Carniceiro</b> — a ave vigia a estrada onde os suprimentos já não chegam.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">65</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">4</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">3m, voo 18m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+5</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +10 (visão na penumbra)</p>
+      <p><b>Descrição:</b> Ave de bico serrilhado que acompanha caravanas famintas e batalhas. Também chamada Rapina das Carcaças, ataca animais feridos antes de disputar os cadáveres com seus semelhantes.</p>
+
+      <p><b>Atributos:</b> For 1, Des 5, Con 1, Int –4, Sab 3, Car –3.</p>
+      <p><b>Ataques:</b> Bico e Garras +12 (2d6+4 perfuração).</p>
+      <p><b>Mergulho Carniceiro (Padrão):</b> Se tiver voado pelo menos 6m em direção ao alvo nesta rodada, seu ataque causa +1d6 de dano. Não se aplica se iniciar o turno adjacente ao alvo.</p>
+      <p><b>Farejar Agonia:</b> Recebe +2 nos ataques contra criaturas com metade dos PV máximos ou menos.</p>
+      <p class="tesouro"><b>Tesouro:</b> Anéis e fivelas roubados dos mortos, no valor de T$ 45.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-enxame-de-escorpioes-ou-aranhas">
+<div class="stat-head">
+      <span class="nome">Enxame de Escorpiões ou Aranhas <span class="tipo">Animal / Enxame Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/enxame_de_aranhas.jpg" alt="Enxame de Escorpiões ou Aranhas — variante de aranhas">
+    <figcaption><b>Enxame de Escorpiões ou Aranhas</b> — a variante de aranhas ocupa uma galeria tomada por teias.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">80</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">4</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m, escalar 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+3</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +5</p>
+      <p><b>Descrição:</b> Centenas de pequenos predadores saem de frestas, sarcófagos e caixas de carga. Escorpiões ocupam ruínas secas; aranhas dominam porões e galerias úmidas. Use a mesma ficha para ambos.</p>
+
+      <p><b>Atributos:</b> For –3, Des 4, Con 2, Int –4, Sab 1, Car –4.</p>
+      <p><b>Enxame:</b> Pode ocupar espaços de outras criaturas. Recebe metade do dano de armas e dano dobrado de efeitos de área. É imune a manobras de agarrar e derrubar.</p>
+      <p><b>Ataques:</b> Ataque do Enxame — no fim de seu turno, causa 2d6 de perfuração a cada criatura em seu espaço, sem teste de ataque. A vítima faz Fortitude (CD 17); se falhar, sofre mais 1d6 de veneno.</p>
+      <p><b>Dispersar:</b> Quando reduzido a 0 PV, seus sobreviventes fogem pelas frestas; não podem recompor o enxame nesta cena.</p>
+      <p class="tesouro"><b>Tesouro:</b> Veneno coletável (T$ 60) após a dispersão.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-espirito-da-terra-elemental-local">
+<div class="stat-head">
+      <span class="nome">Espírito da Terra / Elemental Local <span class="tipo">Espírito Grande</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/elemental_da_terra.jpg" alt="Espírito da Terra / Elemental Local">
+    <figcaption><b>Espírito da Terra</b> — a paisagem violada ganha corpo diante de seu antigo santuário.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">240</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">28</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">27</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+15</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+13</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +5 | <b>Percepção:</b> +12 (sentido sísmico 18m)</p>
+      <p><b>Descrição:</b> A paisagem ganha corpo quando um santuário natural é violado. Esta ficha representa uma manifestação de pedra; areia, névoa ou tempestade podem revestir a mesma forma sem alterar suas regras.</p>
+
+      <p><b>Atributos:</b> For 6, Des 0, Con 5, Int 1, Sab 5, Car 2.</p>
+      <p><b>Resistências:</b> Redução de dano 5; imunidade a veneno e doença.</p>
+      <p><b>Ataques:</b> Punho da Paisagem +19 (2d10+10 impacto).</p>
+      <p><b>Solo Revolto (Padrão, recarga 1d4 rodadas):</b> Criaturas em contato com o solo num raio de 6m sofrem 6d6 de impacto; Reflexos (CD 21) reduz à metade e evita ficarem caídas. A área é terreno difícil até o início do próximo turno do espírito.</p>
+      <p><b>Apaziguar o Lugar:</b> Ao reparar a profanação que o despertou, os personagens podem encerrá-lo sem combate. O mestre deve apresentar sinais concretos da causa, como uma nascente bloqueada ou um marco sagrado quebrado.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum saque; apaziguado, revela um veio mineral ou uma passagem segura pelo local.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-jacare-de-fosso-das-aguas-mortas">
+<div class="stat-head">
       <span class="nome">Jacaré-de-Fosso das Águas Mortas <span class="tipo">Animal Grande</span></span>
       <span class="nd">ND 3</span>
     </div>
+<figure class="plate">
+    <img src="_print/jacare_de_fosso_das_aguas_mortas.jpg" alt="Jacaré-de-Fosso das Águas Mortas">
+    <figcaption><b>Jacaré-de-Fosso das Águas Mortas</b> — meio submerso sob as ruínas, o predador aguarda em absoluta imobilidade.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +6 | Percepção +7 (penumbra) | Defesa 20 | Fort +10, Ref +6, Von +3 | PV 95 | Desl. 6m, natação 12m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">95</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m, natação 12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+3</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +7 (penumbra)</p>
+
       <p><b>Atributos:</b> For 5, Des 1, Con 4, Int –4, Sab 1, Car –3.</p>
       <p><b>Emboscada Submersa:</b> Recebe +8 em Furtividade quando parcialmente submerso em água turva ou lama.</p>
       <p><b>Ataques:</b> Mordida Esmagadora +13 (2d8+7 perfuração e agarrar).</p>
@@ -361,44 +1003,55 @@
       <p class="tesouro"><b>Tesouro:</b> Couro escamado resistente (vale T$ 90 para armeiros).</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
-    <img src="_print/basilisco_das_ruinas_antigas.jpg" alt="Basilisco das Ruínas Antigas">
-    <figcaption><b>Basilisco das Ruínas Antigas</b> — entre estátuas de viajantes petrificados, o olhar pálido do réptil coroado varre o pátio do templo.</figcaption>
-  </figure>
-
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Basilisco das Ruínas Antigas <span class="tipo">Monstro Médio</span></span>
-      <span class="nd">ND 5</span>
-    </div>
-    <div class="stat-body">
-      <div class="linha-combate">Iniciativa +7 | Percepção +9 (visão no escuro) | Defesa 23 | Fort +12, Ref +7, Von +6 | PV 145 | Desl. 9m</div>
-      <p><b>Atributos:</b> For 4, Des 2, Con 4, Int –3, Sab 2, Car 0.</p>
-      <p><b>Ataques:</b> Mordida Tóxica +15 (1d10+7 perfuração mais 2d6 veneno).</p>
-      <p><b>Olhar Petrificante (Padrão):</b> Uma criatura em alcance curto deve passar em Fortitude (CD 19) ou fica lenta; se já estiver lenta e falhar novamente, fica petrificada até receber magia dissipadora ou bálsamo especial.</p>
-      <p class="tesouro"><b>Tesouro:</b> Glândulas de petrificação (T$ 350 para alquimistas) e moedas antigas no ninho.</p>
-    </div>
-  </div>
-
-  <figure class="plate">
-    <img src="_print/sapo_gigante_do_brejo.jpg" alt="Sapo-Gigante do Brejo">
-    <figcaption><b>Sapo-Gigante do Brejo</b> — do tamanho de uma carroça, dispara a língua pegajosa contra tudo o que se aproxima do tronco afundado.</figcaption>
-  </figure>
-
-  <div class="stat">
-    <div class="stat-head">
+<article class="creature">
+<div class="stat" id="criatura-sapo-gigante-do-brejo">
+<div class="stat-head">
       <span class="nome">Sapo-Gigante do Brejo <span class="tipo">Animal Grande</span></span>
       <span class="nd">ND 2</span>
     </div>
+<figure class="plate">
+    <img src="_print/sapo_gigante_do_brejo.jpg" alt="Sapo-Gigante do Brejo">
+    <figcaption><b>Sapo-Gigante do Brejo</b> — do tamanho de uma carroça, dispara a língua pegajosa contra tudo o que se aproxima do tronco afundado.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +7 | Percepção +5 | Defesa 17 | Fort +8, Ref +7, Von +2 | PV 62 | Desl. 9m, natação 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">62</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">4</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">17</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, natação 9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+2</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +5</p>
+
       <p><b>Atributos:</b> For 3, Des 3, Con 3, Int –4, Sab 1, Car –3.</p>
       <p><b>Ataques:</b> Língua Pegajosa +10 (alcance 4,5m; puxa o alvo 4,5m e agarra) e Mordida +10 (1d10+4 impacto).</p>
       <p><b>Secreção Entorpecente:</b> Criaturas que iniciam o turno agarradas pelo sapo devem passar em Fortitude (CD 15) ou ficam enjoadas por 1 rodada.</p>
       <p class="tesouro"><b>Tesouro:</b> Nenhum.</p>
     </div>
   </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-serpente-estranguladora-das-ruinas">
+<div class="stat-head">
+      <span class="nome">Serpente-Estranguladora das Ruínas <span class="tipo">Animal Grande</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/serpente_estranguladora_das_ruinas.jpg" alt="Serpente-Estranguladora das Ruínas">
+    <figcaption><b>Serpente-Estranguladora das Ruínas</b> — entre pilares e raízes, o predador espera a luz da próxima lanterna.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">90</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, escalar 9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +7 (faro)</p>
+      <p><b>Descrição:</b> Suas escamas imitam raízes e pedra úmida. Enrola-se nos pilares de templos abandonados, aguardando que a luz de uma lanterna revele o calor de uma presa.</p>
+
+      <p><b>Atributos:</b> For 5, Des 3, Con 3, Int –4, Sab 2, Car –3.</p>
+      <p><b>Ataques:</b> Mordida +12 (1d8+6 perfuração).</p>
+      <p><b>Enroscar (Livre, 1/rodada):</b> Após acertar a mordida, tenta agarrar a vítima com bônus +14 contra sua resistência à manobra.</p>
+      <p><b>Constrição (Padrão):</b> Causa 2d8+6 de impacto a uma criatura que esteja agarrando. Não pode usar a mordida contra outro alvo enquanto mantém a constrição.</p>
+      <p class="tesouro"><b>Tesouro:</b> Pele camuflada (T$ 80) e objetos deixados pelas vítimas no ninho.</p>
+    </div>
+  </div>
+</article>
 </div>
 
 <!-- ============================ PARTE II ============================ -->
@@ -410,18 +1063,129 @@
 
   <div class="contexto"><b>Contexto Político:</b> Solária (Leões, Rei Aurélio Valen, aliado de Alvura) vigia constantemente as fronteiras sombrias de Nocturna (Morcegos, Arconte Malakor, aliado de Escória). Sob as dunas douradas de Solária jazem templos anteriores ao tratado atual, enquanto as torres de Nocturna guardam magias proibidas.</div>
 
-  <figure class="plate">
-    <img src="_print/mumia_do_sol_ardente.jpg" alt="Guardião das Dunas de Solária">
-    <figcaption><b>Guardião das Dunas de Solária</b> — envolta em faixas ressequidas e ouro solar desgastado, a múmia ergue o khopesh em meio à tempestade de areia.</figcaption>
-  </figure>
+  <h3 class="grupo">Solária — A Luz que Queima</h3>
+  <p class="lore">Nem toda ameaça de Solária vem das sombras rivais. Sob as dunas dormem mortos que serviram a reis anteriores ao tratado, e nos claustros da fé solar fermenta um fanatismo que considera a própria paz uma heresia.</p>
 
-  <div class="stat">
-    <div class="stat-head">
+  <p class="lore">Ameaças complementares de Solária: habitantes das dunas, guardiões esquecidos e infiltradores do reino rival. O trio principal ND 3/5/7 está incluído nesta seção.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-arauto-do-sol-esquecido-solaria">
+<div class="stat-head">
+      <span class="nome">Arauto do Sol Esquecido — Solária <span class="tipo">Espírito Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/arauto_do_sol_esquecido.jpg" alt="Arauto do Sol Esquecido — Solária">
+    <figcaption><b>Arauto do Sol Esquecido</b> — areia e brasas proclamam uma fé anterior à coroa.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">210</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">40</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">26</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+12</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+15</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +12</p>
+      <p><b>Descrição:</b> Uma silhueta leonina de areia e brasas prega os mandamentos de uma fé solar anterior à coroa atual. Considera as cidades modernas usurpadoras dos antigos templos.</p>
+
+      <p><b>Atributos:</b> For 3, Des 2, Con 3, Int 3, Sab 5, Car 5.</p>
+      <p><b>Resistências:</b> Imunidade a fogo; vulnerabilidade a frio (+50% de dano).</p>
+      <p><b>Ataques:</b> Cetro do Meio-Dia +18 (1d8+8 impacto mais 2d8 fogo).</p>
+      <p><b>Proclamação da Seca (Padrão, 5 PM):</b> Criaturas num cone de 6m sofrem 6d6 de fogo; Fortitude (CD 21) reduz à metade. Quem falhar fica fatigado até receber cura mágica ou descansar por uma cena com água disponível.</p>
+      <p><b>Sol Sem Misericórdia (Movimento, 3 PM):</b> Até o início do próximo turno do arauto, inimigos a até 3m recebem apenas metade dos PV concedidos por efeitos de cura. Não se acumula consigo mesmo.</p>
+      <p class="tesouro"><b>Tesouro:</b> Um disco de ouro antigo (T$ 750), exposto quando seu corpo se desfaz.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-escorpiao-das-dunas-vibora-do-deserto">
+<div class="stat-head">
+      <span class="nome">Escorpião-das-Dunas / Víbora do Deserto <span class="tipo">Animal Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/escorpião_das_dunas.jpg" alt="Escorpião-das-Dunas / Víbora do Deserto">
+    <figcaption><b>Escorpião-das-Dunas / Víbora do Deserto</b> — dois predadores dividem a areia junto às ruínas caravaneiras.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">75</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+3</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +6</p>
+      <p><b>Descrição:</b> Predadores de ruínas e rotas caravaneiras, escondidos sob a areia fria da madrugada. Use a ficha para um escorpião de carapaça dourada ou uma víbora de escamas cor de cobre.</p>
+
+      <p><b>Atributos:</b> For 2, Des 4, Con 3, Int –4, Sab 1, Car –3.</p>
+      <p><b>Ataques:</b> Ferrão ou Presas +12 (1d8+5 perfuração mais veneno).</p>
+      <p><b>Veneno das Dunas:</b> Uma criatura atingida faz Fortitude (CD 17); se falhar, sofre 2d6 de veneno e fica fraca por 1 rodada. Doses sucessivas não acumulam a condição.</p>
+      <p><b>Areia Camuflada:</b> Furtividade +12 quando imóvel em dunas ou escombros arenosos.</p>
+      <p class="tesouro"><b>Tesouro:</b> Glândula de veneno (T$ 75) e restos de equipamento ao redor da toca.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-escriba-enfaixado-solaria">
+<div class="stat-head">
+      <span class="nome">Escriba Enfaixado — Solária <span class="tipo">Morto-Vivo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/escriba_enfaixado.jpg" alt="Escriba Enfaixado — Solária">
+    <figcaption><b>Escriba Enfaixado</b> — leis de reis sepultados aguardam a próxima assinatura.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">80</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+10</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +4 | <b>Percepção:</b> +8 (visão no escuro)</p>
+      <p><b>Descrição:</b> Um antigo funcionário leonino guarda leis sepultadas com seus reis. Suas faixas são cobertas por decretos que reescreve com tinta seca e o sangue dos invasores.</p>
+
+      <p><b>Atributos:</b> For 1, Des 0, Con —, Int 4, Sab 3, Car 2.</p>
+      <p><b>Imunidades:</b> Veneno, doença, fadiga e efeitos mentais.</p>
+      <p><b>Ataques:</b> Estilete de Escriba +10 (1d6+3 perfuração mais 1d6 trevas).</p>
+      <p><b>Decreto de Imobilidade (Padrão, 2 PM):</b> Um inimigo em alcance curto faz Vontade (CD 17); se falhar, fica imóvel até o fim do próximo turno do escriba. Uma vítima que passar fica imune até o fim da cena.</p>
+      <p><b>Documento Vivo:</b> Pode negociar passagem em troca de uma informação histórica verificável; juramentos falsos despertam sua hostilidade.</p>
+      <p class="tesouro"><b>Tesouro:</b> Tabuletas antigas e um tinteiro de ouro (T$ 120).</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-infiltrador-das-sombras-de-nocturna-solaria">
+<div class="stat-head">
+      <span class="nome">Infiltrador das Sombras de Nocturna — Solária <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/inflitrador_das_sombras.jpg" alt="Infiltrador das Sombras de Nocturna — Solária">
+    <figcaption><b>Infiltrador das Sombras de Nocturna</b> — um manto de peregrino oculta asas entre os arcos solares.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">26</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+11</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +11 | <b>Percepção:</b> +11 (percepção às cegas 9m)</p>
+      <p><b>Descrição:</b> Um espião morcego atravessa as fronteiras de Solária sob mantos de peregrino. É catalogado aqui pelo local de atuação, não pela origem: serve a uma facção clandestina de Nocturna.</p>
+
+      <p><b>Atributos:</b> For 0, Des 4, Con 1, Int 4, Sab 2, Car 3.</p>
+      <p><b>Ataques:</b> Adaga de Obsidiana +14 (1d4+6 perfuração mais 2d6 frio).</p>
+      <p><b>Travessia da Sombra (Movimento, 3 PM):</b> Teleporta-se entre dois pontos em penumbra ou escuridão que possa perceber a até 9m.</p>
+      <p><b>Véu de Peregrino:</b> Enganação +14 para ocultar sua identidade; uma inspeção próxima permite Intuição em teste oposto.</p>
+      <p><b>Apagar Vigília (Padrão, 3 PM):</b> Um inimigo em alcance curto faz Vontade (CD 19); se falhar, fica pasmo por 1 rodada. Dano encerra o efeito e uma resistência bem-sucedida concede imunidade até o fim da cena.</p>
+      <p class="tesouro"><b>Tesouro:</b> Documentos falsos, T$ 170 e uma relação de postos solares vulneráveis.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-mumia-do-sol-ardente-solaria">
+<div class="stat-head">
       <span class="nome">Múmia do Sol Ardente — Solária <span class="tipo">Morto-Vivo Médio</span></span>
       <span class="nd">ND 5</span>
     </div>
+<figure class="plate">
+    <img src="_print/mumia_do_sol_ardente.jpg" alt="Guardião das Dunas de Solária">
+    <figcaption><b>Guardião das Dunas de Solária</b> — envolta em faixas ressequidas e ouro solar desgastado, a múmia ergue o khopesh em meio à tempestade de areia.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +5 | Percepção +8 (visão no escuro) | Defesa 24 | Fort +11, Ref +5, Von +11 | PV 150 | Desl. 6m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">150</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">20</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">24</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+11</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+5</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+11</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +5 | <b>Percepção:</b> +8 (visão no escuro)</p>
+
       <p><b>Atributos:</b> For 5, Des 0, Con —, Int 1, Sab 3, Car 3.</p>
       <p><b>Resistências e Fraquezas:</b> Redução de dano 5; imunidade a efeitos mentais, veneno e cansaço; vulnerabilidade a fogo (+50% de dano).</p>
       <p><b>Ataques:</b> Khopesh Solar +16 (1d8+9 corte mais 1d8 fogo e Maldição das Areias).</p>
@@ -431,31 +1195,190 @@
       <p class="gancho"><b>Gancho de Campanha:</b> Escavações ordenadas por nobres de Solária perto da fronteira despertaram câmaras seladas que revelam um pacto esquecido entre os antigos reis solares e os primeiros arcontes de Nocturna.</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
+<article class="creature">
+<div class="stat" id="criatura-paladino-do-sol-cego-solaria">
+<div class="stat-head">
+      <span class="nome">Paladino do Sol Cego — Solária <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/paladino_do_sol_cego.jpg" alt="Paladino do Sol Cego — Solária">
+    <figcaption><b>Paladino do Sol Cego</b> — a venda ritual não apaga o fogo de seu julgamento.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">230</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">36</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">28</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+14</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+14</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +12</p>
+
+      <p><b>Atributos:</b> For 5, Des 1, Con 4, Int 1, Sab 3, Car 5.</p>
+      <p><b>Ataques:</b> Montante do Alvorecer +19 (2d6+12 corte mais 1d8 fogo, 19).</p>
+      <p><b>Julgamento do Sol Cego (Padrão, 4 PM):</b> Declara um alvo como herege. Até o fim da cena, seus ataques contra esse alvo causam +2d8 de fogo, e o alvo não pode ficar invisível nem se beneficiar de camuflagem (a luz do julgamento o persegue).</p>
+      <p><b>Aura de Fervor (Livre, 2 PM):</b> Até o início de seu próximo turno, aliados em alcance curto recebem +2 em testes de ataque e inimigos na área devem passar em Vontade (CD 21) ou ficam abalados.</p>
+      <p><b>Luz que Cega (Reação, 3 PM):</b> Quando atingido por um ataque corpo a corpo, sua armadura irrompe em clarão: o agressor faz Fortitude (CD 21) ou fica cego por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Montante abençoado de bronze dourado (T$ 900), armadura solar ornamentada e o selo rachado de uma ordem que o rei já dissolveu.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Herói condecorado da última guerra, o paladino considera os vinte anos de paz uma traição à luz. Ele purifica com fogo vilarejos de fronteira "contaminados" pela sombra de Nocturna — e culpa o próprio Rei Aurélio Valen por sua cegueira ritual.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-sacerdote-das-areias-cegas-solaria">
+<div class="stat-head">
+      <span class="nome">Sacerdote das Areias Cegas — Solária <span class="tipo">Morto-Vivo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
     <img src="_print/sacerdote_das_areias_cegas.jpg" alt="Sacerdote das Areias Cegas">
     <figcaption><b>Sacerdote das Areias Cegas</b> — no interior da tumba soterrada, o sacerdote morto-vivo conjura vórtices de areia escaldante contra os invasores.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">85</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">20</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+10</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +4 | <b>Percepção:</b> +9 (visão no escuro)</p>
 
-  <figure class="plate">
+      <p><b>Atributos:</b> For 1, Des 0, Con —, Int 2, Sab 4, Car 2.</p>
+      <p><b>Imunidades:</b> Efeitos mentais, veneno, sono e fadiga.</p>
+      <p><b>Ataques:</b> Toque Ressequido +9 (2d6+2 trevas; o alvo deve passar em Fortitude CD 16 ou fica fatigado por sede mística).</p>
+      <p><b>Areias Cegantes (Padrão, 2 PM):</b> Conjura um vórtice de areia escaldante em alcance curto; criaturas na área de 3m fazem Reflexos (CD 16) ou sofrem 2d6 de corte e ficam cegas por 1 rodada.</p>
+      <p><b>Litania do Sol Morto (Completa, 3 PM):</b> O calor de eras esquecidas irradia do sacerdote: inimigos em alcance curto sofrem 1d6 de fogo no início de seus turnos até o fim da próxima rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Tabuletas com leis anteriores ao reinado de Aurélio Valen e braceletes de ouro ressequido (T$ 130).</p>
+    </div>
+  </div>
+</article>
+
+  <h3 class="grupo">Nocturna — Sombras Catalogadas</h3>
+  <p class="lore">O Arconte Malakor cataloga cada relíquia, cada feitiço e cada segredo que suas torres engolem. Acólitos tecem ilusões nas galerias, sentinelas mortas guardam acervos proibidos e, acima de todos, as Vozes do Eclipse sussurram planos que nem a lua ousa iluminar.</p>
+
+  <p class="lore">Ameaças complementares de Nocturna: predadores dos abismos e invasores solares. Estes últimos aparecem neste reino como forças estrangeiras, não como súditos do Arconte.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-acolito-do-veu-nocturna">
+<div class="stat-head">
+      <span class="nome">Acólito do Véu — Nocturna <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
     <img src="_print/acolito_do_veu.jpg" alt="Acólito do Véu">
     <figcaption><b>Acólito do Véu</b> — no alto da torre de obsidiana, o conjurador de Nocturna tece ilusões e tendrilhos de sombra sob a lua crescente.</figcaption>
   </figure>
-
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Acólito do Véu — Nocturna <span class="tipo">Humanoide / Metamorfo Médio</span></span>
-      <span class="nd">ND 4</span>
-    </div>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +9 | Percepção +10 (percepção às cegas 9m) | Defesa 20 | Fort +5, Ref +9, Von +11 | PV 92 | PM 34 | Desl. 9m, voo 9m (planar)</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">70</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">24</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, voo 9m (planar)</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+4</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+9</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +9 (percepção às cegas 9m)</p>
+
       <p><b>Atributos:</b> For 0, Des 3, Con 1, Int 4, Sab 2, Car 2.</p>
-      <p><b>Ataques:</b> Adaga Sombria +11 (1d4+3 perfuração mais 2d6 frio).</p>
-      <p><b>Magias (CD 19):</b> Seta Infalível de Talude (3d4+3), Invisibilidade, Névoa, Dissipar Magia e Raio do Enfraquecimento.</p>
+      <p><b>Ataques:</b> Adaga Sombria +10 (1d4+3 perfuração mais 1d6 frio).</p>
+      <p><b>Magias (CD 17):</b> Seta Infalível de Talude (2d4+2), Invisibilidade, Névoa e Raio do Enfraquecimento.</p>
       <p><b>Manto de Penumbra (Reação, 2 PM):</b> Em iluminação baixa ou escuridão, ganha camuflagem total (50% de chance de falha) contra um ataque à distância ou corpo a corpo.</p>
       <p class="tesouro"><b>Tesouro:</b> Foco arcano de obsidiana (T$ 220), pergaminho de Escuridão e mensagens cifradas endereçadas a Escória.</p>
     </div>
   </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-cruzado-inquisidor-de-solaria-nocturna">
+<div class="stat-head">
+      <span class="nome">Cruzado / Inquisidor de Solária — Nocturna <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/inquisidor_de_solaria.jpg" alt="Cruzado / Inquisidor de Solária — Nocturna">
+    <figcaption><b>Inquisidor de Solária</b> — a tocha estrangeira avança entre os arquivos de Nocturna.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">150</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">24</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">24</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+11</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +10</p>
+      <p><b>Descrição:</b> Um guerreiro leonino invade galerias de Nocturna sob ordens de uma ordem solar radical. Procura hereges em cada biblioteca e leva tochas que queimam também documentos diplomáticos.</p>
+
+      <p><b>Atributos:</b> For 4, Des 1, Con 3, Int 1, Sab 3, Car 3.</p>
+      <p><b>Ataques:</b> Espada da Inquisição +15 (1d8+9 corte mais 1d6 fogo).</p>
+      <p><b>Tocha da Revelação (Movimento, 2 PM):</b> Ilumina um raio de 6m até o fim da cena, anulando apenas escuridão mundana. Não dissipa efeitos mágicos.</p>
+      <p><b>Interrogar pela Luz (Padrão, 3 PM):</b> Um inimigo visível em alcance curto sofre 4d6 de fogo; Reflexos (CD 19) reduz à metade.</p>
+      <p><b>Fé Obstinada:</b> Recebe +2 em testes de resistência contra medo.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 200, um símbolo solar e ordens sem assinatura da coroa.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-guardiao-de-reliquias-proibidas-nocturna">
+<div class="stat-head">
+      <span class="nome">Guardião de Relíquias Proibidas — Nocturna <span class="tipo">Morto-Vivo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/guardiao_de_reliquias_proibidas.jpg" alt="Guardião de Relíquias Proibidas — Nocturna">
+    <figcaption><b>Guardião de Relíquias Proibidas</b> — a sentinela morta continua cumprindo seu inventário.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">150</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">20</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">24</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, voo 12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+7</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +10 (percepção às cegas 12m)</p>
+
+      <p><b>Atributos:</b> For 4, Des 2, Con —, Int 2, Sab 3, Car 3.</p>
+      <p><b>Imunidades e Resistências:</b> Redução de dano 5; imunidade a efeitos mentais, veneno, sono e fadiga.</p>
+      <p><b>Ataques:</b> Lâmina Catalogadora +15 (1d8+8 corte mais 2d6 trevas).</p>
+      <p><b>Selo de Interdição (Padrão, 3 PM):</b> Grava no ar o sigilo do Arconte sobre um alvo em alcance curto; Vontade (CD 19) ou o alvo não consegue conjurar magias por 1d3 rodadas.</p>
+      <p><b>Vínculo com o Acervo:</b> Enquanto estiver dentro da câmara que jurou proteger em vida, recupera 10 PV no início de cada um de seus turnos.</p>
+      <p><b>Inventário Perfeito:</b> Sabe instantaneamente se qualquer relíquia sob sua guarda foi tocada, movida ou copiada — mesmo por meios mágicos.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum consigo; as relíquias que guarda valem fortunas, mas cada uma carrega uma maldição catalogada pelo Arconte Malakor.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-morcego-gigante-nocturna">
+<div class="stat-head">
+      <span class="nome">Morcego-Gigante — Nocturna <span class="tipo">Animal Grande</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/morcego_gigante.jpg" alt="Morcego-Gigante — Nocturna">
+    <figcaption><b>Morcego-Gigante</b> — asas se abrem sobre a ponte estreita do abismo.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">85</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">3m, voo 15m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +10 (percepção às cegas 18m)</p>
+      <p><b>Descrição:</b> Também chamado Criatura das Cavernas Sombrias, este predador se pendura sobre pontes de abismo. É uma fera natural, distinta dos metamorfos civilizados de Nocturna.</p>
+
+      <p><b>Atributos:</b> For 4, Des 4, Con 2, Int –4, Sab 3, Car –3.</p>
+      <p><b>Ataques:</b> Mordida +12 (1d10+6 perfuração).</p>
+      <p><b>Guincho Desorientador (Padrão, recarga 1d4 rodadas):</b> Criaturas num cone de 6m fazem Fortitude (CD 17); quem falhar fica surdo e sofre –2 na Defesa por 1 rodada.</p>
+      <p><b>Caçador de Abismos:</b> Recebe +2 nos ataques contra alvos em pontes ou bordas estreitas; não empurra automaticamente as vítimas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Objetos das vítimas na toca (T$ 80).</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-voz-do-eclipse-nocturna">
+<div class="stat-head">
+      <span class="nome">Voz do Eclipse — Nocturna <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/voz_do_eclipse.jpg" alt="Voz do Eclipse — Nocturna">
+    <figcaption><b>Voz do Eclipse</b> — acima das torres, um sol negro ameaça consumir o dia.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">190</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">58</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">26</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, voo 12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+16</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +13 (percepção às cegas 15m)</p>
+
+      <p><b>Atributos:</b> For 0, Des 3, Con 2, Int 6, Sab 4, Car 3.</p>
+      <p><b>Ataques:</b> Adaga do Crepúsculo +13 (1d4+4 perfuração mais 2d8 frio).</p>
+      <p><b>Magias (CD 22):</b> Relâmpago (6d6), Escuridão, Tentáculos de Trevas, Medo, Imagem Espelhada e Voo.</p>
+      <p><b>Eclipse Local (Completa, 6 PM, 1/cena):</b> Apaga toda luz, mágica ou mundana, em alcance médio por 1d4+1 rodadas. Inimigos sem visão no escuro ficam cegos na área; servos de Nocturna enxergam normalmente.</p>
+      <p><b>Forma de Revoada (Reação, 4 PM):</b> Ao ser atingido por um ataque, dispersa-se em dezenas de morcegos, evitando todo o dano, e ressurge em um ponto a até 9m. Utilizável 1 vez por rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Grimório do Eclipse (T$ 1.200), anel de obsidiana com o sigilo pessoal do Arconte e cartas seladas para o Rato-Rei Vesper.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> As Vozes do Eclipse preparam um ritual para estender a noite permanentemente sobre a fronteira com Solária — não como ato de guerra, dizem, mas como "correção astronômica". O Arconte Malakor nega conhecimento. Ninguém acredita.</p>
+    </div>
+  </div>
+</article>
 </div>
 
 <!-- ============================ PARTE III ============================ -->
@@ -467,38 +1390,208 @@
 
   <div class="contexto"><b>Contexto Político:</b> Enquanto o Duque Cassian Mirel transforma Veludo (Gatos, aliado de Solária) no centro diplomático e artístico do continente, o Rato-Rei Vesper expande o império clandestino de Escória (Ratos, aliado de Nocturna) logo abaixo das cidades e rotas comerciais.</div>
 
-  <figure class="plate">
+  <h3 class="grupo">Escória — O Império Sob as Ruas</h3>
+  <p class="lore">Nos túneis do Rato-Rei, lealdade é mercadoria como qualquer outra. Sabotadores derrubam galerias por contrato, lâminas envenenadas cobram dívidas em silêncio e, no centro da teia, barões clandestinos financiam metade das intrigas do continente.</p>
+
+  <p class="lore">Ameaças complementares de Escória: alquimistas, feras dos esgotos e executores enviados por Veludo.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-barao-do-mercado-negro-escoria">
+<div class="stat-head">
+      <span class="nome">Barão do Mercado Negro — Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/barao_do_mercado_negro.jpg" alt="Barão do Mercado Negro — Escória">
+    <figcaption><b>Barão do Mercado Negro</b> — caixotes, moedas e um livro-razão sustentam seu trono clandestino.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">195</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">40</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">26</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+12</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+14</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +12 (visão no escuro)</p>
+
+      <p><b>Atributos:</b> For 1, Des 3, Con 2, Int 5, Sab 3, Car 5.</p>
+      <p><b>Ataques:</b> Bengala-Estoque Envenenada +16 (1d6+6 perfuração mais 2d8 veneno, 18).</p>
+      <p><b>Rede de Informantes:</b> Nunca fica surpreendido e rola Iniciativa duas vezes, ficando com o melhor resultado. Sempre entra em cena acompanhado de 1d4+1 capangas (use Sabotadores de Galerias).</p>
+      <p><b>Todo Mundo Tem um Preço (Padrão, 4 PM):</b> Sussurra uma oferta, uma dívida ou um segredo para um inimigo em alcance curto; Vontade (CD 21) ou o alvo hesita e perde sua próxima ação padrão.</p>
+      <p><b>Fumaça e Ratazanas (Reação, 3 PM):</b> Quando atingido, estilhaça um frasco de fumaça e liberta um enxame: recebe camuflagem total, move-se 6m e criaturas adjacentes ao ponto original sofrem 2d6 de dano por mordidas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Cofre com T$ 2.000 em notas promissórias, chaves de três depósitos clandestinos e um livro-razão capaz de incriminar meia corte de Veludo.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> O barão vende armas para radicais de Uivo-Negro, venenos para a corte de Veludo e informações sobre ambos para Nocturna. Se morrer, seu livro-razão vai a leilão — e três reinos entrariam em guerra para comprá-lo.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-envenenador-alquimista-de-escoria">
+<div class="stat-head">
+      <span class="nome">Envenenador / Alquimista de Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/envenenador.jpg" alt="Envenenador / Alquimista de Escória">
+    <figcaption><b>Envenenador / Alquimista de Escória</b> — entre alambiques e fungos dos túneis, cada frasco pode ser veneno ou salvação.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">24</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +8 (visão no escuro)</p>
+      <p><b>Descrição:</b> Um metamorfo rato destila venenos em alambiques feitos de canos roubados. Testa cada receita em fungos dos túneis e vende antídotos diferentes para cada lado da mesma disputa.</p>
+
+      <p><b>Atributos:</b> For 0, Des 3, Con 3, Int 5, Sab 1, Car 2.</p>
+      <p><b>Ataques:</b> Besta de Dardos +14 (1d6+4 perfuração mais veneno: Fortitude CD 19 ou sofre 2d6 de veneno).</p>
+      <p><b>Frasco Cáustico (Padrão, 3 PM):</b> Explode num ponto em alcance curto; criaturas num raio de 3m sofrem 4d6 de ácido, Reflexos (CD 19) reduz à metade.</p>
+      <p><b>Antídoto de Emergência (Padrão, 2 PM):</b> Remove uma condição causada por veneno de si ou de um aliado adjacente.</p>
+      <p class="tesouro"><b>Tesouro:</b> Reagentes (T$ 280), três antídotos e um caderno de compradores.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-lamina-do-rato-rei-escoria">
+<div class="stat-head">
+      <span class="nome">Lâmina do Rato-Rei — Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/lamina_do_rato_rei.jpg" alt="Lâmina do Rato-Rei — Escória">
+    <figcaption><b>Lâmina do Rato-Rei</b> — adagas envenenadas cruzam as galerias antes do alarme.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">20</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">23</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+13</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +13 | <b>Percepção:</b> +10 (visão no escuro)</p>
+
+      <p><b>Atributos:</b> For 1, Des 5, Con 2, Int 3, Sab 2, Car 2.</p>
+      <p><b>Ataques:</b> Adagas Gêmeas da Peste +16 (1d4+7 perfuração mais 2d6 veneno, 19; ataca duas vezes por turno).</p>
+      <p><b>Ataque Furtivo (+4d6):</b> Causa dano extra contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Passo de Rato (Movimento, 2 PM):</b> Desliza por sombras, frestas e vãos: move-se 9m ignorando inimigos e terreno difícil e recebe camuflagem leve até o início de seu próximo turno.</p>
+      <p><b>Beijo do Rato-Rei:</b> Um alvo que sofra dano de ataque furtivo deve passar em Fortitude (CD 19) ou fica enjoado por 1d4 rodadas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Par de adagas balanceadas (T$ 400), 4 doses de peçonha potente e um contrato lacrado com o sinete do Rato-Rei Vesper.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-rato-gigante-escoria">
+<div class="stat-head">
+      <span class="nome">Rato-Gigante — Escória <span class="tipo">Animal Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/rato_gigante.jpg" alt="Rato-Gigante — Escória">
+    <figcaption><b>Rato-Gigante</b> — resíduos alquímicos alimentam a fera que invade os armazéns.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">90</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m, escalar 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +8 (faro, visão no escuro)</p>
+      <p><b>Descrição:</b> Criatura de Esgoto e Porão, esta fera incha ao se alimentar de resíduos alquímicos. Não é um súdito metamorfo: invade armazéns e disputa galerias com os próprios habitantes de Escória.</p>
+
+      <p><b>Atributos:</b> For 4, Des 3, Con 4, Int –4, Sab 2, Car –3.</p>
+      <p><b>Ataques:</b> Mordida +12 (1d8+7 perfuração).</p>
+      <p><b>Ferida Contaminada:</b> Quem sofrer dano da mordida faz Fortitude (CD 17); se falhar, fica enjoado por 1 rodada.</p>
+      <p><b>Roer Passagem:</b> Como ação completa, destrói uma porta ou grade de madeira sem reforço, abrindo espaço suficiente para atravessar. Não afeta metal ou alvenaria.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum; as autoridades pagam T$ 50 por prova de sua eliminação.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-sabotador-de-galerias-escoria">
+<div class="stat-head">
+      <span class="nome">Sabotador de Galerias — Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
     <img src="_print/sabotador_de_galerias.jpg" alt="Sabotador de Galerias">
     <figcaption><b>Sabotador de Galerias</b> — nas galerias úmidas sob as cidades, o especialista de Escória acende o estopim junto à viga de sustentação.</figcaption>
   </figure>
-
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Sabotador de Galerias — Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
-      <span class="nd">ND 2</span>
-    </div>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +10 | Percepção +7 (visão no escuro) | Defesa 19 | Fort +4, Ref +10, Von +4 | PV 54 | PM 10 | Desl. 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">70</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+5</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +7 (visão no escuro)</p>
+
       <p><b>Atributos:</b> For 0, Des 4, Con 1, Int 3, Sab 1, Car 1.</p>
-      <p><b>Ataques:</b> Espada Curta Envenenada +11 (1d6+4 perfuração mais 1d8 veneno) ou Bomba de Fumaça e Estilhaços (alcance curto, Reflexos CD 16, 2d6 fogo e camuflagem em 3m).</p>
-      <p><b>Ataque Furtivo (+2d6):</b> Causa dano extra contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Ataques:</b> Espada Curta Envenenada +12 (1d6+4 perfuração mais 1d8 veneno) ou Bomba de Fumaça e Estilhaços (alcance curto, Reflexos CD 17, 3d6 fogo e camuflagem em 3m).</p>
+      <p><b>Ataque Furtivo (+3d6):</b> Causa dano extra contra alvos desprevenidos ou flanqueados.</p>
       <p><b>Escapar pelas Frestas (Movimento, 1 PM):</b> Move-se através de espaços ocupados por inimigos ou terreno difícil sem penalidade.</p>
       <p class="tesouro"><b>Tesouro:</b> Ferramentas de ladrão aprimoradas, 2 doses de veneno peçonha comum e T$ 65.</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
-    <img src="_print/duelista_da_corte.jpg" alt="Duelista da Corte de Veludo">
-    <figcaption><b>Duelista da Corte de Veludo</b> — no salão de mármore à luz de velas, o nobre felino assume a guarda com o florete, escondendo uma carta lacrada.</figcaption>
+<article class="creature">
+<div class="stat" id="criatura-sicario-das-sombras-de-veludo-escoria">
+<div class="stat-head">
+      <span class="nome">Sicário das Sombras de Veludo — Escória <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/sicario_das_sombras_de_veludo.jpg" alt="Sicário das Sombras de Veludo — Escória">
+    <figcaption><b>Sicário das Sombras de Veludo</b> — o florete da corte encontra seu alvo entre os esgotos rivais.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">23</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, escalar 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+12</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +12 | <b>Percepção:</b> +9 (visão na penumbra)</p>
+      <p><b>Descrição:</b> Um executor felino troca roupas de baile por couro impermeável para entrar em Escória. Sua missão é silenciar informantes antes que revelem os negócios de uma casa nobre de Veludo.</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 2, Des 5, Con 2, Int 2, Sab 1, Car 2.</p>
+      <p><b>Ataques:</b> Florete Negro +15 (1d6+7 perfuração, 18).</p>
+      <p><b>Ataque Furtivo:</b> Causa +3d6 de dano contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Desarmar Testemunha (Padrão, 3 PM):</b> Faz um ataque de florete; se acertar, causa dano normal e tenta desarmar com bônus +15 contra a resistência da vítima à manobra.</p>
+      <p><b>Retirada Elegante (Movimento, 2 PM):</b> Move-se até 6m ignorando terreno difícil, sem atravessar barreiras sólidas.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 210 e um sinete felino escondido na sola da bota.</p>
+    </div>
+  </div>
+</article>
+
+  <h3 class="grupo">Veludo — Punhais Atrás do Sorriso</h3>
+  <p class="lore">Nos salões do Duque Cassian Mirel, nenhuma lâmina é desembainhada sem um sorriso antes. Duelistas lavam honra em sangue "legal", bardos envenenam reputações com uma única canção e o Mestre das Máscaras — se é que existe — pode ser qualquer um na sala.</p>
+
+  <p class="lore">Ameaças complementares de Veludo: caçadores dos jardins e assassinos estrangeiros que alcançam os salões pelos esgotos.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-assassino-dos-tuneis-de-escoria-veludo">
+<div class="stat-head">
+      <span class="nome">Assassino dos Túneis de Escória — Veludo <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/assassino_dos_tuneis_de_escoria.jpg" alt="Assassino dos Túneis de Escória — Veludo">
+    <figcaption><b>Assassino dos Túneis de Escória</b> — a passagem de serviço leva o invasor até os salões de Veludo.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">115</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">20</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, escalar 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+12</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +12 | <b>Percepção:</b> +10 (visão no escuro)</p>
+      <p><b>Descrição:</b> Um assassino rato invade Veludo por canais de drenagem esquecidos. Memoriza as vibrações dos passos nos salões acima para escolher o instante exato de sua emboscada.</p>
+
+      <p><b>Atributos:</b> For 1, Des 5, Con 2, Int 3, Sab 2, Car 1.</p>
+      <p><b>Ataques:</b> Estilete Serrilhado +15 (1d4+7 perfuração mais 1d6 veneno).</p>
+      <p><b>Ataque Furtivo:</b> Causa +3d6 de dano contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Abafador Alquímico (Padrão, 3 PM):</b> Um alvo a até 3m faz Fortitude (CD 19); se falhar, não pode falar até o fim de seu próximo turno. Não impede ações sem fala.</p>
+      <p><b>Rota Preparada:</b> Furtividade +14 em galerias e esgotos; o mapa carregado pelo assassino revela suas saídas.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 180, um mapa dos canais de Veludo e nomes de informantes locais.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-duelista-conspirador-da-corte-veludo">
+<div class="stat-head">
       <span class="nome">Duelista / Conspirador da Corte — Veludo <span class="tipo">Humanoide / Metamorfo Médio</span></span>
       <span class="nd">ND 3</span>
     </div>
+<figure class="plate">
+    <img src="_print/duelista_da_corte.jpg" alt="Duelista da Corte de Veludo">
+    <figcaption><b>Duelista da Corte de Veludo</b> — no salão de mármore à luz de velas, o nobre felino assume a guarda com o florete, escondendo uma carta lacrada.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +11 | Percepção +8 | Defesa 21 | Fort +5, Ref +10, Von +9 | PV 78 | PM 18 | Desl. 9m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">78</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+5</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+9</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +11 | <b>Percepção:</b> +8</p>
+
       <p><b>Atributos:</b> For 1, Des 4, Con 1, Int 2, Sab 1, Car 4.</p>
       <p><b>Ataques:</b> Florete Elegante +13 (1d6+7 perfuração, 18).</p>
       <p><b>Zombaria Cortesã (Movimento, 2 PM):</b> Teste de Enganação ou Atuação oposto à Vontade de um inimigo em alcance curto; se vencer, o alvo fica desprevenido contra o próximo ataque do duelista.</p>
@@ -506,6 +1599,84 @@
       <p class="tesouro"><b>Tesouro:</b> Florete equilibrado (T$ 180), sinete de casa nobre de Veludo e cartas comprometedoras.</p>
     </div>
   </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-encantador-de-saloes-veludo">
+<div class="stat-head">
+      <span class="nome">Encantador de Salões — Veludo <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/encantador_de_saloes.jpg" alt="Encantador de Salões — Veludo">
+    <figcaption><b>Encantador de Salões</b> — acordes elegantes deixam a plateia à mercê de uma intenção oculta.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">115</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">36</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +9</p>
+
+      <p><b>Atributos:</b> For 0, Des 3, Con 1, Int 2, Sab 1, Car 5.</p>
+      <p><b>Ataques:</b> Florete Oculto em Bengala +12 (1d6+4 perfuração, 18).</p>
+      <p><b>Canção Venenosa (Padrão, 3 PM):</b> Inimigos em alcance médio que possam ouvi-lo fazem Vontade (CD 19) ou ficam fascinados por 1 rodada (o efeito termina se sofrerem qualquer dano).</p>
+      <p><b>Verso Difamatório (Movimento, 2 PM):</b> Improvisa rimas cruéis sobre um alvo em alcance curto; Vontade (CD 19) ou o alvo fica abalado e sofre –2 em testes de Vontade até o fim da cena.</p>
+      <p><b>Acordes de Discórdia (Padrão, 4 PM):</b> Dois inimigos adjacentes entre si fazem Vontade (CD 19); quem falhar ataca o companheiro mais próximo em seu próximo turno, convencido de uma traição iminente.</p>
+      <p class="tesouro"><b>Tesouro:</b> Alaúde de jacarandá com cordas de prata (T$ 350), cartas de amor forjadas com três caligrafias diferentes e uma lista de convidados cheia de anotações.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-felino-selvagem-cacador-das-sombras-veludo">
+<div class="stat-head">
+      <span class="nome">Felino Selvagem / Caçador das Sombras — Veludo <span class="tipo">Animal Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/cacador_das_sombras.jpg" alt="Felino Selvagem / Caçador das Sombras — Veludo">
+    <figcaption><b>Caçador das Sombras</b> — o predador dos jardins não reconhece a autoridade dos brasões.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">80</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m, escalar 9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +10 | <b>Percepção:</b> +9 (faro, visão na penumbra)</p>
+      <p><b>Descrição:</b> Uma fera de pelagem manchada ou inteiramente negra ronda matas, jardins murados e telhados. Alguns nobres a criam como símbolo de prestígio, até descobrirem que ela não reconhece brasões.</p>
+
+      <p><b>Atributos:</b> For 3, Des 5, Con 2, Int –4, Sab 2, Car –2.</p>
+      <p><b>Ataques:</b> Garras +12 (2d6+5 corte).</p>
+      <p><b>Bote dos Telhados (Padrão):</b> Se tiver descido pelo menos 3m de um ponto elevado nesta rodada, seu ataque causa +1d6 de dano e permite tentar derrubar com bônus +12 contra a resistência do alvo.</p>
+      <p><b>Predador Oculto:</b> Furtividade +13 em vegetação ou penumbra.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum; uma coleira com brasão pode identificar o proprietário de uma fera domesticada.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-mestre-das-mascaras-veludo">
+<div class="stat-head">
+      <span class="nome">Mestre das Máscaras — Veludo <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/mestre_das_mascaras.jpg" alt="Mestre das Máscaras — Veludo">
+    <figcaption><b>Mestre das Máscaras</b> — muitos rostos cercam aquele que não entrega o próprio nome.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">185</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">42</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">27</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+14</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+13</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +13 | <b>Percepção:</b> +12</p>
+
+      <p><b>Atributos:</b> For 2, Des 5, Con 2, Int 4, Sab 2, Car 5.</p>
+      <p><b>Ataques:</b> Lâminas Gêmeas da Ópera +18 (1d6+9 corte mais 2d6 veneno, 17).</p>
+      <p><b>Ataque Furtivo (+5d6):</b> Causa dano extra contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Mil Rostos:</b> Recebe +10 em Enganação para disfarces e imita perfeitamente a voz e os trejeitos de qualquer pessoa que tenha observado por uma cena inteira.</p>
+      <p><b>Troca de Máscara (Reação, 3 PM, 1/rodada):</b> Quando atingido por um ataque, o golpe revela apenas um manequim trajado ou um figurante aterrorizado: o Mestre anula o dano e reaparece em um ponto a até 6m, usando outro rosto.</p>
+      <p><b>Estocada da Ópera (Padrão, 4 PM):</b> Ataque teatral contra um alvo desprevenido: causa +4d6 de dano e sangramento (1d6 por rodada, Fortitude CD 21 encerra).</p>
+      <p class="tesouro"><b>Tesouro:</b> Coleção de máscaras de porcelana (T$ 600), três sinetes autênticos de casas nobres distintas e um convite para o próximo baile do Duque — em branco.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Ninguém sabe se o Mestre das Máscaras serve a Veludo, a Escória ou apenas ao caos. Cada reino jura que ele trabalha para o outro — e ele já usou o rosto de um dos heróis para cometer um crime diante de testemunhas.</p>
+    </div>
+  </div>
+</article>
 </div>
 
 <!-- ============================ PARTE IV ============================ -->
@@ -517,43 +1688,344 @@
 
   <div class="contexto"><b>Contexto Político:</b> Na fronteira norte, a Suma-Pastora Helena mantém Alvura (Ovelhas, aliado de Solária) como santuário de cura, mas enfrenta jovens radicais de Uivo-Negro (Lobos, Chefe-Alfa Fenrir Krag) que desejam quebrar a paz. Enquanto isso, Forja-Funda (Ursos, Grão-Senhor Torin Pedra-Firme, aliado de Uivo-Negro) guarda suas cidadelas e segredos de fundição contra a cobiça de Veludo.</div>
 
-  <figure class="plate">
+  <h3 class="grupo">Alvura — O Rebanho e a Névoa</h3>
+  <p class="lore">O santuário de cura da Suma-Pastora Helena atrai peregrinos, doentes e desesperados — presas fáceis para hereges que corrompem a fé pastoral, e para os espíritos famintos que rondam as encostas brumosas da fronteira norte.</p>
+
+  <figure class="plate realm-scene">
     <img src="_print/batedor_de_fronteira.jpg" alt="Batedor de Fronteira de Alvura">
     <figcaption><b>Batedor de Fronteira de Alvura</b> — o guardião pastor vigia a encosta enevoada enquanto lobos-espirituais emergem da névoa na fronteira norte.</figcaption>
   </figure>
 
-  <figure class="plate">
+  <p class="lore">Ameaças complementares de Alvura: invasores da fronteira, feras naturais e falsos fiéis que exploram a hospitalidade dos santuários.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-batedor-incursor-de-uivo-negro-alvura">
+<div class="stat-head">
+      <span class="nome">Batedor / Incursor de Uivo-Negro — Alvura <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/inquisidor_de_uivo_negro.jpg" alt="Batedor / Incursor de Uivo-Negro — Alvura">
+    <figcaption><b>Batedor / Incursor de Uivo-Negro</b> — um vigia estrangeiro marca as rotas de cura além da fronteira.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">85</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+7</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +9 (faro)</p>
+      <p><b>Descrição:</b> Um radical lobo atravessa a fronteira norte para marcar rotas de cura e preparar ataques a caravanas. É uma ameaça estrangeira encontrada em Alvura, distinta do guardião pastor de Alvura.</p>
+
+      <p><b>Atributos:</b> For 3, Des 4, Con 2, Int 1, Sab 3, Car 0.</p>
+      <p><b>Ataques:</b> Lança de Incursão +12 (1d8+6 perfuração) ou Arco +11 (1d8+4 perfuração, alcance médio).</p>
+      <p><b>Marcar Caravana (Movimento, 2 PM):</b> Escolhe um alvo visível em alcance médio; até o início do próximo turno do incursor, ele e seus aliados recebem +2 em ataques à distância contra esse alvo. Não se acumula consigo mesmo.</p>
+      <p><b>Rastro Frio:</b> Sobrevivência +12 para seguir caravanas ou ocultar os próprios rastros.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 65 e marcas num mapa de abrigos de Alvura.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-falso-peregrino-profanador-de-santuario-alvura">
+<div class="stat-head">
+      <span class="nome">Falso Peregrino / Profanador de Santuário — Alvura <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/profanador_de_santuario.jpg" alt="Falso Peregrino / Profanador de Santuário — Alvura">
+    <figcaption><b>Profanador de Santuário</b> — a hospitalidade abre caminho até a fonte sagrada.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">125</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">26</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +9</p>
+      <p><b>Descrição:</b> Um infiltrador veste ataduras e finge precisar de cura para se aproximar de fontes sagradas. Esconde cinza profana dentro dos curativos e aprende os nomes dos enfermos para chantagear suas famílias.</p>
+
+      <p><b>Atributos:</b> For 1, Des 2, Con 2, Int 3, Sab 3, Car 4.</p>
+      <p><b>Ataques:</b> Adaga Oculta +13 (1d4+5 perfuração mais 2d6 trevas).</p>
+      <p><b>Enfermidade Fingida:</b> Enganação +14; Intuição ou Cura em teste oposto revela que seus sintomas não correspondem à doença alegada.</p>
+      <p><b>Cinza Profana (Padrão, 3 PM):</b> Criaturas num raio de 3m em alcance curto sofrem 4d6 de trevas; Vontade (CD 19) reduz à metade.</p>
+      <p><b>Corromper Fonte (Completa, 4 PM):</b> Contamina um recipiente ou fonte adjacente por uma cena. Quem beber faz Fortitude (CD 19) ou fica enjoado por 1 minuto. A água escurece visivelmente e purificação mágica encerra a contaminação.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 130, relíquias roubadas e cartas de chantagem.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-lobo-cinzento-selvagem-matilha-feroz-alvura">
+<div class="stat-head">
+      <span class="nome">Lobo-Cinzento Selvagem / Matilha Feroz — Alvura <span class="tipo">Animal Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/matilha_feroz.jpg" alt="Lobo-Cinzento Selvagem / Matilha Feroz — Alvura">
+    <figcaption><b>Matilha Feroz</b> — lobos naturais cercam as pastagens à margem da névoa.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">85</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">6</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+8</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +9 (faro)</p>
+      <p><b>Descrição:</b> Um grande lobo natural ronda pastagens e abrigos. Não possui a razão dos metamorfos nem os poderes do lobo espiritual; a fome é sua única bandeira. Esta ficha representa um indivíduo da matilha.</p>
+
+      <p><b>Atributos:</b> For 4, Des 3, Con 3, Int –4, Sab 3, Car –2.</p>
+      <p><b>Ataques:</b> Mordida +12 (1d8+7 perfuração).</p>
+      <p><b>Derrubar Presa (Livre, 1/rodada):</b> Após acertar a mordida, tenta derrubar a vítima com bônus +12 contra sua resistência à manobra.</p>
+      <p><b>Cerco de Matilha:</b> Recebe +2 no dano quando outro lobo está adjacente ao mesmo alvo. Ao usar vários indivíduos, some suas dificuldades para determinar o ND do encontro.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum; as pegadas podem levar a viajantes desaparecidos.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-lobo-espiritual-da-nevoa-alvura">
+<div class="stat-head">
+      <span class="nome">Lobo-Espiritual da Névoa — Alvura <span class="tipo">Espírito Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/lobo_espiritual_da_nevoa.jpg" alt="Lobo-Espiritual da Névoa — Alvura">
+    <figcaption><b>Lobo-Espiritual da Névoa</b> — a matilha espectral dissolve-se na bruma das colinas.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">80</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+9</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+7</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +8 (faro, visão na penumbra)</p>
+
+      <p><b>Atributos:</b> For 3, Des 4, Con 2, Int –2, Sab 3, Car 1.</p>
+      <p><b>Semicorpóreo:</b> Redução de dano 5 contra ataques não mágicos.</p>
+      <p><b>Ataques:</b> Mordida Espectral +12 (1d8+5 perfuração mais 1d6 frio).</p>
+      <p><b>Uivo Gélido (Padrão, recarga 1d4 rodadas):</b> Cone de 6m; criaturas na área fazem Vontade (CD 16) ou sofrem 2d6 de frio e ficam abaladas por 1 rodada.</p>
+      <p><b>Dissipar-se na Névoa:</b> Em névoa, bruma ou neblina, recebe camuflagem total sempre que se move.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum; onde o lobo cai, a névoa congela em cristais pálidos (T$ 40 para alquimistas).</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-o-pastor-silente-alvura">
+<div class="stat-head">
+      <span class="nome">O Pastor Silente — Alvura <span class="tipo">Morto-Vivo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/pastor_silente.jpg" alt="O Pastor Silente — Alvura">
+    <figcaption><b>O Pastor Silente</b> — o sino rachado reúne um rebanho que já não pertence aos vivos.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">215</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">44</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">26</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m (não deixa pegadas)</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+12</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+16</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +13 (percepção às cegas 15m)</p>
+
+      <p><b>Atributos:</b> For 4, Des 2, Con —, Int 2, Sab 6, Car 5.</p>
+      <p><b>Imunidades e Resistências:</b> Redução de dano 10/mágico; imunidade a efeitos mentais, veneno, sono e fadiga.</p>
+      <p><b>Ataques:</b> Cajado do Silêncio +17 (2d6+8 impacto mais 2d6 trevas; Vontade CD 21 ou o alvo não pode falar nem conjurar magias com componentes verbais por 1 rodada).</p>
+      <p><b>Sino Sem Som (Padrão, 5 PM):</b> Badala o sino rachado que carrega: nenhum som é ouvido, mas todos os inimigos em alcance médio fazem Fortitude (CD 21) ou ficam surdos e atordoados por 1 rodada (apenas surdos, com sucesso).</p>
+      <p><b>Rebanho Espectral (Completa, 6 PM, 1/cena):</b> Convoca 1d4+1 espíritos de seu antigo rebanho (use as estatísticas do Lobo-Espiritual da Névoa), que emergem da bruma ao seu redor.</p>
+      <p><b>Aura de Quietude:</b> Magias conjuradas em alcance curto do Pastor custam +2 PM, sufocadas pelo silêncio que o envolve.</p>
+      <p class="tesouro"><b>Tesouro:</b> Sino rachado de bronze (relíquia sagrada; a igreja de Alvura pagaria T$ 1.000 por seu retorno) e um cajado anterior à fundação do reino.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Dizem que foi o primeiro pastor de Alvura, morto defendendo o rebanho na fundação do reino. Ele só ataca quem derrama sangue em solo sagrado — e jovens radicais de Uivo-Negro planejam atrair caravanas inocentes para sua rota, culpando a Suma-Pastora pelo massacre.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-pastor-herege-do-rebanho-cego-alvura">
+<div class="stat-head">
+      <span class="nome">Pastor Herege do Rebanho Cego — Alvura <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/pastor_herege_do_rebanho_cego.jpg" alt="Pastor Herege do Rebanho Cego — Alvura">
+    <figcaption><b>Pastor Herege do Rebanho Cego</b> — os peregrinos seguem uma promessa de cura pela trilha errada.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">135</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">40</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+14</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +11</p>
+
+      <p><b>Atributos:</b> For 1, Des 1, Con 2, Int 2, Sab 5, Car 4.</p>
+      <p><b>Ataques:</b> Cajado Pastoral Retorcido +11 (1d6+4 impacto mais 2d6 trevas).</p>
+      <p><b>Cura Invertida (Padrão, 3 PM):</b> Toca uma criatura: se for aliada, cura 3d8+5 PV; se for inimiga, Fortitude (CD 19) ou sofre 3d8+5 de trevas enquanto suas feridas "fecham" de forma errada.</p>
+      <p><b>Hino do Rebanho Cego (Completa, 5 PM):</b> Inimigos em alcance médio fazem Vontade (CD 19) ou ficam enfeitiçados, seguindo docilmente o Pastor por 1d3 rodadas (o efeito termina se sofrerem dano).</p>
+      <p><b>Lã de Ferro (Reação, 2 PM):</b> Sua lã se enrijece como aço: redução de dano 10 contra um ataque.</p>
+      <p class="tesouro"><b>Tesouro:</b> Cajado pastoral (T$ 300), vestes de lã bordadas com símbolos de cura invertidos e uma lista de peregrinos "acolhidos" que nunca mais foram vistos.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> O Pastor desvia doentes e refugiados das rotas oficiais de cura para seu "santuário particular" nas colinas. A Suma-Pastora Helena oferece recompensa por notícias dos desaparecidos — sem saber que o herege usa as vestes de sua própria ordem.</p>
+    </div>
+  </div>
+</article>
+
+  <h3 class="grupo">Uivo-Negro — A Trégua que Range nos Dentes</h3>
+  <p class="lore">O Chefe-Alfa Fenrir Krag sustenta a paz pela força do próprio punho. Mas a cada inverno, mais jovens afiam machados ouvindo histórias da guerra antiga — e os exilados que Krag baniu voltam das geleiras com alcateias próprias.</p>
+
+  <p class="lore">Ameaças complementares de Uivo-Negro: predadores das montanhas e cultistas que tentam transformar rivalidades antigas em rituais de sangue.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-barbaro-renegado-do-inverno-uivo-negro">
+<div class="stat-head">
+      <span class="nome">Bárbaro Renegado do Inverno — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/barbaro_renegado_do_inverno.jpg" alt="Bárbaro Renegado do Inverno — Uivo-Negro">
+    <figcaption><b>Bárbaro Renegado do Inverno</b> — o exilado investe através da neve com seus juramentos quebrados.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">95</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">18</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+4</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +6 (faro)</p>
+
+      <p><b>Atributos:</b> For 4, Des 2, Con 4, Int –1, Sab 1, Car 0.</p>
+      <p><b>Ataques:</b> Machado Grande +12 (1d12+8 corte, ×3) ou Machadinha Arremessada +9 (1d6+6 corte, alcance curto).</p>
+      <p><b>Fúria Gélida (Livre, 1/cena):</b> Entra em frenesi por 1 minuto: recebe +2 em ataques e dano corpo a corpo e 10 PV temporários, mas sofre –2 na Defesa e não pode recuar.</p>
+      <p><b>Desprezo pela Trégua:</b> Recebe +2 em testes de ataque contra metamorfos de Alvura e Solária, alvos de seu ódio pela paz.</p>
+      <p class="tesouro"><b>Tesouro:</b> Peles de inverno, machado com juramentos quebrados entalhados no cabo e T$ 60.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-desafiante-da-alcateia-uivo-negro">
+<div class="stat-head">
+      <span class="nome">Desafiante da Alcateia — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
     <img src="_print/desafiante_da_alcateia.jpg" alt="Desafiante da Alcateia">
     <figcaption><b>Desafiante da Alcateia</b> — no cume nevado, o lobo guerreiro ergue o machado e uiva contra a tempestade, desafiando a trégua de Fenrir Krag.</figcaption>
   </figure>
-
-  <div class="stat">
-    <div class="stat-head">
-      <span class="nome">Desafiante da Alcateia — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
-      <span class="nd">ND 4</span>
-    </div>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +8 | Percepção +7 (faro) | Defesa 20 | Fort +11, Ref +7, Von +6 | PV 124 | PM 14 | Desl. 12m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">150</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+12</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+8</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+7</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +8 | <b>Percepção:</b> +8 (faro)</p>
+
       <p><b>Atributos:</b> For 4, Des 2, Con 4, Int 0, Sab 1, Car 2.</p>
-      <p><b>Ataques:</b> Machado de Batalha +14 (1d8+9 corte, ×3) e Mordida +12 (1d6+6 perfuração).</p>
-      <p><b>Uivo de Guerra (Padrão, 2 PM):</b> Aliados em alcance médio recebem +2 em testes de ataque e dano até o fim da cena, e inimigos devem passar em Vontade (CD 17) ou ficam abalados.</p>
+      <p><b>Ataques:</b> Machado de Batalha +15 (1d8+10 corte, ×3) e Mordida +13 (1d6+6 perfuração).</p>
+      <p><b>Uivo de Guerra (Padrão, 2 PM):</b> Aliados em alcance médio recebem +2 em testes de ataque e dano até o fim da cena, e inimigos devem passar em Vontade (CD 18) ou ficam abalados.</p>
       <p><b>Tática de Matilha:</b> Recebe +2 adicional em ataques e dano quando está flanqueando um oponente.</p>
       <p class="tesouro"><b>Tesouro:</b> Machado de aço frio, pele de inverno e T$ 110.</p>
     </div>
   </div>
+</article>
 
-  <figure class="plate">
-    <img src="_print/automato_de_fundicao_desgovernado.jpg" alt="Autômato de Fundição Desgovernado">
-    <figcaption><b>Autômato de Fundição Desgovernado</b> — nas câmaras profundas de Forja-Funda, o golem de ferro fundido avança com magma vazando da fornalha interna.</figcaption>
+<article class="creature">
+<div class="stat" id="criatura-fanatico-de-sangue-das-fronteiras-uivo-negro">
+<div class="stat-head">
+      <span class="nome">Fanático de Sangue das Fronteiras — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/fanatico_de_sangue_das_fronteiras.jpg" alt="Fanático de Sangue das Fronteiras — Uivo-Negro">
+    <figcaption><b>Fanático de Sangue das Fronteiras</b> — falsos troféus alimentam os rumores junto ao braseiro.</figcaption>
   </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">90</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">14</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">19</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+9</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+7</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +7 | <b>Percepção:</b> +7 (faro)</p>
+      <p><b>Descrição:</b> Um sectário lobo persegue peregrinos de Alvura para alimentar rituais clandestinos. Usa troféus falsificados para convencer jovens guerreiros de que o reino rival já quebrou a paz.</p>
 
-  <div class="stat">
-    <div class="stat-head">
+      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int 0, Sab 2, Car 1.</p>
+      <p><b>Ataques:</b> Cutelo Ritual +12 (1d8+7 corte).</p>
+      <p><b>Marca de Captura (Padrão, 2 PM):</b> Faz um ataque de cutelo; se acertar, causa dano normal e reduz o deslocamento do alvo em 3m por 1 rodada. Não se acumula.</p>
+      <p><b>Fervor Fronteiriço (Livre, 2 PM, 1/cena):</b> Recebe 15 PV temporários e +2 em dano corpo a corpo por 3 rodadas.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 55 e troféus que provam a fabricação de incidentes fronteiriços.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-presa-de-gelo-alfa-exilado-uivo-negro">
+<div class="stat-head">
+      <span class="nome">Presa-de-Gelo, Alfa Exilado — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/presa_de_gelo_alfa_exilado.jpg" alt="Presa-de-Gelo, Alfa Exilado — Uivo-Negro">
+    <figcaption><b>Presa-de-Gelo, Alfa Exilado</b> — sob a aurora, uma nova alcateia atende ao chamado do banido.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">240</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">24</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">26</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">15m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+15</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+11</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+10</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +11 | <b>Percepção:</b> +12 (faro aguçado)</p>
+
+      <p><b>Atributos:</b> For 6, Des 3, Con 5, Int 1, Sab 2, Car 3.</p>
+      <p><b>Ataques:</b> Machado Ancestral Presa-de-Gelo +19 (1d12+12 corte mais 1d6 frio, ×3) e Mordida +17 (1d8+8 perfuração e agarrar).</p>
+      <p><b>Uivo do Inverno Eterno (Padrão, 4 PM):</b> Inimigos em alcance médio fazem Vontade (CD 21) ou ficam apavorados por 1 rodada (abalados, com sucesso); aliados lobos recebem +2 em ataques e dano até o fim da cena.</p>
+      <p><b>Fúria do Exilado (Livre, ao ficar com menos da metade dos PV):</b> Recebe +4 em rolagens de dano, redução de dano 5 e imunidade a medo, mas não pode recuar nem se render.</p>
+      <p><b>Executor da Alcateia:</b> Seus ataques contra alvos caídos ou agarrados causam +2d6 de dano.</p>
+      <p class="tesouro"><b>Tesouro:</b> Machado ancestral roubado do salão de Fenrir Krag (T$ 800) e um colar de presas de todos os rivais que derrotou.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Banido por Fenrir Krag por atacar uma caravana de Alvura durante a trégua, Presa-de-Gelo reúne exilados e jovens radicais nas geleiras. Ele não quer apenas o trono da alcateia — quer que a primeira batalha da nova guerra leve seu nome.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-urso-pardo-das-montanhas-predador-artico">
+<div class="stat-head">
+      <span class="nome">Urso-Pardo das Montanhas / Predador Ártico <span class="tipo">Animal Grande</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/urso_das_montanhas_predador_do_artico.jpg" alt="Urso-Pardo das Montanhas / Predador Ártico">
+    <figcaption><b>Urso-Pardo das Montanhas / Predador Ártico</b> — duas variantes da fera que disputa as terras frias.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">170</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">10</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">23</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">12m, natação 6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+13</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+7</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +6 | <b>Percepção:</b> +10 (faro)</p>
+      <p><b>Descrição:</b> Uma fera colossal disputa cavernas e pesqueiros com patrulhas de Uivo-Negro. Use a mesma ficha para um urso-pardo montanhês ou um predador de pelagem branca das geleiras; não é um guerreiro metamorfo de Forja-Funda.</p>
+
+      <p><b>Atributos:</b> For 6, Des 1, Con 5, Int –4, Sab 3, Car –2.</p>
+      <p><b>Ataques:</b> Garras +16 (2d8+9 corte).</p>
+      <p><b>Abraço Esmagador (Livre, 1/rodada):</b> Após acertar as garras, tenta agarrar com bônus +17 contra a resistência da vítima. Enquanto agarra, pode usar uma ação padrão para causar 2d8+9 de impacto à vítima, sem outro ataque.</p>
+      <p><b>Defender a Toca:</b> Recebe +2 nos ataques enquanto estiver a até 9m de seus filhotes.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum; aventureiros podem encontrar equipamento perdido próximo à toca.</p>
+    </div>
+  </div>
+</article>
+
+  <h3 class="grupo">Forja-Funda — O Que Dorme Sob as Fortalezas</h3>
+  <p class="lore">As cidadelas do Grão-Senhor Torin Pedra-Firme são escavadas cada vez mais fundo em busca de veios puros. Mas nem todo juramento resiste ao ouro de Veludo, nem toda câmara selada deveria ser reaberta — e algumas coisas na rocha escavam de volta.</p>
+
+  <p class="lore">Ameaças complementares de Forja-Funda: escavadores renegados e agentes estrangeiros que enfraquecem as fortalezas antes que os monstros alcancem suas muralhas.</p>
+
+<article class="creature">
+<div class="stat" id="criatura-agente-cortesao-sabotador-de-veludo-forja-funda">
+<div class="stat-head">
+      <span class="nome">Agente Cortesão / Sabotador de Veludo — Forja-Funda <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+<figure class="plate">
+    <img src="_print/sabotador_de_veludo.jpg" alt="Agente Cortesão / Sabotador de Veludo — Forja-Funda">
+    <figcaption><b>Agente Cortesão / Sabotador de Veludo</b> — contratos e presentes abrem as portas que uma espada não alcançaria.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">120</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">24</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">22</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+6</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+10</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+12</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +9 | <b>Percepção:</b> +10</p>
+      <p><b>Descrição:</b> Um diplomata felino chega com presentes, contratos e pequenas dívidas. Atua em Forja-Funda a serviço de uma facção de Veludo, manipulando guildas para abrir as fortalezas sem uma guerra declarada.</p>
+
+      <p><b>Atributos:</b> For 1, Des 3, Con 1, Int 4, Sab 2, Car 5.</p>
+      <p><b>Ataques:</b> Espada-Bengala +13 (1d6+5 perfuração, 18).</p>
+      <p><b>Chantagem Preparada (Padrão, 3 PM):</b> Um inimigo que compreenda sua fala em alcance curto faz Vontade (CD 19); se falhar, fica pasmo por 1 rodada. Sofrer dano encerra o efeito; uma resistência bem-sucedida concede imunidade até o fim da cena.</p>
+      <p><b>Cláusula de Fuga (Movimento, 2 PM):</b> Distrai um inimigo adjacente com um documento falso: Enganação +14 contra Intuição. Se vencer, esse inimigo fica desprevenido até o início do próximo turno do agente.</p>
+      <p class="tesouro"><b>Tesouro:</b> T$ 250, letras de crédito e contratos que revelam quais guildas foram comprometidas.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-automato-de-fundicao-desgovernado-forja-funda">
+<div class="stat-head">
       <span class="nome">Autômato de Fundição Desgovernado — Forja-Funda <span class="tipo">Construto Grande</span></span>
       <span class="nd">ND 5</span>
     </div>
+<figure class="plate">
+    <img src="_print/automato_de_fundicao_desgovernado.jpg" alt="Autômato de Fundição Desgovernado">
+    <figcaption><b>Autômato de Fundição Desgovernado</b> — nas câmaras profundas de Forja-Funda, o golem de ferro fundido avança com magma vazando da fornalha interna.</figcaption>
+  </figure>
     <div class="stat-body">
-      <div class="linha-combate">Iniciativa +3 | Percepção +5 (visão no escuro) | Defesa 25 | Fort +14, Ref +3, Von +5 | PV 165 | Desl. 6m</div>
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">165</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">10</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">25</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+14</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+3</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +3 | <b>Percepção:</b> +5 (visão no escuro)</p>
+
       <p><b>Atributos:</b> For 6, Des 0, Con —, Int —, Sab 0, Car –4.</p>
       <p><b>Imunidades e Resistências:</b> Redução de dano 10/adamante; imunidade a fogo, veneno, efeitos mentais, sangramento e fadiga.</p>
       <p><b>Ataques:</b> Martelo-Pilão de Ferro +16 (2d10+10 impacto) e Jato de Escória (cone de 6m, Reflexos CD 19, 4d6 fogo, recarga 1d4 rodadas).</p>
@@ -562,6 +2034,85 @@
       <p class="gancho"><b>Gancho de Campanha:</b> Sabotadores contratados no mercado clandestino adulteraram as runas de contenção de uma câmara profunda de Forja-Funda, liberando autômatos antigos e ameaçando romper a confiança entre ursos e lobos.</p>
     </div>
   </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-guerreiro-quebra-juramento-forja-funda">
+<div class="stat-head">
+      <span class="nome">Guerreiro Quebra-Juramento — Forja-Funda <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/guerreiro_quebra_juramento.jpg" alt="Guerreiro Quebra-Juramento — Forja-Funda">
+    <figcaption><b>Guerreiro Quebra-Juramento</b> — o selo raspado não esconde a origem do aço.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">92</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">10</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">21</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+3</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +4 | <b>Percepção:</b> +5 (visão no escuro)</p>
+
+      <p><b>Atributos:</b> For 4, Des 0, Con 4, Int 1, Sab 1, Car 0.</p>
+      <p><b>Aço de Forja-Funda:</b> Redução de dano 2 (armadura de placas obra-prima).</p>
+      <p><b>Ataques:</b> Martelo de Forja +12 (1d10+8 impacto) ou Pancada de Escudo +10 (1d6+6 impacto; empurra o alvo 1,5m).</p>
+      <p><b>Muralha de Ferro (Reação, 2 PM):</b> Ergue o escudo em postura de fortaleza: recebe +4 na Defesa contra um ataque e, se o ataque errar, o agressor fica desprevenido contra o próximo golpe do guerreiro.</p>
+      <p><b>Técnica do Quebra-Elmos (Padrão, 2 PM):</b> Golpe de martelo visando a cabeça; se acertar, causa +1d10 de dano e o alvo faz Fortitude (CD 16) ou fica atordoado por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Armadura de placas de aço de Forja-Funda (T$ 250) e um martelo com o selo da fortaleza raspado a lima.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Expulso da guilda por vender segredos de fundição a agentes de Veludo, agora luta como mercenário — e sabe o caminho secreto para dentro da cidadela onde cresceu.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-saqueador-de-veios-minerador-renegado">
+<div class="stat-head">
+      <span class="nome">Saqueador de Veios / Minerador Renegado <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+<figure class="plate">
+    <img src="_print/saqueador_de_veios.jpg" alt="Saqueador de Veios / Minerador Renegado">
+    <figcaption><b>Saqueador de Veios</b> — a picareta avança além do selo de segurança quebrado.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">95</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">12</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">20</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">6m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+10</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+4</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+5</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +4 | <b>Percepção:</b> +7 (visão no escuro)</p>
+      <p><b>Descrição:</b> Um escavador urso ignora selos de segurança para alcançar minério proibido. Carrega explosivos de mineração e vende mapas de galerias instáveis a quem pagar primeiro.</p>
+
+      <p><b>Atributos:</b> For 4, Des 0, Con 4, Int 2, Sab 2, Car 0.</p>
+      <p><b>Ataques:</b> Picareta de Veio +12 (1d6+8 perfuração, ×3).</p>
+      <p><b>Carga de Demolição (Padrão, 3 PM):</b> Lança uma carga em alcance curto; criaturas num raio de 3m sofrem 3d6 de fogo, Reflexos (CD 17) reduz à metade. Não provoca desabamentos automáticos: estruturas dependem do terreno preparado pelo mestre.</p>
+      <p><b>Ler a Rocha:</b> Ofício (mineração) +12 para identificar vigas frágeis, veios e sinais de escavação de criaturas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Minério roubado (T$ 130) e um mapa marcado com selos de interdição.</p>
+    </div>
+  </div>
+</article>
+
+<article class="creature">
+<div class="stat" id="criatura-verme-da-rocha-anciao-forja-funda">
+<div class="stat-head">
+      <span class="nome">Verme-da-Rocha Ancião — Forja-Funda <span class="tipo">Monstro Enorme</span></span>
+      <span class="nd">ND 7</span>
+    </div>
+<figure class="plate">
+    <img src="_print/verme_da_rocha_anciao.jpg" alt="Verme-da-Rocha Ancião — Forja-Funda">
+    <figcaption><b>Verme-da-Rocha Ancião</b> — o chão da mina cede diante de mandíbulas cobertas de minério.</figcaption>
+  </figure>
+    <div class="stat-body">
+<table class="combat-vitals"><tbody><tr><td class="vital-pv"><span class="metric-label">Vida (PV)</span><strong class="metric-value">260</strong></td><td class="vital-pm"><span class="metric-label">Mana (PM)</span><strong class="metric-value">18</strong></td><td class="vital-defense"><span class="metric-label">Defesa</span><strong class="metric-value">27</strong></td><td class="vital-speed"><span class="metric-label">Deslocamento</span><strong class="metric-value">9m, escavação 9m</strong></td></tr></tbody></table>
+<table class="combat-saves"><caption>Resistências</caption><tbody><tr><td class="save-fort"><span class="metric-label">Fort.</span><strong class="metric-value">+16</strong></td><td class="save-ref"><span class="metric-label">Ref.</span><strong class="metric-value">+6</strong></td><td class="save-von"><span class="metric-label">Von.</span><strong class="metric-value">+8</strong></td></tr></tbody></table>
+<p class="combat-senses"><b>Iniciativa:</b> +5 | <b>Percepção:</b> +10 (sentido sísmico 18m)</p>
+
+      <p><b>Atributos:</b> For 7, Des 0, Con 6, Int –4, Sab 2, Car –3.</p>
+      <p><b>Imunidades e Resistências:</b> Redução de dano 10 (carapaça mineral); imunidade a fogo (vive junto a veios de magma).</p>
+      <p><b>Ataques:</b> Mandíbulas Trituradoras +20 (2d10+12 perfuração e agarrar).</p>
+      <p><b>Engolir:</b> Contra uma criatura Média ou menor que esteja agarrando, pode engoli-la com um ataque bem-sucedido. Dentro do verme, a vítima sofre 4d6 de ácido por rodada e precisa causar 30 de dano com arma leve para abrir caminho para fora.</p>
+      <p><b>Investida Sísmica (Completa, recarga 1d4 rodadas):</b> Atravessa 12m em linha reta rompendo rocha e muralha; criaturas no caminho fazem Reflexos (CD 22) ou sofrem 4d8+12 de impacto e ficam caídas.</p>
+      <p><b>Emergir Tremendo:</b> Quando irrompe do solo, criaturas em alcance curto em contato com o chão fazem Reflexos (CD 20) ou ficam caídas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Placas da carapaça (T$ 700 para as forjas) e cristais e minérios raros no bucho (T$ 300).</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Despertado pelas detonações de mineradores renegados, o verme abre túneis que conectam fortalezas seladas de Forja-Funda — e os batedores juram que algo mais antigo ainda caminha pelos corredores que ele deixa para trás.</p>
+    </div>
+  </div>
+</article>
 
   <footer class="fim">Beastheim • Bestiário dos Sete Reinos • Compatível com Tormenta 20</footer>
 </div>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#4a3268;--accent-dark:#2e1f44">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Nocturna</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Nocturna</h1>
+<p class="tagline">A Fronteira do Eco</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/arconte_malakor.jpg" alt="Arconte Malakor">
+<div class="cap">Arconte Malakor — aceitou a trégua por cálculo; aguarda a primeira rachadura no brilho do Sol.</div></figure>
+<p class="intro">No sudeste de Beastheim, a luz simplesmente não chega: o reino inteiro vive dentro de um complexo de ravinas e cavernas, e suas torres de mago crescem invertidas — cravadas de cima para baixo nos paredões, com as agulhas apontando para o abismo. Sinos e correntes guiam os viajantes de Nocturna pela penumbra perpétua; quem conhece seus ritmos percebe, de longe, quando um som se repete sem fonte real — e sabe que alguém, em algum lugar, está mentindo em voz alta.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Morcego</td><td>Mago, Feiticeiro ou Bruxo</td><td>Nyxar</td><td>Agulha de Obsidiana</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Arconte Malakor</td><td colspan="2">Escória</td><td>Solária</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Nocturna</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes da paz, o Arconte Malakor conduzia conjuradores e espiões noturnos em disputas arcanas diretas contra Solária — a velha guerra entre o dia e a noite, travada em fronteiras onde inquisidores caçavam ecos e acólitos apagavam archotes. Nenhum dos lados venceu; os dois aprenderam a temer o crepúsculo.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Nas duas décadas de calmaria, Malakor recolheu-se às torres para catalogar magias proibidas e relíquias antigas, mantendo com Escória uma parceria discreta e eficiente: relíquias por rotas, segredos por silêncio. Quando um alto inquisidor de Solária apareceu morto nos limites do reino, o Arconte entendeu imediatamente o tamanho do perigo — não quer que a morte atraia uma invasão, e permite examinar a cena sob supervisão erudita.</p>
+<h3 class="grupo">O Governante — Arconte Malakor</h3>
+<p class="body">Malakor é antigo o bastante para lembrar por que as guerras começam e paciente o bastante para não começá-las. Exige que provas mágicas sejam preservadas antes de virarem acusações; despreza a pressa como vício de gente que morre cedo. Dizem que não dorme — estuda; que não esquece — arquiva; e que a única luz que tolera no sanctum é a das relíquias que ainda não decifrou. São cada vez menos.</p>
+<div class="deity"><span class="dname">Nyxar, o Tecelão do Véu Noturno</span><br>
+<span class="ddom">Magia oculta, noite, ecos, sangue e conhecimento proibido</span>
+<p class="dquote">“Na escuridão, os olhos enganam, mas o som revela a verdade. Beba do segredo arcano, mesmo que o preço seja cobrado em sangue ou sanidade.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_nocturna.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Agulha de Obsidiana</b> — Capital-torre invertida do Arconte, pendurada sobre o abismo mais fundo com a agulha apontando para baixo. Seus andares descem em vez de subir e não se contam em degraus, mas em permissões; o último exige uma pergunta que Malakor ainda não saiba responder.</li><li><b>Torres dos Sinos</b> — Rede de campanários que guia viajantes pela penumbra. Cada ritmo é um mapa; um sino fora de compasso é alarme — ou armadilha para quem decorou o compasso errado.</li><li><b>Abismo do Eco</b> — Fenda onde todo som retorna sete vezes, cada vez com uma palavra a menos. Os acólitos o usam para destilar confissões; os poetas, para editar versos.</li><li><b>Biblioteca Soterrada</b> — O grande arquivo de magias proibidas e relíquias catalogadas pelo Arconte. Guardiões mortos-vivos patrulham as alas; o silêncio ali não é regra — é material de construção.</li><li><b>Bocas da Superfície</b> — Inúmeras fendas, grutas e rachaduras que sobem das ravinas até o mundo iluminado. Nenhum exército consegue vigiar todas — e Nocturna conta exatamente com isso.</li><li><b>Caminho de Escória</b> — O grande túnel descendente que liga as ravinas às galerias do Rato-Rei. A aliança entre morcegos e ratos não foi assinada em papel: foi escavada.</li><li><b>Ponte das Correntes</b> — Travessia suspensa sobre o rio sem luz. As correntes cantam no vento; os nativos atravessam de ouvido, e recomendam aos visitantes que não olhem para baixo — nem para cima.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Nocturna</h2></div>
+<p class="body">O povo da noite navega pelo som: cada bairro tem seu ritmo de sinos, cada família, sua assinatura de ecos. Seus magos catalogam o proibido em bibliotecas soterradas — registrar conhecimento raro é dever sagrado de Nyxar —, e suas feiticeiras tecem véus de penumbra nos balcões das torres. Mentir é fácil no escuro; por isso Nocturna não julga pelo rosto, e sim pela voz. E vozes, aqui, têm memória.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_mago.jpg" alt="Súdito"><figcaption>Mago da Biblioteca Soterrada — todo saber proibido merece um fichário.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_maga.jpg" alt="Súdita"><figcaption>Feiticeira do Véu — tece a luz das estrelas como quem guarda um segredo por fio.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Nocturna sabem</div>
+<h3>A Décima Hora</h3>
+<p>A noite de Beastheim tem nove horas; Nocturna está forjando a décima. Nas câmaras sob o Abismo do Eco, os conjuradores do Arconte tecem o maior feitiço jamais catalogado: um <b>véu de treva e silêncio</b> que, quando invocado, rolará sobre as fronteiras como uma maré — uma hora inteira que não consta em relógio algum. Dentro dela, só enxerga e só ouve quem conhece os ritmos secretos dos sinos; exércitos inteiros poderiam marchar, invisíveis e mudos, até os portões de Solária. Malakor a chama de escudo. Seus generais, em pensamento, usam outra palavra.</p>
+<p>O feitiço cobra em voz: cada cidadão de Nocturna doou ao véu <b>uma hora da própria fala</b>, vertida em frascos de eco na Biblioteca Soterrada. A rouquidão leve que resta é a marca dos que pagaram — um traço que nenhuma das duas peles esconde, e pelo qual os filhos da noite se reconhecem em qualquer corte do continente. Malakor, porém, hesita em concluir a obra: o véu, ao passar, apaga toda gravação de eco que toca. Todas, sem exceção: inclusive as do arquivo que Malakor passou a vida construindo — e talvez, temem os mais próximos, as próprias vozes doadas pelos cidadãos, que nunca mais poderiam ser devolvidas.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Um frasco de eco vazou e uma voz doada «escapou»: percorre os sinos à noite, chamando o próprio dono pelo nome. O dono, um juiz respeitado, pagaria qualquer coisa para silenciá-la — pois a voz anda confessando o que ele fez na guerra.</li><li>Inquisidores de Solária notaram a rouquidão comum aos emissários de Nocturna e acreditam ter descoberto uma praga — ou um juramento sombrio coletivo. Uma delegação «médica» pede permissão para investigar. Malakor precisa recusar sem confirmar nada.</li><li>Os conjuradores descobriram que a morte do inquisidor Caio Ardent deixou um eco preso na fronteira — a última testemunha do verdadeiro assassino. Recuperá-lo inocentaria Nocturna; mas o rastro de quem o colher levará, inevitavelmente, até as câmaras da Décima Hora.</li></ul>
+<footer class="fim">Beastheim • Reino de Nocturna • A Fronteira do Eco</footer>
+</div>
+</body></html>

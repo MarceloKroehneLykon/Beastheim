@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--accent:#5c2a6b;--accent-dark:#3d1c48">
+<head><meta charset="UTF-8"><title>Beastheim — Reino de Veludo</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --parchment:#f1e7cf; --parchment-dark:#e6d9b8; --ink:#2b2118; --gold:#a8842c; --gold-light:#c9a94f; --bone:#efe6d0; }
+  html, body { margin:0; padding:0; background:var(--parchment); color:var(--ink);
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; font-size:10.2pt; line-height:1.42; }
+  .page-pad { padding:13mm 14mm; }
+  .cover { page-break-after:always; height:297mm; overflow:hidden; padding:11mm 14mm 9mm 14mm;
+    display:flex; flex-direction:column; }
+  .cover-frame { border:2.5pt solid var(--accent-dark); outline:1pt solid var(--gold); outline-offset:3pt;
+    padding:6mm 8mm 5mm 8mm; flex:1; display:flex; flex-direction:column; }
+  .cover .kicker { text-align:center; font-size:9pt; letter-spacing:.3em; color:var(--gold);
+    font-variant:small-caps; }
+  .cover h1 { font-size:30pt; text-align:center; margin:1mm 0 0 0; letter-spacing:.22em; text-indent:.22em;
+    color:var(--accent-dark); font-variant:small-caps; }
+  .cover .tagline { text-align:center; font-style:italic; margin:.5mm 0 0 0; color:#5a4632; font-size:11pt; }
+  .rule-ornament { display:flex; align-items:center; gap:3mm; margin:3mm 0; }
+  .rule-ornament::before, .rule-ornament::after { content:""; flex:1; height:1pt;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .rule-ornament span { color:var(--accent); font-size:11pt; }
+  .cover-art img { width:100%; max-height:112mm; object-fit:cover; display:block; border:1.2pt solid var(--accent-dark); }
+  .cover-art .cap { text-align:center; font-size:8.3pt; font-style:italic; color:#6b5740; margin-top:1.2mm; }
+  .cover .intro { margin-top:2.5mm; text-align:justify; font-size:9.8pt; }
+  table.info { width:100%; border-collapse:collapse; margin:2.5mm 0 0 0; font-size:9pt; }
+  table.info th { background:var(--accent-dark); color:var(--bone); font-variant:small-caps; font-weight:600;
+    padding:1.4mm 2mm; text-align:left; border:.8pt solid var(--accent-dark); }
+  table.info td { padding:1.4mm 2mm; border:.8pt solid #b89d6a; background:var(--parchment-dark); }
+  .cover .badge { margin-top:auto; text-align:center; font-variant:small-caps; letter-spacing:.14em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+  .part { page-break-before:always; }
+  .part-banner { background:linear-gradient(180deg,var(--accent) 0%,var(--accent-dark) 100%); color:var(--bone);
+    padding:3mm 5mm; border-top:1.4pt solid var(--gold); border-bottom:1.4pt solid var(--gold); margin:0 0 4mm 0; }
+  .part-banner .kicker { font-size:8.5pt; letter-spacing:.3em; font-variant:small-caps; color:var(--gold-light); }
+  .part-banner h2 { margin:.5mm 0 0 0; font-size:15pt; font-variant:small-caps; letter-spacing:.08em; font-weight:700; }
+  h3.grupo { font-size:12.5pt; color:var(--accent-dark); font-variant:small-caps; letter-spacing:.06em;
+    margin:4.5mm 0 1.5mm 0; border-bottom:1.2pt solid var(--gold); padding-bottom:.8mm; }
+  p.body { text-align:justify; margin:0 0 2.5mm 0; }
+  p.lore { text-align:justify; margin:0 0 2.5mm 0; font-style:italic; color:#4a3a28; }
+  .contexto { border-left:2.5pt solid var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:0 0 3.5mm 0; font-size:9.6pt; text-align:justify; }
+  .contexto b { color:var(--accent-dark); }
+  figure.plate { margin:2.5mm 0 3.5mm 0; page-break-inside:avoid; }
+  figure.plate img { width:100%; display:block; border:1.2pt solid var(--accent-dark);
+    box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold); }
+  figure.plate figcaption { text-align:center; font-size:8.5pt; font-style:italic; color:#6b5740; margin-top:1.4mm; }
+  figure.plate figcaption b { font-style:normal; font-variant:small-caps; color:var(--accent-dark); }
+  .duo { display:flex; gap:4mm; page-break-inside:avoid; }
+  .duo figure.plate { flex:1; margin:2.5mm 0; }
+  .mapbox { border:1.4pt solid var(--accent-dark); box-shadow:0 0 0 2.5pt var(--parchment),0 0 0 3.3pt var(--gold);
+    margin:2mm 0 3mm 0; page-break-inside:avoid; }
+  .mapbox svg { display:block; width:100%; height:auto; }
+  ol.pois { margin:1mm 0 0 0; padding-left:6mm; font-size:9.4pt; }
+  ol.pois li { margin-bottom:1.6mm; text-align:justify; }
+  ol.pois b { color:var(--accent-dark); font-variant:small-caps; }
+  .deity { border:1pt solid var(--accent-dark); background:var(--bone); padding:2.5mm 3.5mm; margin:3mm 0;
+    page-break-inside:avoid; box-shadow:2pt 2pt 0 rgba(0,0,0,.12); }
+  .deity .dname { font-variant:small-caps; font-weight:bold; color:var(--accent-dark); font-size:11pt; }
+  .deity .ddom { font-size:8.6pt; color:#6b5740; font-style:italic; }
+  .deity .dquote { margin:1.5mm 0 0 0; font-style:italic; text-align:justify; }
+  .twoskins { border:1.2pt dashed var(--gold); background:var(--parchment-dark); padding:2.5mm 3.5mm;
+    margin:3mm 0; font-size:9.3pt; text-align:justify; page-break-inside:avoid; }
+  .twoskins b { color:var(--accent-dark); font-variant:small-caps; }
+  .secret { background:#241d16; color:var(--bone); border:1.4pt solid var(--gold); padding:4mm 5mm;
+    margin:3mm 0 4mm 0; page-break-inside:avoid; }
+  .secret .skicker { font-size:8.5pt; letter-spacing:.26em; font-variant:small-caps; color:var(--gold-light);
+    border-bottom:.8pt solid var(--gold); padding-bottom:1.5mm; margin-bottom:2mm; }
+  .secret h3 { margin:0 0 2mm 0; font-size:14pt; font-variant:small-caps; color:#fff; letter-spacing:.06em; }
+  .secret p { text-align:justify; margin:0 0 2mm 0; font-size:9.6pt; }
+  .secret b { color:var(--gold-light); }
+  ul.hooks { margin:1mm 0 0 0; padding-left:5.5mm; }
+  ul.hooks li { margin-bottom:1.6mm; text-align:justify; font-size:9.5pt; }
+  footer.fim { margin-top:5mm; text-align:center; font-variant:small-caps; letter-spacing:.18em;
+    color:var(--accent-dark); font-size:9pt; border-top:1pt solid var(--gold); padding-top:2mm; }
+</style></head>
+<body>
+<div class="cover"><div class="cover-frame">
+<div class="kicker">Os Sete Reinos de Beastheim</div>
+<h1>Veludo</h1>
+<p class="tagline">A Cidade que Observa</p>
+<div class="rule-ornament"><span>❖</span></div>
+<figure class="cover-art" style="margin:0"><img src="_print/duque_cassian_mirel.jpg" alt="Duque Cassian Mirel">
+<div class="cap">Duque Cassian Mirel — parece superficial; nota quem evita espelhos e quem troca de máscara.</div></figure>
+<p class="intro">Na costa sudoeste, onde o mar devolve a luz em dobro, ergue-se Veludo: salões espelhados, teatros, jardins murados e uma etiqueta que corta mais fundo que aço. Uma humilhação pública fecha mais portas que uma ameaça; um elogio bem colocado abre passagens que nem o arquiteto lembrava.</p>
+<table class="info">
+<tr><th>Forma animal</th><th>Classe de sinergia</th><th>Divindade</th><th>Capital</th></tr>
+<tr><td>Gato</td><td>Bardo (Nobreza)</td><td>Miravelle</td><td>Miravela</td></tr>
+<tr><th>Governante</th><th colspan="2">Aliado</th><th>Inimigo</th></tr>
+<tr><td>Duque Cassian Mirel</td><td colspan="2">Solária</td><td>Escória</td></tr>
+</table>
+<div class="badge">Guia do Reino • Compatível com Tormenta 20</div>
+</div></div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Guia do Reino</div><h2>História de Veludo</h2></div>
+<h3 class="grupo">Antes do Tratado</h3>
+<p class="body">Antes do tratado, Veludo travava embates constantes contra os infiltradores de Escória — uma guerra de porões, heranças envenenadas e criados comprados — enquanto lucrava, com elegância impecável, com as disputas entre os reinos vizinhos. Nenhum exército de Veludo jamais marchou; não foi preciso.</p>
+<h3 class="grupo">Os Vinte Anos de Paz</h3>
+<p class="body">Nesses vinte anos, Cassian Mirel transformou sua corte no centro cultural e diplomático do continente: óperas, bailes de máscara, tratados assinados entre um minueto e outro. Cultivou a aliança reluzente com Solária e usou bardos e cortesãos para minar, por baixo dos panos, tanto a influência de Escória quanto o prestígio rústico de Forja-Funda. Em Veludo, até a espionagem tem dress code.</p>
+<h3 class="grupo">O Governante — Duque Cassian Mirel</h3>
+<p class="body">Cassian Mirel recebe cada convidado como se já soubesse a pergunta que ele fará — porque, em geral, sabe. Mantém as aparências porque sua corte depende delas; exige discrição antes de permitir buscas em seus salões; e guarda, atrás do sorriso, um talento que poucos sobrevivem a descobrir: lembra de todos os rostos. De todos. Inclusive dos que só viu uma vez, no reflexo errado de um espelho de serviço.</p>
+<div class="deity"><span class="dname">Miravelle, a Dama do Espelho Dourado</span><br>
+<span class="ddom">Beleza, vaidade, ilusão, sedução e intriga</span>
+<p class="dquote">“O mundo é um palco feito para quem nasceu para brilhar. Cative os olhares, humilhe os medíocres com elegância e nunca suje as mãos quando uma palavra basta.”</p></div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Geografia</div><h2>Mapa do Reino</h2></div>
+<figure class='plate' style='margin:2mm 0 3mm 0'><img src='_print/mapa_veludo.jpg' alt='Mapa'><figcaption><b>Cartografia oficial do reino</b> — os locais nomeados são descritos abaixo.</figcaption></figure>
+<h3 class="grupo">Cidades e Pontos de Interesse</h3>
+<ul class="pois"><li><b>Miravela</b> — A capital dos espelhos. Suas fachadas de vidro e prata refletem o mar duas vezes; dizem que Miravelle passeia incógnita pelos salões — e que o espelho que a refletir quebra de vaidade.</li><li><b>Cais das Nove Luas</b> — Porto perfumado de especiarias e fofocas. Nove luminárias de prata marcam os berços; apagar uma é o sinal, conhecido de todos os contrabandistas, de que a alfândega está «distraída».</li><li><b>Teatro do Véu</b> — A grande ópera. O quarteto da casa termina toda valsa um compasso cedo — tradição, dizem; senha, sabem alguns.</li><li><b>Jardins Murados</b> — Labirintos de roseiras onde a corte negocia o que os salões não podem ouvir. Cada muro tem uma porta falsa; cada porta falsa, um jardineiro que cobra por esquecê-la.</li><li><b>Ilha do Baile</b> — Ilhota dos festivais de máscara. Uma noite por ano, títulos são abolidos por decreto — e metade dos tratados do continente nasce exatamente nessa noite.</li><li><b>Farol de Prata</b> — Guia os navios e, juram os marinheiros, reflete na névoa o rosto de quem mente a bordo. O faroleiro é surdo, cego e o homem mais bem pago de Veludo.</li><li><b>✦ Marca rúnica</b> — Um local que não consta em cartografia alguma. Ver «O Segredo do Reino».</li></ul>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Cultura</div><h2>O Povo de Veludo</h2></div>
+<p class="body">A nobreza de Veludo é uma classe, uma arte e uma arma. Seus fidalgos tocam alaúde nos jardins murados enquanto fecham negócios em três línguas; suas damas catalogam a corte por trás de leques de renda — quem dançou com quem, quem evitou qual espelho, quem usou a mesma máscara duas vezes. Plebeus talentosos podem subir: basta brilhar. O imperdoável não é a origem; é ser sem graça.</p>
+<div class="duo">
+<figure class="plate"><img src="_print/sudito_nobre.jpg" alt="Súdito"><figcaption>Nobre dos Jardins — o alaúde abre portas que a espada nem encontra.</figcaption></figure>
+<figure class="plate"><img src="_print/sudita_nobre.jpg" alt="Súdita"><figcaption>Dama do Salão de Espelhos — atrás do leque, a corte inteira em catálogo.</figcaption></figure>
+</div>
+<div class="twoskins"><b>As Duas Peles.</b> Todo filho de Beastheim veste duas peles: a humanoide e a fera do seu reino.
+O que é feito sob a pele animal não revela o rosto humanoide — a menos que uma cicatriz, uma falta de membro ou
+uma marca atravesse as formas. Por isso os segredos deste continente caminham de quatro patas; e por isso uma
+cicatriz vale ouro para espiões, inquisidores e chantagistas.</div>
+</div>
+
+<div class="part page-pad">
+<div class="part-banner"><div class="kicker">Confidencial</div><h2>O Segredo do Reino</h2></div>
+<div class="secret">
+<div class="skicker">Apenas os filhos de Veludo sabem</div>
+<h3>A Rede dos Espelhos Silenciosos</h3>
+<p>Todo metamorfo de Beastheim confia na mesma certeza: o que a fera faz, o rosto não paga. Veludo decidiu encerrar essa era. Nas oficinas sob o Teatro do Véu, artesãos-devotos de Miravelle prateiam os <b>Espelhos Silenciosos</b>: vidros benzidos que refletem sempre a outra pele. Quem passa diante deles em forma animal aparece no vidro com seu rosto humanoide; quem passa em forma humanoide aparece com a fera que carrega dentro. O disfarce perfeito de Beastheim simplesmente não funciona diante de um Espelho Silencioso. Disfarçados de presentes diplomáticos, candelabros de casamento e prêmios de torneio, já pendem em salões de quatro capitais. A corte os chama, entre taças, de «as janelas honestas».</p>
+<p>Cada reflexo relevante é copiado a lápis de prata no <b>Catálogo dos Rostos Duplos</b> — o arquivo que Cassian consulta quando «adivinha» perguntas. O anonimato das duas peles, moeda de todos os espiões do continente, termina onde pende um espelho de Veludo; e nenhum reino sabe ainda que a parede o observa. O Duque não planeja chantagem grosseira: planeja ser, quando o tratado ranger, o único homem em Beastheim que sabe quem realmente fez o quê.</p>
+</div>
+<h3 class="grupo">Ganchos de Aventura</h3>
+<ul class="hooks"><li>Um Espelho Silencioso a caminho da corte de Solária quebrou no transporte. O caco maior ainda guarda, gravada, a última imagem refletida: um leão sem cicatriz alguma escoltando ouro pelas dunas de Solária — e, sobreposto a ele, um rosto humanoide que ninguém deveria conhecer. Três reinos pagariam fortunas pelo fragmento.</li><li>Uma dama do Catálogo descobriu o próprio irmão numa página: em forma de gato, ele vende segredos a Escória. Denunciá-lo expõe a Rede; calar-se trai o Duque. Ela procura terceiros... discretos.</li><li>O Rato-Rei soube das «janelas honestas» e quer uma — ou sua destruição. Enviou ladrões que não se refletem bem: ratos sem marca alguma, escolhidos a dedo. A caçada acontece durante o baile da Ilha, sob mil máscaras.</li></ul>
+<footer class="fim">Beastheim • Reino de Veludo • A Cidade que Observa</footer>
+</div>
+</body></html>
