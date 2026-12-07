@@ -56,6 +56,19 @@
       </div>
       <p class="hint">A ficha web soma o atributo de classe aos PM de Bardo, Clérigo, Mago e Paladino. Se você já o incluiu em PM adicionais, remova-o para evitar contagem dupla.</p>
       <p class="hint">Informe os atributos <strong>base</strong> de Tormenta20. O bônus da raça é somado automaticamente ao total e aos cálculos dependentes.</p>
+      <div class="attribute-buy no-print">
+        <label>Método de atributos
+          <select data-field="metodo_atributos" id="metodo-atributos">
+            <option value="manual">Manual / rolagem / avanços</option>
+            <option value="pontos">Compra por pontos (criação)</option>
+          </select>
+        </label>
+        <div id="attribute-buy-info" hidden>
+          <p id="attribute-buy-status" class="attribute-buy-status" aria-live="polite"></p>
+          <p class="hint">10 pontos iniciais; base −1 devolve 1 ponto. Custos totais: 0 = 0, 1 = 1, 2 = 2, 3 = 4, 4 = 7. A raça não consome pontos.</p>
+          <p class="hint">Para valores rolados, avanços posteriores ou ajustes da mesa, use o modo manual.</p>
+        </div>
+      </div>
       <div class="migration-notice" id="migration-notice" hidden>Esta ficha foi criada na versão anterior. Confira os atributos base: se você já havia incluído os bônus raciais, remova-os para não somá-los duas vezes. <button type="button" id="migration-confirm">Já conferi</button></div>
       <div class="attributes" id="attributes"></div>
       <details class="details"><summary>Ajustes de vida, defesa e deslocamento</summary>
@@ -118,6 +131,10 @@
         <select data-field="aura_sagrada"><option value="Não">Não</option><option value="Sim">Sim</option></select>
       </label>
       <p id="aura-status" class="hint" aria-live="polite"></p>
+      <label id="fuga-opcao" hidden>Fuga Formidável ativa (Ladino)
+        <select data-field="fuga_formidavel"><option value="Não">Não</option><option value="Sim">Sim</option></select>
+      </label>
+      <p id="fuga-status" class="hint" aria-live="polite"></p>
       <label id="tipo-armadura-opcao" hidden>Tipo de armadura (para Pele de Ferro)
         <select data-field="tipo_armadura"><option value="">Não informado</option><option value="nenhuma">Sem armadura</option><option value="leve">Leve</option><option value="pesada">Pesada</option></select>
       </label>

@@ -4,6 +4,7 @@
   var reviewAttributes = false;
   var attributes = [["for", "Força"], ["des", "Destreza"], ["con", "Constituição"], ["int", "Inteligência"], ["sab", "Sabedoria"], ["car", "Carisma"]];
   var attrs = document.getElementById("attributes");
+  var attributeControls = [];
   attributes.forEach(function (item) {
     var card = document.createElement("div"); card.className = "attribute-card";
     var title = document.createElement("div"); title.className = "attribute-name"; title.textContent = item[1];
@@ -14,10 +15,17 @@
     var input = document.createElement("input");
     input.type = "number"; input.defaultValue = "0"; input.value = "0"; input.dataset.field = item[0];
     input.setAttribute("aria-label", item[1] + " base"); label.appendChild(input);
+    var adjust = document.createElement("div"); adjust.className = "attribute-adjust no-print"; adjust.hidden = true;
+    var decrease = document.createElement("button"); decrease.type = "button"; decrease.textContent = "−";
+    decrease.setAttribute("aria-label", "Diminuir " + item[1]);
+    var increase = document.createElement("button"); increase.type = "button"; increase.textContent = "+";
+    increase.setAttribute("aria-label", "Aumentar " + item[1]);
+    adjust.appendChild(decrease); adjust.appendChild(increase);
+    attributeControls.push({ id: item[0], input: input, container: adjust, decrease: decrease, increase: increase });
     var racialLabel = document.createElement("label"); racialLabel.textContent = "Raça";
     var racial = document.createElement("input"); racial.readOnly = true; racial.dataset.output = item[0] + "_racial"; racial.setAttribute("aria-label", "Bônus racial de " + item[1]); racialLabel.appendChild(racial);
     components.appendChild(label); components.appendChild(racialLabel);
-    card.appendChild(title); card.appendChild(totalLabel); card.appendChild(components); attrs.appendChild(card);
+    card.appendChild(title); card.appendChild(totalLabel); card.appendChild(components); card.appendChild(adjust); attrs.appendChild(card);
   });
   function options(id, values) {
     var select = document.getElementById(id);
@@ -275,6 +283,22 @@
     refreshPowers(selected);
     refreshRuleSelectors();
     var currentValues = values();
+    var pointMode = currentValues.metodo_atributos === "pontos";
+    var pointStatus = T20Rules.attributePoints(currentValues);
+    document.getElementById("attribute-buy-info").hidden = !pointMode;
+    var pointMessage = document.getElementById("attribute-buy-status");
+    pointMessage.textContent = !pointStatus.valid
+      ? "Valores fora da compra por pontos. Use o modo manual para ajustá-los entre −1 e 4."
+      : pointStatus.remaining < 0
+        ? "Limite excedido em " + (-pointStatus.remaining) + " ponto(s). Reduza atributos para continuar."
+        : "Pontos restantes: " + pointStatus.remaining + " de 10 · gastos: " + pointStatus.spent;
+    pointMessage.classList.toggle("invalid", !pointStatus.valid || pointStatus.remaining < 0);
+    attributeControls.forEach(function (control) {
+      control.input.readOnly = pointMode;
+      control.container.hidden = !pointMode;
+      control.decrease.disabled = !T20Rules.canAdjustAttribute(currentValues, control.id, -1);
+      control.increase.disabled = !T20Rules.canAdjustAttribute(currentValues, control.id, 1);
+    });
     var training = T20Rules.trainingPlan(currentValues);
     syncFixedSkillCheckboxes(training);
     currentValues = values();
@@ -298,6 +322,11 @@
     document.getElementById("aura-status").textContent = currentValues.classe === "Paladino" && currentValues.aura_sagrada === "Sim"
       ? level < 3 ? "Aura indisponível antes do 3º nível; nenhum bônus foi aplicado."
         : "Aura ativa: Carisma somado às resistências. Ajuste os PM atuais manualmente e desative quando terminar."
+      : "";
+    var hasEscape = currentValues.classe === "Ladino" && validPowers.indexOf("Fuga Formidável") !== -1;
+    document.getElementById("fuga-opcao").hidden = !hasEscape;
+    document.getElementById("fuga-status").textContent = hasEscape && currentValues.fuga_formidavel === "Sim"
+      ? "Fuga ativa: +3 m de deslocamento e +5 em Acrobacia e Atletismo. Ajuste 1 PM manualmente e desative ao terminar ou ao deixar de fugir."
       : "";
     document.getElementById("tipo-armadura-opcao").hidden = currentValues.classe !== "Bárbaro";
     document.getElementById("tipo-armadura-status").textContent = currentValues.classe === "Bárbaro"
@@ -408,6 +437,16 @@
     }
     return true;
   }
+  attributeControls.forEach(function (control) {
+    function adjust(direction) {
+      var current = values();
+      if (current.metodo_atributos !== "pontos" || !T20Rules.canAdjustAttribute(current, control.id, direction)) return;
+      control.input.value = String(Number(control.input.value) + direction);
+      refresh(); save();
+    }
+    control.decrease.addEventListener("click", function () { adjust(-1); });
+    control.increase.addEventListener("click", function () { adjust(1); });
+  });
   document.addEventListener("input", function (event) {
     if (!event.target.dataset.field) return;
     if (!validNumbers()) return;

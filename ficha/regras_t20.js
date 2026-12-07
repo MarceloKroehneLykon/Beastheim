@@ -24,6 +24,27 @@ var T20Rules = (function () {
     var result = Number(value);
     return isFinite(result) ? result : 0;
   }
+  var pointBuyAttributes = ["for", "des", "con", "int", "sab", "car"];
+  var pointBuyCosts = { "-1": -1, "0": 0, "1": 1, "2": 2, "3": 4, "4": 7 };
+  function attributePoints(values) {
+    var spent = 0;
+    for (var i = 0; i < pointBuyAttributes.length; i++) {
+      var value = values[pointBuyAttributes[i]];
+      if (value === "" || value == null || !Object.prototype.hasOwnProperty.call(pointBuyCosts, String(value))) {
+        return { valid: false, spent: null, remaining: null };
+      }
+      spent += pointBuyCosts[String(value)];
+    }
+    return { valid: true, spent: spent, remaining: 10 - spent };
+  }
+  function canAdjustAttribute(values, attribute, direction) {
+    var current = attributePoints(values);
+    if (!current.valid || pointBuyAttributes.indexOf(attribute) === -1 || (direction !== 1 && direction !== -1)) return false;
+    var next = Object.assign({}, values);
+    next[attribute] = String(Number(values[attribute]) + direction);
+    var result = attributePoints(next);
+    return result.valid && (result.remaining >= 0 || result.spent < current.spent);
+  }
   function classFeatures(classe, level) {
     var entries = T20_DATA.classFeatures.find(function (item) { return item.class === classe; });
     if (!entries) return [];
@@ -87,6 +108,12 @@ var T20Rules = (function () {
       out.pm_max += out.sab_total;
     }
     if (values.classe === "Bárbaro" && validPowers.indexOf("Fúria da Savana") !== -1) {
+      out.desloc_total = Math.max(0, number(values.deslocamento) + number(values.desloc_extra) + 3
+        - (result.carga_total > result.carga_limite ? 3 : 0));
+    }
+    if (values.classe === "Ladino" && validPowers.indexOf("Fuga Formidável") !== -1 && values.fuga_formidavel === "Sim") {
+      out.acrobacia_total += 5;
+      out.atletismo_total += 5;
       out.desloc_total = Math.max(0, number(values.deslocamento) + number(values.desloc_extra) + 3
         - (result.carga_total > result.carga_limite ? 3 : 0));
     }
@@ -276,6 +303,8 @@ var T20Rules = (function () {
   }
   return {
     normalize: normalize,
+    attributePoints: attributePoints,
+    canAdjustAttribute: canAdjustAttribute,
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,
