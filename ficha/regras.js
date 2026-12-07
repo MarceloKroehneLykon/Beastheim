@@ -125,8 +125,18 @@ var Beast = (function () {
       var racial = sheep && (id === "fortitude" || id === "reflexos") ? 2 : 0;
       if (bear && id === v.urso_pericia) racial += 2;
       if (animal && v.raca === "Rato" && id === "furtividade") racial += 2;
+      var cursePenalty = 0;
+      if (v.raca === "Leão" && v.patrono === "Vexis" && id === "furtividade") cursePenalty -= 3;
+      if (v.raca === "Urso" && v.patrono === "Vexis" &&
+          (id === "atletismo" || (id === "luta" && enabled(v.punicao_teste_forca)))) cursePenalty -= 2;
+      if (v.raca === "Lobo" && v.patrono === "Vexis" && id === "enganacao" && enabled(v.punicao_lealdade)) cursePenalty -= 2;
+      if (v.raca === "Leão" && v.patrono === "Miravelle" &&
+          (id === "furtividade" || id === "enganacao") && enabled(v.punicao_orgulho)) cursePenalty -= 2;
+      if (v.raca === "Ovelha" && v.patrono === "Miravelle" && id === "diplomacia" && enabled(v.punicao_la)) cursePenalty -= 1;
+      if (v.raca === "Ovelha" && v.patrono === "Vexis" && id === "furtividade" && enabled(v.punicao_ouro)) cursePenalty -= 2;
+      if (v.raca === "Rato" && v.patrono === "Kragor" && id === "fortitude" && enabled(v.punicao_fome)) cursePenalty -= 2;
       out[id + "_atributo"] = totals[skill[2]];
-      out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + (skill[4] ? number(v.penalidade) + carryPenalty : 0);
+      out[id + "_total"] = half + totals[skill[2]] + (trained ? training : 0) + number(v[id + "_outros"]) + racial + cursePenalty + (skill[4] ? number(v.penalidade) + carryPenalty : 0);
     }
     for (var subtotalIndex = 1; subtotalIndex <= 20; subtotalIndex++) {
       out["item_" + subtotalIndex + "_subtotal"] = Math.round(

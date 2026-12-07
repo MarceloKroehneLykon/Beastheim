@@ -95,6 +95,31 @@ assert.equal(bearWithForm.pontaria_total, bearWithoutForm.pontaria_total);
 const bearRanged = Beast.calculate({ raca: "Urso", animal: "Sim", des: 1, urso_pericia: "pontaria" }, data);
 assert.equal(bearRanged.pontaria_total - bearWithoutForm.pontaria_total, 2);
 assert.equal(bearRanged.luta_total, bearWithoutForm.luta_total);
+function curseDifference(values, skill) {
+  const normal = Beast.calculate({ ...values, patrono: "" }, data);
+  return Beast.calculate(values, data)[skill + "_total"] - normal[skill + "_total"];
+}
+assert.equal(curseDifference({ raca: "Leão", patrono: "Vexis" }, "furtividade"), -3);
+assert.equal(curseDifference({ raca: "Leão", patrono: "Vexis", animal: "Sim" }, "furtividade"), -3);
+assert.equal(curseDifference({ raca: "Urso", patrono: "Vexis" }, "atletismo"), -2);
+assert.equal(curseDifference({ raca: "Urso", patrono: "Vexis" }, "luta"), 0);
+assert.equal(curseDifference({ raca: "Urso", patrono: "Vexis", punicao_teste_forca: "Sim" }, "luta"), -2);
+for (const [race, god, field, skills, penalty] of [
+  ["Lobo", "Vexis", "punicao_lealdade", ["enganacao"], -2],
+  ["Leão", "Miravelle", "punicao_orgulho", ["furtividade", "enganacao"], -2],
+  ["Ovelha", "Miravelle", "punicao_la", ["diplomacia"], -1],
+  ["Ovelha", "Vexis", "punicao_ouro", ["furtividade"], -2],
+  ["Rato", "Kragor", "punicao_fome", ["fortitude"], -2]
+]) {
+  for (const skill of skills) {
+    assert.equal(curseDifference({ raca: race, patrono: god }, skill), 0);
+    assert.equal(curseDifference({ raca: race, patrono: god, [field]: "Sim" }, skill), penalty);
+    assert.equal(curseDifference({ raca: race, patrono: god, [field]: true }, skill), penalty);
+    assert.equal(curseDifference({ raca: race, patrono: god, [field]: "Não" }, skill), 0);
+  }
+}
+assert.equal(curseDifference({ raca: "Rato", patrono: "Kragor", punicao_fome: "Sim", animal: "Sim" }, "furtividade"), 0);
+assert.equal(curseDifference({ raca: "Ovelha", patrono: "Vexis", punicao_orgulho: "Sim" }, "enganacao"), 0);
 const loadBase = { for: 2, des: 2, deslocamento: 9, penalidade: -2, acrobacia_outros: 1 };
 const loadAtLimit = Beast.calculate({
   ...loadBase, item_1_quantidade: "2", item_1_peso: "7"
