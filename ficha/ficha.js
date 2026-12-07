@@ -280,6 +280,7 @@
     });
     var attributes = {};
     ["for", "des", "con", "int", "sab", "car"].forEach(function (attribute) { attributes[attribute] = Number(result[attribute + "_total"]) || 0; });
+    var baseProficiencies = (T20_DATA.classes[v.classe] || {}).proficiencies || [];
     var validPowers = [], validChoices = [];
     var originPowers = plan.origin.powers.slice();
     var originTormentaChoice = [v.origem_beneficio_1, v.origem_beneficio_2].indexOf("poder:Poder da Tormenta (escolha)") !== -1;
@@ -290,7 +291,6 @@
       originPowers = originPowers.filter(function (name) { return T20Rules.normalize(name) !== T20Rules.normalize(v.origem_poder_escolhido); });
       document.getElementById("origin-status").textContent += " Escolha um poder de combate válido para a origem; esta escolha não está aplicada.";
       document.getElementById("origin-status").classList.add("invalid");
-    var baseProficiencies = (T20_DATA.classes[v.classe] || {}).proficiencies || [];
     }
     if ((originTormentaChoice || v.origem === "Amnésico") && v.origem_poder_escolhido) {
       var chosenOrigin = T20_DATA.generalTormenta.find(function (power) {
@@ -324,16 +324,6 @@
       if ((v.classe === "Clérigo" || v.classe === "Paladino") && v.poder2 && v.poder2 !== v.poder) initialDivine.push(v.poder2);
       return racialPowers.concat(originPowers, initialDivine, redPower && !redDuplicate ? [redPower.name] : [], externalValid, validChoices);
     }
-    function addExternalThrough(choiceLevel) {
-      while (externalIndex < external.entries.length && external.entries[externalIndex].level <= choiceLevel) {
-        var entry = external.entries[externalIndex++];
-        var duplicate = acquiredPowers().some(function (old) {
-          var name = typeof old === "string" ? old : old.name;
-          var detail = typeof old === "string" ? "" : old.choice;
-          if (T20Rules.normalize(name) !== T20Rules.normalize(entry.name)) return false;
-          if (entry.name === "Aumento de Atributo") {
-            return typeof old === "string" || !old.level || !T20Rules.attributeId(detail)
-              || (T20Rules.attributeId(detail) === T20Rules.attributeId(entry.choice) && T20Rules.levelTier(old.level) === T20Rules.levelTier(entry.level));
     function historyAtLevel(choiceLevel) {
       var laterTraining = new Set();
       classPowerRows.forEach(function (candidate) {
@@ -350,6 +340,16 @@
       var knownTraining = plan.selected.filter(function (skill) { return !laterTraining.has(skill); });
       return T20Rules.derivePowerHistory(v, attributes, knownTraining, acquiredPowers(), choiceLevel, baseProficiencies);
     }
+    function addExternalThrough(choiceLevel) {
+      while (externalIndex < external.entries.length && external.entries[externalIndex].level <= choiceLevel) {
+        var entry = external.entries[externalIndex++];
+        var duplicate = acquiredPowers().some(function (old) {
+          var name = typeof old === "string" ? old : old.name;
+          var detail = typeof old === "string" ? "" : old.choice;
+          if (T20Rules.normalize(name) !== T20Rules.normalize(entry.name)) return false;
+          if (entry.name === "Aumento de Atributo") {
+            return typeof old === "string" || !old.level || !T20Rules.attributeId(detail)
+              || (T20Rules.attributeId(detail) === T20Rules.attributeId(entry.choice) && T20Rules.levelTier(old.level) === T20Rules.levelTier(entry.level));
           }
           return !T20Rules.repeatablePowers[entry.name] || !detail || T20Rules.normalize(detail) === T20Rules.normalize(entry.choice);
         });
@@ -506,6 +506,8 @@
       entry.detail.hidden = !selectedPower || !T20Rules.specialtyPowers[selectedPower.name];
       entry.spellConfirmation.hidden = !T20Rules.isSpellLearningPower(selected) && selected !== "Orar";
       if (T20Rules.isSpellLearningPower(selected)) entry.detail.firstChild.textContent = "Duas magias diferentes, separadas por ponto e vírgula";
+      else if (selected === "Orar") entry.detail.firstChild.textContent = "Uma magia divina de 1º círculo";
+      else if (selected === "Especialista em Escola" || selected === "Mestre em Escola") entry.detail.firstChild.textContent = "Escola de magia";
       else entry.detail.firstChild.textContent = "Escolha para este poder";
       entry.strikeBuilder.hidden = selected !== "Golpe Pessoal";
       if (selected === "Golpe Pessoal") {
@@ -516,8 +518,6 @@
       if (selected && !selectedPower) {
         var missingOption = document.createElement("option"); missingOption.value = selected; missingOption.textContent = selected + " — incompatível com a classe"; missingOption.disabled = true; entry.select.appendChild(missingOption);
       }
-      else if (selected === "Orar") entry.detail.firstChild.textContent = "Uma magia divina de 1º círculo";
-      else if (selected === "Especialista em Escola" || selected === "Mestre em Escola") entry.detail.firstChild.textContent = "Escola de magia";
       if (selected) {
         entry.select.value = selected;
         if (!inProgression) {
@@ -753,9 +753,13 @@
       return String(currentValues[field] || "").trim();
     });
     document.getElementById("other-magic-option").hidden = classCaster;
+    document.getElementById("external-magic-source").hidden = classCaster || currentValues.magias_outra_fonte !== "Sim";
     document.getElementById("spell-card").hidden = !classCaster && currentValues.magias_outra_fonte !== "Sim" && !hasSpellNotes;
     document.getElementById("arcanist-spell-progress").textContent = arcanist
       ? arcanist.path + ": até " + arcanist.circle + "º círculo; " + arcanist.baseSpells + " magias de progressão básica no nível atual. Magias de poderes, linhagens ou outras fontes são adicionais e precisam de conferência."
+      : currentValues.classe === "Bardo" ? "Bardo: até " + T20Rules.spellCircleAtLevel(currentValues) + "º círculo; a lista é arcana e limitada às três escolas escolhidas."
+      : currentValues.classe === "Clérigo" ? "Clérigo: até " + T20Rules.spellCircleAtLevel(currentValues) + "º círculo da lista divina."
+      : hasPrayer ? "Orar: magia divina de 1º círculo registrada pelo poder de Paladino."
       : "";
     document.getElementById("wizard-spell-preparation").hidden = !arcanist || arcanist.path !== "Mago";
     document.getElementById("witch-focus").hidden = !arcanist || arcanist.path !== "Bruxo";
@@ -764,13 +768,9 @@
       : "";
     result.magias_cd = T20Rules.spellDC(currentValues, result);
     document.getElementById("spell-cd-status").textContent = spellAttribute
-    document.getElementById("external-magic-source").hidden = classCaster || currentValues.magias_outra_fonte !== "Sim";
       ? "CD = 10 + metade do nível + " + spellNames[spellAttribute] + " total. Bônus e ajustes específicos devem ser aplicados manualmente."
       : "Selecione o atributo de conjuração para calcular a CD.";
     document.getElementById("power-spells").textContent = powerPlan.allPowers.reduce(function (spells, power) {
-      : currentValues.classe === "Bardo" ? "Bardo: até " + T20Rules.spellCircleAtLevel(currentValues) + "º círculo; a lista é arcana e limitada às três escolas escolhidas."
-      : currentValues.classe === "Clérigo" ? "Clérigo: até " + T20Rules.spellCircleAtLevel(currentValues) + "º círculo da lista divina."
-      : hasPrayer ? "Orar: magia divina de 1º círculo registrada pelo poder de Paladino."
       return spells.concat(powerSpellChoices(power));
     }, []).join(" · ");
     var knownForPreparation = T20Rules.knownSpells(currentValues).concat(powerPlan.allPowers.reduce(function (spells, power) {
@@ -781,13 +781,6 @@
     }
     var knownNames = Array.from(new Set(knownForPreparation.map(T20Rules.normalize).filter(Boolean)));
     var arcanistSpellStatus = T20Rules.arcanistSpellStatus(currentValues, knownForPreparation.slice(T20Rules.knownSpells(currentValues).length));
-    var spellProblems = [];
-    if (arcanistSpellStatus && arcanistSpellStatus.baseKnownCount < arcanistSpellStatus.progress.baseSpells) {
-      spellProblems.push("Registre ao menos " + arcanistSpellStatus.progress.baseSpells + " magias de progressão básica; há " + arcanistSpellStatus.baseKnownCount + " registradas.");
-    }
-    if (arcanistSpellStatus && arcanistSpellStatus.missingNewCircle.length) {
-      spellProblems.push("Registre ao menos uma magia no novo círculo " + arcanistSpellStatus.missingNewCircle.join("º, ") + "º.");
-    }
     var spellValidation = T20Rules.spellValidation(currentValues, powerPlan.allPowers);
     var spellSelectionIssues = spellValidation.issues.slice();
     if (sorcerer && currentValues.arcano_linhagem === "Feérica" && String(currentValues.arcano_magia_feerica || "").trim()) {
@@ -813,6 +806,13 @@
     document.getElementById("spell-selection-validation").classList.toggle("invalid", spellSelectionIssues.some(function (issue) {
       return issue.severity === "invalid";
     }));
+    var spellProblems = [];
+    if (arcanistSpellStatus && arcanistSpellStatus.baseKnownCount < arcanistSpellStatus.progress.baseSpells) {
+      spellProblems.push("Registre ao menos " + arcanistSpellStatus.progress.baseSpells + " magias de progressão básica; há " + arcanistSpellStatus.baseKnownCount + " registradas.");
+    }
+    if (arcanistSpellStatus && arcanistSpellStatus.missingNewCircle.length) {
+      spellProblems.push("Registre ao menos uma magia no novo círculo " + arcanistSpellStatus.missingNewCircle.join("º, ") + "º.");
+    }
     document.getElementById("arcanist-spell-validation").textContent = arcanist
       ? "Magias de progressão registradas: " + arcanistSpellStatus.baseKnownCount + "/" + arcanistSpellStatus.progress.baseSpells + "."
         + (spellProblems.length ? " " + spellProblems.join(" ") : " Acesso aos círculos registrado compatível.")
@@ -1030,6 +1030,10 @@
       }
       add("Revise as magias do Arcanista: " + pendingContext.spellProblems.join(" "), spellTarget);
     }
+    pendingContext.spellSelectionIssues.forEach(function (issue) {
+      var target = field(issue.field) || field("magias_circulo_1");
+      add(issue.message, target, false);
+    });
     if (document.getElementById("wizard-spell-status").classList.contains("invalid")) {
       add("Revise as magias memorizadas: " + document.getElementById("wizard-spell-status").textContent, field("arcano_memorizadas"));
     }
@@ -1046,10 +1050,6 @@
     if (Object.prototype.hasOwnProperty.call(data, "versao")) {
       if (data.versao !== 2 || typeof data.revisarAtributos !== "boolean") throw new Error("Versão de ficha inválida.");
       if (Object.prototype.hasOwnProperty.call(data, "criacao") &&
-    pendingContext.spellSelectionIssues.forEach(function (issue) {
-      var target = field(issue.field) || field("magias_circulo_1");
-      add(issue.message, target, false);
-    });
         (!data.criacao || typeof data.criacao.ativa !== "boolean" || !Number.isInteger(data.criacao.etapa)
           || data.criacao.etapa < 0 || data.criacao.etapa >= creationSteps.length)) throw new Error("Etapa de criação inválida.");
       return { values: data.valores, review: data.revisarAtributos, creation: data.criacao || { ativa: false, etapa: 0 } };
