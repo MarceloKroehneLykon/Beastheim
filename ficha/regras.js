@@ -79,7 +79,7 @@ var Beast = (function () {
     for (var itemIndex = 1; itemIndex <= 20; itemIndex++) {
       carried += number(v["item_" + itemIndex + "_quantidade"]) * number(v["item_" + itemIndex + "_peso"]);
     }
-    carried = Math.round(carried * 10) / 10;
+    carried = Math.round(carried * 1000000) / 1000000;
     var carryLimit = Math.max(0, 10 + (totals.for < 0 ? totals.for : totals.for * 2));
     var carryMaximum = carryLimit * 2;
     var overloaded = carried > carryLimit;
@@ -130,8 +130,8 @@ var Beast = (function () {
     }
     for (var subtotalIndex = 1; subtotalIndex <= 20; subtotalIndex++) {
       out["item_" + subtotalIndex + "_subtotal"] = Math.round(
-        number(v["item_" + subtotalIndex + "_quantidade"]) * number(v["item_" + subtotalIndex + "_peso"]) * 10
-      ) / 10;
+        number(v["item_" + subtotalIndex + "_quantidade"]) * number(v["item_" + subtotalIndex + "_peso"]) * 1000000
+      ) / 1000000;
     }
     return out;
   }
