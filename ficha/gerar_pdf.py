@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.actions import JavaScript
-from pypdf.generic import ArrayObject, BooleanObject, DictionaryObject, NameObject, TextStringObject
+from pypdf.generic import ArrayObject, BooleanObject, DictionaryObject, NameObject, NumberObject, TextStringObject
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
@@ -51,30 +51,31 @@ def heading(title, y):
     c.line(38, y - 5, W - 38, y - 5)
 
 
-def field(name, label, x, y, width, height=23, value="", multiline=False, readonly=False, font_size=10):
+def field(name, label, x, y, width, height=23, value="", multiline=False, readonly=False, font_size=10, calculated=True, force_border=True):
     c.setFillColor(ink)
-    c.setFont("Helvetica", 7)
+    c.setFont("Helvetica", 8)
     c.drawString(x, y + height + 3, label)
     flags = []
     if multiline:
         flags.append("multiline")
     if readonly:
         flags.append("readOnly")
-        outputs.append(name)
+        if calculated:
+            outputs.append(name)
     form.textfield(
         name=name, tooltip=label, x=x, y=y, width=width, height=height,
         value=value, fontName="Helvetica", fontSize=font_size,
         maxlen=10000,
         textColor=ink, fillColor=colors.HexColor("#f5f0e7") if readonly else colors.white,
         borderColor=colors.HexColor("#b3a68f"), borderWidth=0.6,
-        forceBorder=True, fieldFlags=" ".join(flags),
+        forceBorder=force_border, fieldFlags=" ".join(flags),
     )
     fields[name] = value
 
 
-def choice(name, label, x, y, width, values, value="", height=23):
+def choice(name, label, x, y, width, values, value="", height=23, force_border=True):
     c.setFillColor(ink)
-    c.setFont("Helvetica", 7)
+    c.setFont("Helvetica", 8)
     c.drawString(x, y + height + 3, label)
     value = value or "Selecione"
     form.choice(
@@ -82,7 +83,7 @@ def choice(name, label, x, y, width, values, value="", height=23):
         options=["Selecione"] + values, value=value, fieldFlags="combo",
         fontName="Helvetica", fontSize=10, textColor=ink,
         fillColor=colors.white, borderColor=colors.HexColor("#b3a68f"),
-        borderWidth=0.6, forceBorder=True,
+        borderWidth=0.6, forceBorder=force_border,
     )
     fields[name] = value
 
@@ -107,35 +108,62 @@ skills = [
     ("vontade", "Vontade", "Sab", "")
 ]
 
-header("Identidade, devoção e atributos", 1)
-heading("Identidade e destino", H - 125)
-field("nome", "NOME DO PERSONAGEM", 38, 654, 250)
-field("jogador", "JOGADOR", 298, 654, 165)
-field("nivel", "NÍVEL (1–20)", 473, 654, 84, value="1")
-choice("raca", "RAÇA / FORMA ANIMAL", 38, 602, 164, ["Leão", "Rato", "Ovelha", "Lobo", "Urso", "Gato", "Morcego"])
-choice("classe", "CLASSE", 212, 602, 164, ["Bárbaro", "Paladino", "Guerreiro", "Ladino", "Bardo", "Mago", "Clérigo"])
-choice("patrono", "DEIDADE CULTUADA", 386, 602, 171, list(data["powers"]))
-field("reino", "REINO", 38, 554, 164, readonly=True)
-field("criador", "CRIADOR DA RAÇA", 212, 554, 164, readonly=True)
-field("sinergia", "SINERGIA (CLASSE LIVRE)", 386, 554, 171, readonly=True, font_size=8)
-field("origem", "ORIGEM", 38, 506, 164)
-choice("animal", "FORMA ANIMAL ATIVA", 212, 506, 164, ["Não", "Sim"], value="Não")
-choice("urso_pericia", "URSO: BÔNUS EM", 386, 506, 171, ["luta", "pontaria"])
-field("poder_opcoes", "PODERES CONCEDIDOS DISPONÍVEIS", 38, 461, 330, readonly=True, font_size=8)
-field("poder", "PODER ESCOLHIDO", 378, 461, 179)
-field("punicao", "PUNIÇÃO DIVINA — REFERÊNCIA AUTOMÁTICA", 38, 366, 519, height=73, multiline=True, readonly=True, font_size=8)
-field("punicao_nota", "PUNIÇÃO ATIVA / OBSERVAÇÕES", 38, 305, 519, height=40, multiline=True, font_size=9)
-heading("Atributos", 285)
-for i, (name, label) in enumerate([("for", "FOR"), ("des", "DES"), ("con", "CON"), ("int", "INT"), ("sab", "SAB"), ("car", "CAR")]):
-    field(name, label, 38 + i * 87, 247, 76, value="0")
-heading("Vitalidade e defesa", 227)
-for row, items in enumerate([
-    [("pv_atual", "PV ATUAIS", ""), ("pv_max", "PV MÁXIMOS", None), ("pv_extra", "PV EXTRA", "0"), ("pm_atual", "PM ATUAIS", ""), ("pm_max", "PM MÁXIMOS", None), ("pm_extra", "PM EXTRA", "0")],
-    [("defesa", "DEFESA", None), ("armadura", "ARMADURA", "0"), ("escudo", "ESCUDO", "0"), ("defesa_extra", "OUTROS DEF.", "0"), ("limite_dex", "LIMITE DES", ""), ("penalidade", "PENAL. ARM.", "0")],
-    [("deslocamento", "DESLOC. BASE", "9"), ("desloc_extra", "DESLOC. EXTRA", "0"), ("desloc_total", "DESLOC. TOTAL", None)],
+header("Ficha de personagem", 1)
+heading("Identidade", 722)
+field("nome", "NOME DO PERSONAGEM", 38, 684, 220)
+choice("raca", "RAÇA", 267, 684, 108, ["Leão", "Rato", "Ovelha", "Lobo", "Urso", "Gato", "Morcego"])
+choice("classe", "CLASSE", 385, 684, 105, ["Bárbaro", "Paladino", "Guerreiro", "Ladino", "Bardo", "Mago", "Clérigo"])
+field("nivel", "NÍVEL", 500, 684, 57, value="1")
+choice("patrono", "DEIDADE CULTUADA", 38, 642, 150, list(data["powers"]))
+field("reino", "REINO", 198, 642, 100, readonly=True)
+field("criador", "CRIADOR DA RAÇA", 308, 642, 100, readonly=True)
+field("sinergia", "SINERGIA", 418, 642, 139, readonly=True, font_size=7)
+
+heading("Atributos  ·  base + raça = total", 626)
+for i, (name, label) in enumerate([("for", "FORÇA"), ("des", "DESTREZA"), ("con", "CONSTITUIÇÃO"),
+                                   ("int", "INTELIGÊNCIA"), ("sab", "SABEDORIA"), ("car", "CARISMA")]):
+    x = 38 + i * 87
+    c.setFillColor(colors.HexColor("#f5f0e5"))
+    c.setStrokeColor(colors.HexColor("#b8a47f"))
+    c.roundRect(x, 527, 80, 84, 5, fill=1, stroke=1)
+    c.setFillColor(ink); c.setFont("Helvetica-Bold", 7)
+    c.drawCentredString(x + 40, 602, label)
+    field(name + "_total", "TOTAL", x + 7, 568, 66, height=22, readonly=True, font_size=15)
+    field(name, "BASE", x + 7, 535, 30, height=16, value="0", font_size=10)
+    field(name + "_racial", "RAÇA", x + 43, 535, 30, height=16, readonly=True, font_size=10)
+
+heading("Vitalidade e defesa", 511)
+for x, title, tint in [(38, "PONTOS DE VIDA  ·  PV", "#f5e9e5"),
+                       (215, "PONTOS DE MANA  ·  PM", "#e9eef5"),
+                       (392, "DEFESA", "#f3eee1")]:
+    c.setFillColor(colors.HexColor(tint)); c.setStrokeColor(colors.HexColor("#b8a47f"))
+    c.roundRect(x, 408, 165, 88, 5, fill=1, stroke=1)
+    c.setFillColor(ink); c.setFont("Helvetica-Bold", 10); c.drawString(x + 9, 478, title)
+field("pv_atual", "ATUAL", 47, 428, 68, height=28, font_size=16)
+field("pv_max", "MÁXIMO", 125, 428, 68, height=28, readonly=True, font_size=16)
+field("pm_atual", "ATUAL", 224, 428, 68, height=28, font_size=16)
+field("pm_max", "MÁXIMO", 302, 428, 68, height=28, readonly=True, font_size=16)
+field("defesa", "TOTAL", 401, 428, 147, height=28, readonly=True, font_size=16)
+
+for i, (name, label, value) in enumerate([
+    ("pv_extra", "PV EXTRA", "0"), ("pm_extra", "PM EXTRA", "0"), ("armadura", "ARMADURA", "0"),
+    ("escudo", "ESCUDO", "0"), ("defesa_extra", "OUTROS DEF.", "0"), ("limite_dex", "LIMITE DES", "")
 ]):
-    for i, (name, label, value) in enumerate(items):
-        field(name, label, 38 + i * 87, 190 - row * 42, 76, value=value or "", readonly=value is None)
+    field(name, label, 38 + i * 87, 371, 76, value=value)
+for i, (name, label, value) in enumerate([
+    ("penalidade", "PENAL. ARM.", "0"), ("deslocamento", "DESLOC. BASE", "9"),
+    ("desloc_extra", "DESLOC. EXTRA", "0"), ("desloc_total", "DESLOC. TOTAL", None)
+]):
+    field(name, label, 38 + i * 87, 330, 76, value=value or "", readonly=value is None)
+choice("animal", "FORMA ANIMAL", 386, 330, 76, ["Não", "Sim"], value="Não")
+field("urso_rotulo", "", 473, 355, 84, height=13, value="URSO: BÔNUS EM", readonly=True, font_size=7, calculated=False, force_border=False)
+choice("urso_pericia", "", 473, 330, 84, ["luta", "pontaria"], force_border=False)
+
+heading("Devoção", 313)
+field("poder_opcoes", "PODERES DISPONÍVEIS", 38, 275, 330, readonly=True, font_size=9)
+field("poder", "PODER ESCOLHIDO", 378, 275, 179)
+field("punicao", "PUNIÇÃO DIVINA — REFERÊNCIA", 38, 180, 519, height=73, multiline=True, readonly=True, font_size=9)
+field("punicao_nota", "PUNIÇÃO ATIVA / OBSERVAÇÕES", 38, 108, 519, height=48, multiline=True, font_size=10)
 c.showPage()
 
 header("Perícias e resistências", 2)
@@ -171,11 +199,13 @@ c.showPage()
 
 header("Equipamento e jornada", 4)
 heading("Equipamento e jornada", H - 125)
-field("dinheiro", "DINHEIRO / TESOUROS", 38, 650, 165)
-field("oficio_nome", "OFÍCIO 1 / ESPECIALIDADE", 215, 650, 165)
-field("oficio2_nome", "OFÍCIO 2 / ESPECIALIDADE", 392, 650, 165)
-field("inventario", "INVENTÁRIO E CARGA", 38, 390, 250, height=235, multiline=True, font_size=10)
-field("notas", "ANOTAÇÕES DE CAMPANHA", 307, 390, 250, height=235, multiline=True, font_size=10)
+field("jogador", "JOGADOR", 38, 673, 250)
+field("origem", "ORIGEM", 307, 673, 250)
+field("dinheiro", "DINHEIRO / TESOUROS", 38, 628, 165)
+field("oficio_nome", "OFÍCIO 1 / ESPECIALIDADE", 215, 628, 165)
+field("oficio2_nome", "OFÍCIO 2 / ESPECIALIDADE", 392, 628, 165)
+field("inventario", "INVENTÁRIO E CARGA", 38, 370, 250, height=235, multiline=True, font_size=10)
+field("notas", "ANOTAÇÕES DE CAMPANHA", 307, 370, 250, height=235, multiline=True, font_size=10)
 c.setFillColor(ink); c.setFont("Helvetica", 9)
 text = c.beginText(38, 346)
 for line in [
@@ -192,9 +222,11 @@ reader = PdfReader(BytesIO(buf.getvalue()))
 writer = PdfWriter()
 writer.clone_document_from_reader(reader)
 doc_js = (HERE / "regras.js").read_text(encoding="utf-8") + "\n" + data_source
-doc_js += "\nfunction beastCalculate(doc, key) { var v = {}; var names = " + json.dumps(list(fields), ensure_ascii=False) + ";"
+doc_js += "\nfunction beastVisibility(doc) { var race=doc.getField('raca'); var names=['urso_pericia','urso_rotulo'];"
+doc_js += " for (var i=0;i<names.length;i++){var field=doc.getField(names[i]); if(field) field.display = race && race.value === 'Urso' ? display.visible : display.hidden; } }\n"
+doc_js += "\nfunction beastCalculate(doc, key) { beastVisibility(doc); var v = {}; var names = " + json.dumps(list(fields), ensure_ascii=False) + ";"
 doc_js += " for (var i=0;i<names.length;i++){var f=doc.getField(names[i]); if(f) v[names[i]]=f.value;}"
-doc_js += " return Beast.calculate(v, BEAST_DATA)[key]; }\n"
+doc_js += " return Beast.calculate(v, BEAST_DATA)[key]; }\nbeastVisibility(this); if (this.calculateNow) this.calculateNow();\n"
 writer.add_open_action(JavaScript(doc_js))
 acro = writer._root_object["/AcroForm"].get_object()
 references = {}
@@ -207,6 +239,8 @@ for ref in acro["/Fields"]:
     obj = ref.get_object()
     references[str(obj["/T"])] = ref
     name = str(obj["/T"])
+    if name in {"urso_pericia", "urso_rotulo"}:
+        obj[NameObject("/F")] = NumberObject(int(obj.get("/F", 0)) | 2)
     if name in outputs:
         action = DictionaryObject({
             NameObject("/S"): NameObject("/JavaScript"),
