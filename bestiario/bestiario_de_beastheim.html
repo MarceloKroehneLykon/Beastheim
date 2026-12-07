@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Beastheim — Bestiário dos Sete Reinos</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  :root {
+    --parchment: #f1e7cf;
+    --parchment-dark: #e6d9b8;
+    --ink: #2b2118;
+    --blood: #6e1414;
+    --blood-dark: #4a0d0d;
+    --gold: #a8842c;
+    --gold-light: #c9a94f;
+    --bone: #efe6d0;
+  }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 10.2pt;
+    line-height: 1.42;
+  }
+
+  .page-pad { padding: 13mm 14mm; }
+
+  /* ---------- CAPA ---------- */
+  .cover {
+    page-break-after: always;
+    height: 297mm;
+    overflow: hidden;
+    padding: 11mm 14mm 9mm 14mm;
+    background:
+      linear-gradient(180deg, rgba(74,13,13,.06) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(74,13,13,.08) 100%),
+      var(--parchment);
+    border: none;
+    display: flex; flex-direction: column;
+  }
+  .cover-frame {
+    border: 2.5pt solid var(--blood-dark);
+    outline: 1pt solid var(--gold);
+    outline-offset: 3pt;
+    padding: 6mm 8mm 5mm 8mm;
+    flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .cover h1 {
+    font-size: 34pt; text-align: center; margin: 2mm 0 0 0;
+    letter-spacing: .35em; text-indent: .35em;
+    color: var(--blood-dark);
+    font-variant: small-caps;
+  }
+  .cover h2 {
+    font-size: 15pt; text-align: center; margin: 1mm 0 0 0;
+    letter-spacing: .22em; text-indent: .22em;
+    color: var(--gold); font-variant: small-caps; font-weight: 600;
+  }
+  .cover .tagline {
+    text-align: center; font-style: italic; margin: 2mm 0 0 0; color: #5a4632;
+  }
+  .rule-ornament {
+    display: flex; align-items: center; gap: 3mm; margin: 4mm 0;
+  }
+  .rule-ornament::before, .rule-ornament::after {
+    content: ""; flex: 1; height: 1pt; background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .rule-ornament span { color: var(--blood); font-size: 11pt; }
+  .cover-art { margin: 3mm 0 2mm 0; }
+  .cover-art img { width: 100%; max-height: 108mm; object-fit: cover; display: block; border: 1.2pt solid var(--blood-dark); }
+  .cover-art .cap { text-align: center; font-size: 8.3pt; font-style: italic; color: #6b5740; margin-top: 1.2mm; }
+  .cover .intro {
+    margin-top: 2.5mm; text-align: justify; font-size: 9.8pt;
+  }
+  .cover .badge {
+    margin-top: auto; text-align: center; font-variant: small-caps; letter-spacing: .14em;
+    color: var(--blood-dark); font-size: 9.5pt; border-top: 1pt solid var(--gold);
+    padding-top: 2.5mm;
+  }
+
+  /* ---------- SUMÁRIO ---------- */
+  table.sumario {
+    width: 100%; border-collapse: collapse; margin: 3mm 0 0 0; font-size: 9.3pt;
+  }
+  table.sumario caption {
+    font-variant: small-caps; letter-spacing: .18em; color: var(--blood-dark);
+    font-weight: bold; font-size: 11pt; padding-bottom: 1.5mm;
+  }
+  table.sumario th {
+    background: var(--blood-dark); color: var(--bone);
+    font-variant: small-caps; letter-spacing: .06em; font-weight: 600;
+    padding: 1.6mm 2.5mm; text-align: left; border: .8pt solid var(--blood-dark);
+  }
+  table.sumario td {
+    padding: 1.5mm 2.5mm; border: .8pt solid #b89d6a; vertical-align: top;
+  }
+  table.sumario tr:nth-child(even) td { background: var(--parchment-dark); }
+  table.sumario td.nd { white-space: nowrap; color: var(--blood); font-weight: bold; }
+
+  /* ---------- PARTES E SEÇÕES ---------- */
+  .part {
+    page-break-before: always;
+  }
+  .part-banner {
+    background: linear-gradient(180deg, var(--blood) 0%, var(--blood-dark) 100%);
+    color: var(--bone);
+    padding: 3.2mm 5mm;
+    border-top: 1.4pt solid var(--gold);
+    border-bottom: 1.4pt solid var(--gold);
+    margin: 0 0 4mm 0;
+  }
+  .part-banner .kicker {
+    font-size: 8.5pt; letter-spacing: .3em; font-variant: small-caps; color: var(--gold-light);
+  }
+  .part-banner h2 {
+    margin: .5mm 0 0 0; font-size: 15.5pt; font-variant: small-caps; letter-spacing: .1em; font-weight: 700;
+  }
+  .contexto {
+    border-left: 2.5pt solid var(--gold);
+    background: var(--parchment-dark);
+    padding: 2.5mm 3.5mm; margin: 0 0 4mm 0;
+    font-size: 9.6pt; text-align: justify;
+  }
+  .contexto b { color: var(--blood-dark); }
+
+  h3.grupo {
+    font-size: 13pt; color: var(--blood-dark); font-variant: small-caps; letter-spacing: .06em;
+    margin: 5mm 0 1.5mm 0; border-bottom: 1.2pt solid var(--gold); padding-bottom: .8mm;
+  }
+  p.lore { text-align: justify; margin: 0 0 3mm 0; font-style: italic; color: #4a3a28; }
+
+  /* ---------- ILUSTRAÇÕES ---------- */
+  figure.plate {
+    margin: 3mm 0 4mm 0; page-break-inside: avoid;
+  }
+  figure.plate img {
+    width: 100%; display: block;
+    border: 1.2pt solid var(--blood-dark);
+    box-shadow: 0 0 0 2.5pt var(--parchment), 0 0 0 3.3pt var(--gold);
+  }
+  figure.plate figcaption {
+    text-align: center; font-size: 8.5pt; font-style: italic; color: #6b5740; margin-top: 1.6mm;
+  }
+  figure.plate figcaption b {
+    font-style: normal; font-variant: small-caps; color: var(--blood-dark); letter-spacing: .05em;
+  }
+
+  /* ---------- FICHAS (STAT BLOCKS) ---------- */
+  .stat {
+    border: 1pt solid var(--blood-dark);
+    background: var(--bone);
+    margin: 0 0 4.5mm 0;
+    page-break-inside: avoid;
+    box-shadow: 2pt 2pt 0 rgba(74,13,13,.18);
+  }
+  .stat-head {
+    background: linear-gradient(180deg, var(--blood) 0%, var(--blood-dark) 100%);
+    color: var(--bone);
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 1.8mm 3mm;
+    border-bottom: 1.2pt solid var(--gold);
+  }
+  .stat-head .nome { font-size: 11.5pt; font-weight: bold; font-variant: small-caps; letter-spacing: .04em; }
+  .stat-head .tipo { font-size: 8.3pt; font-style: italic; color: #e8d8b8; margin-left: 2mm; font-variant: normal; font-weight: normal; letter-spacing: 0; }
+  .stat-head .nd {
+    font-weight: bold; color: var(--gold-light); white-space: nowrap; font-size: 10.5pt;
+    border: 1pt solid var(--gold); padding: .4mm 2mm; border-radius: 1mm; margin-left: 3mm;
+  }
+  .stat-body { padding: 2.2mm 3mm 2.5mm 3mm; font-size: 9.4pt; }
+  .linha-combate {
+    background: var(--parchment-dark);
+    border: .8pt solid #b89d6a;
+    padding: 1.4mm 2mm; margin-bottom: 1.8mm;
+    font-size: 9pt;
+  }
+  .stat-body p { margin: 0 0 1.4mm 0; text-align: justify; }
+  .stat-body p b { color: var(--blood-dark); }
+  .stat-body p.tesouro b, .stat-body p.gancho b { color: var(--gold); }
+  .stat-body p.gancho {
+    border-top: .8pt dashed var(--gold); padding-top: 1.4mm; margin-top: 2mm; font-style: italic;
+  }
+
+  .duo { display: flex; gap: 4mm; }
+  .duo > * { flex: 1; }
+
+  footer.fim {
+    margin-top: 6mm; text-align: center; font-variant: small-caps; letter-spacing: .18em;
+    color: var(--blood-dark); font-size: 9pt; border-top: 1pt solid var(--gold); padding-top: 2.5mm;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ CAPA ============================ -->
+<div class="cover">
+  <div class="cover-frame">
+    <h1>Beastheim</h1>
+    <h2>Bestiário dos Sete Reinos</h2>
+    <p class="tagline">Ameaças, Hereges, Assombrações e Feras após os Vinte Anos de Paz</p>
+    <div class="rule-ornament"><span>❖</span></div>
+    <div class="cover-art">
+      <img src="_print/esqueleto_de_crocodilo_de_fosso.jpg" alt="Esqueleto de Crocodilo-de-Fosso">
+      <div class="cap">O Esqueleto de Crocodilo-de-Fosso emerge das águas mortas — um presságio dos horrores catalogados neste compêndio.</div>
+    </div>
+    <p class="intro">Vinte anos de trégua entre <b>Solária</b>, <b>Escória</b>, <b>Alvura</b>, <b>Uivo-Negro</b>, <b>Forja-Funda</b>, <b>Veludo</b> e <b>Nocturna</b> silenciaram os grandes exércitos, mas não pacificaram as sombras do continente. Nas fronteiras vigiadas, nos túneis clandestinos, nas dunas esquecidas e nos pântanos afastados, cultos profanos, necromantes oportunistas, corsários e monstros antigos aguardam a primeira fissura nos tratados para mergulhar Beastheim novamente em sangue.</p>
+    <table class="sumario">
+      <caption>Sumário do Compêndio</caption>
+      <tr><th>Seção / Categoria</th><th>Ameaças Catalogadas</th><th>ND</th></tr>
+      <tr><td><b>Parte I</b> — Ameaças Gerais</td><td>Culto do Sangue Mestiço, Necromantes, Piratas e Criaturas Não Mamíferas</td><td class="nd">ND 1 a 7</td></tr>
+      <tr><td><b>Parte II</b> — Solária &amp; Nocturna</td><td>Múmia do Sol Ardente, Sacerdote das Areias Cegas e Acólito do Véu</td><td class="nd">ND 3 a 6</td></tr>
+      <tr><td><b>Parte III</b> — Escória &amp; Veludo</td><td>Sabotador de Galerias e Nobre Conspirador da Corte</td><td class="nd">ND 2 a 4</td></tr>
+      <tr><td><b>Parte IV</b> — Alvura, Uivo-Negro &amp; Forja-Funda</td><td>Incursor de Uivo-Negro, Desafiante da Alcateia e Autômato de Fundição</td><td class="nd">ND 3 a 5</td></tr>
+    </table>
+    <div class="badge">Compêndio de Ameaças • Compatível com Tormenta 20</div>
+  </div>
+</div>
+
+<!-- ============================ PARTE I ============================ -->
+<div class="part page-pad">
+  <div class="part-banner">
+    <div class="kicker">Parte I</div>
+    <h2>Ameaças Gerais de Beastheim</h2>
+  </div>
+
+  <h3 class="grupo">1. Culto do Sangue Mestiço</h3>
+  <p class="lore">Fanáticos selvagens que rejeitam a separação sagrada dos sete povos criadores. Para o culto, misturar o sangue de diferentes metamorfos — leões, lobos, ursos, ovelhas, ratos, gatos e morcegos — em rituais violentos desperta uma fúria primordial capaz de desafiar os próprios deuses.</p>
+
+  <figure class="plate">
+    <img src="_print/sacerdote_do_caldeirao_rubro.jpg" alt="Ritual do Caldeirão Rubro">
+    <figcaption><b>Ritual do Caldeirão Rubro</b> — sob a lua vermelha, o sacerdote ergue a adaga sobre o braseiro enquanto guerreiros marcados aguardam o sangue misturado.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Sacerdote do Caldeirão Rubro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 4</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +7 | Percepção +8 | Defesa 21 | Fort +10, Ref +5, Von +11 | PV 115 | PM 28 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 2, Des 1, Con 3, Int 1, Sab 4, Car 3.</p>
+      <p><b>Ataques:</b> Adaga Ritualística +13 (1d4+7, 19) ou Toque Profano +14 (3d8+6 trevas e sangramento).</p>
+      <p><b>Fervor do Sangue Misturado (Padrão, 3 PM):</b> Derrama sangue ritual no chão em raio de 6m. Aliados do culto na área recebem +2 em testes de ataque e dano e 10 PV temporários até o fim da cena.</p>
+      <p><b>Maldição da Linhagem (Padrão, 2 PM):</b> Um metamorfo em alcance curto faz teste de Vontade (CD 18); se falhar, sofre –2 em todos os testes de perícia até o fim da cena enquanto sua forma animal oscila dolorosamente.</p>
+      <p class="tesouro"><b>Tesouro:</b> Frascos de sangue alquímico (T$ 120), adaga cerimonial de prata e pergaminho com rotas de sequestro nas fronteiras.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> O culto vem sequestrando viajantes de reinos aliados e rivais perto das estradas comerciais para forjar um “cálice dos sete povos” e incriminar guardas de fronteira pela quebra da paz.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/despertado_pelo_sangue.jpg" alt="Despertado pelo Sangue">
+    <figcaption><b>Despertado pelo Sangue</b> — veias carmesins pulsam sob a pelagem do iniciado que sobreviveu aos rituais profanos.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Despertado pelo Sangue <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +6 | Percepção +4 | Defesa 18 | Fort +8, Ref +5, Von +2 | PV 68 | Desl. 12m</div>
+      <p><b>Atributos:</b> For 4, Des 2, Con 3, Int –1, Sab 0, Car –1.</p>
+      <p><b>Ataques:</b> Garras Mutantes +11 (1d8+6 corte) ou Mordida Selvagem +11 (1d6+6 perfuração e agarra).</p>
+      <p><b>Frenesi Carmesim (Livre):</b> Quando sofre dano pela primeira vez na cena, ganha +2 em ataques e dano corpo a corpo e redução de dano 3, mas não pode recuar nem usar perícias baseadas em Inteligência ou Carisma.</p>
+      <p class="tesouro"><b>Tesouro:</b> Amuleto de osso entalhado e T$ 35 em moedas mistas saqueadas.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/cacador_de_pelagens.jpg" alt="Caçador de Pelagens">
+    <figcaption><b>Caçador de Pelagens</b> — rastreador do culto que espreita viajantes nas matas de fronteira, capturando metamorfos de reinos opostos para as cerimônias.</figcaption>
+  </figure>
+
+  <h3 class="grupo">2. Necromantes e Legiões de Ossos</h3>
+  <p class="lore">Conjuradores oportunistas que rondam antigos campos de batalha das guerras anteriores ao tratado de paz. Em vez de erguer apenas soldados caídos, muitos preferem reanimar ossadas de répteis gigantes e feras exóticas para aterrorizar patrulhas.</p>
+
+  <figure class="plate">
+    <img src="_print/mestre_das_ossadas_esquecidas.jpg" alt="Mestre das Ossadas Esquecidas">
+    <figcaption><b>Mestre das Ossadas Esquecidas</b> — pairando sobre o campo de batalha enevoado, o necromante morcego ergue carcaças de bestas antigas.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Mestre das Ossadas Esquecidas <span class="tipo">Humanoide Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +6 | Percepção +7 | Defesa 20 | Fort +6, Ref +7, Von +13 | PV 120 | PM 42 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 0, Des 2, Con 2, Int 5, Sab 3, Car 2.</p>
+      <p><b>Ataques:</b> Cajado de Fêmur +10 (1d6+2 impacto mais 2d6 trevas).</p>
+      <p><b>Erguer Carcaça Bestial (Completa, 4 PM):</b> Reanima uma ossada próxima como um Esqueleto de Crocodilo (ND 2) ou duas tropas de esqueletos comuns (ND 1/2) sob seu comando até o fim da cena.</p>
+      <p><b>Magias (CD 20):</b> Toque Vampírico (3d6 trevas, cura metade), Escuridão, Miasma Mefítico e Crânio Voador de Vladislav (4d8+4 trevas).</p>
+      <p class="tesouro"><b>Tesouro:</b> Grimório encadernado em couro escamoso (T$ 300), componente arcano de ônix e mapa de valas comuns antigas.</p>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Esqueleto de Crocodilo-de-Fosso <span class="tipo">Morto-Vivo Grande</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +5 | Percepção +3 (visão no escuro) | Defesa 18 | Fort +7, Ref +4, Von +3 | PV 64 | Desl. 9m, natação 9m</div>
+      <p><b>Atributos:</b> For 4, Des 1, Con —, Int —, Sab 0, Car –3.</p>
+      <p><b>Imunidades:</b> Efeitos mentais, veneno, sono, paralisia, doença e fadiga. Redução de dano 5/impacto.</p>
+      <p><b>Ataques:</b> Mandíbula Óssea +11 (2d6+6 perfuração e agarrar) e Cauda de Ossos +9 (1d8+4 impacto, derruba).</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum (apenas ossos impregnados de energia necromântica).</p>
+    </div>
+  </div>
+
+  <h3 class="grupo">3. Piratas, Corsários e Foras da Lei Itinerantes</h3>
+  <p class="lore">Com os exércitos reais presos às fronteiras terrestres para vigiar antigos inimigos, corsários e mercenários encontraram liberdade nos mares, rios e canais estreitos. Atacam navios mercantes de Solária, Alvura e Veludo sem erguer bandeira de reino algum.</p>
+
+  <figure class="plate">
+    <img src="_print/capitao_mare_negra.jpg" alt="Abordagem nas Brumas">
+    <figcaption><b>Abordagem nas Brumas</b> — o Capitão Maré-Negra salta de sua embarcação fantasmagórica sobre o convés dourado de um mercante de Veludo.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Capitão Maré-Negra <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 4</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +11 | Percepção +8 | Defesa 22 | Fort +7, Ref +11, Von +6 | PV 108 | PM 16 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 2, Des 4, Con 2, Int 2, Sab 1, Car 4.</p>
+      <p><b>Ataques:</b> Sabre Certeiro +14 (1d6+8 corte, 18) e Pistola de Pederneira +13 (2d6+4 perfuração, alcance curto).</p>
+      <p><b>Comando de Abordagem (Movimento, 2 PM):</b> Até três aliados em alcance curto podem realizar imediatamente um deslocamento de 4,5m e recebem +2 em ataques contra alvos flanqueados.</p>
+      <p><b>Truque do Convés (Reação, 1 PM):</b> Quando sofre um ataque corpo a corpo, faz teste de Acrobacia oposto ao ataque; se vencer, evita o golpe e move-se 3m sem provocar ataques de oportunidade.</p>
+      <p class="tesouro"><b>Tesouro:</b> Sabre obra-prima, luneta de latão, cartas náuticas de enseadas secretas e T$ 240 em barras comerciais.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/navegador_de_rotas_ocultas.jpg" alt="Navegador de Rotas Ocultas">
+    <figcaption><b>Navegador de Rotas Ocultas</b> — guiando a tripulação por recifes e enseadas onde nenhuma patrulha real ousa entrar.</figcaption>
+  </figure>
+
+  <h3 class="grupo">4. Criaturas Não Mamíferas e Perigos Naturais</h3>
+  <p class="lore">Em Beastheim, toda civilização inteligente possui traços mamíferos; por isso, grandes répteis, anfíbios venenosos, aves carniceiras e construtos antigos causam profunda estranheza e repulsa instintiva aos habitantes dos sete reinos.</p>
+
+  <figure class="plate">
+    <img src="_print/jacare_de_fosso_das_aguas_mortas.jpg" alt="Jacaré-de-Fosso das Águas Mortas">
+    <figcaption><b>Jacaré-de-Fosso das Águas Mortas</b> — meio submerso sob as ruínas, o predador aguarda em absoluta imobilidade.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Jacaré-de-Fosso das Águas Mortas <span class="tipo">Animal Grande</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +6 | Percepção +7 (penumbra) | Defesa 20 | Fort +10, Ref +6, Von +3 | PV 95 | Desl. 6m, natação 12m</div>
+      <p><b>Atributos:</b> For 5, Des 1, Con 4, Int –4, Sab 1, Car –3.</p>
+      <p><b>Emboscada Submersa:</b> Recebe +8 em Furtividade quando parcialmente submerso em água turva ou lama.</p>
+      <p><b>Ataques:</b> Mordida Esmagadora +13 (2d8+7 perfuração e agarrar).</p>
+      <p><b>Giro Mortal (Padrão):</b> Contra uma criatura que esteja agarrando, causa 3d8+7 de dano de impacto e a deixa caída e sem ar se estiver submersa.</p>
+      <p class="tesouro"><b>Tesouro:</b> Couro escamado resistente (vale T$ 90 para armeiros).</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/basilisco_das_ruinas_antigas.jpg" alt="Basilisco das Ruínas Antigas">
+    <figcaption><b>Basilisco das Ruínas Antigas</b> — entre estátuas de viajantes petrificados, o olhar pálido do réptil coroado varre o pátio do templo.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Basilisco das Ruínas Antigas <span class="tipo">Monstro Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +7 | Percepção +9 (visão no escuro) | Defesa 23 | Fort +12, Ref +7, Von +6 | PV 145 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 4, Des 2, Con 4, Int –3, Sab 2, Car 0.</p>
+      <p><b>Ataques:</b> Mordida Tóxica +15 (1d10+7 perfuração mais 2d6 veneno).</p>
+      <p><b>Olhar Petrificante (Padrão):</b> Uma criatura em alcance curto deve passar em Fortitude (CD 19) ou fica lenta; se já estiver lenta e falhar novamente, fica petrificada até receber magia dissipadora ou bálsamo especial.</p>
+      <p class="tesouro"><b>Tesouro:</b> Glândulas de petrificação (T$ 350 para alquimistas) e moedas antigas no ninho.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/sapo_gigante_do_brejo.jpg" alt="Sapo-Gigante do Brejo">
+    <figcaption><b>Sapo-Gigante do Brejo</b> — do tamanho de uma carroça, dispara a língua pegajosa contra tudo o que se aproxima do tronco afundado.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Sapo-Gigante do Brejo <span class="tipo">Animal Grande</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +7 | Percepção +5 | Defesa 17 | Fort +8, Ref +7, Von +2 | PV 62 | Desl. 9m, natação 9m</div>
+      <p><b>Atributos:</b> For 3, Des 3, Con 3, Int –4, Sab 1, Car –3.</p>
+      <p><b>Ataques:</b> Língua Pegajosa +10 (alcance 4,5m; puxa o alvo 4,5m e agarra) e Mordida +10 (1d10+4 impacto).</p>
+      <p><b>Secreção Entorpecente:</b> Criaturas que iniciam o turno agarradas pelo sapo devem passar em Fortitude (CD 15) ou ficam enjoadas por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Nenhum.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PARTE II ============================ -->
+<div class="part page-pad">
+  <div class="part-banner">
+    <div class="kicker">Parte II</div>
+    <h2>Solária &amp; Nocturna — Luz e Sombra</h2>
+  </div>
+
+  <div class="contexto"><b>Contexto Político:</b> Solária (Leões, Rei Aurélio Valen, aliado de Alvura) vigia constantemente as fronteiras sombrias de Nocturna (Morcegos, Arconte Malakor, aliado de Escória). Sob as dunas douradas de Solária jazem templos anteriores ao tratado atual, enquanto as torres de Nocturna guardam magias proibidas.</div>
+
+  <figure class="plate">
+    <img src="_print/mumia_do_sol_ardente.jpg" alt="Guardião das Dunas de Solária">
+    <figcaption><b>Guardião das Dunas de Solária</b> — envolta em faixas ressequidas e ouro solar desgastado, a múmia ergue o khopesh em meio à tempestade de areia.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Múmia do Sol Ardente — Solária <span class="tipo">Morto-Vivo Médio</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +5 | Percepção +8 (visão no escuro) | Defesa 24 | Fort +11, Ref +5, Von +11 | PV 150 | Desl. 6m</div>
+      <p><b>Atributos:</b> For 5, Des 0, Con —, Int 1, Sab 3, Car 3.</p>
+      <p><b>Resistências e Fraquezas:</b> Redução de dano 5; imunidade a efeitos mentais, veneno e cansaço; vulnerabilidade a fogo (+50% de dano).</p>
+      <p><b>Ataques:</b> Khopesh Solar +16 (1d8+9 corte mais 1d8 fogo e Maldição das Areias).</p>
+      <p><b>Maldição das Areias (Fortitude CD 19):</b> O alvo atingido sofre desidratação mística, ficando fatigado e incapaz de recuperar PV por meios mundanos até receber magia de cura ou purificação.</p>
+      <p><b>Aura de Desespero Ancestral:</b> Inimigos que comecem o turno em alcance curto devem passar em Vontade (CD 18) ou ficam abalados por 1 rodada.</p>
+      <p class="tesouro"><b>Tesouro:</b> Khopesh de bronze dourado (T$ 400), escaravelho solar de ouro e tabuletas com leis antigas de Solária.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Escavações ordenadas por nobres de Solária perto da fronteira despertaram câmaras seladas que revelam um pacto esquecido entre os antigos reis solares e os primeiros arcontes de Nocturna.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/sacerdote_das_areias_cegas.jpg" alt="Sacerdote das Areias Cegas">
+    <figcaption><b>Sacerdote das Areias Cegas</b> — no interior da tumba soterrada, o sacerdote morto-vivo conjura vórtices de areia escaldante contra os invasores.</figcaption>
+  </figure>
+
+  <figure class="plate">
+    <img src="_print/acolito_do_veu.jpg" alt="Acólito do Véu">
+    <figcaption><b>Acólito do Véu</b> — no alto da torre de obsidiana, o conjurador de Nocturna tece ilusões e tendrilhos de sombra sob a lua crescente.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Acólito do Véu — Nocturna <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 4</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +9 | Percepção +10 (percepção às cegas 9m) | Defesa 20 | Fort +5, Ref +9, Von +11 | PV 92 | PM 34 | Desl. 9m, voo 9m (planar)</div>
+      <p><b>Atributos:</b> For 0, Des 3, Con 1, Int 4, Sab 2, Car 2.</p>
+      <p><b>Ataques:</b> Adaga Sombria +11 (1d4+3 perfuração mais 2d6 frio).</p>
+      <p><b>Magias (CD 19):</b> Seta Infalível de Talude (3d4+3), Invisibilidade, Névoa, Dissipar Magia e Raio do Enfraquecimento.</p>
+      <p><b>Manto de Penumbra (Reação, 2 PM):</b> Em iluminação baixa ou escuridão, ganha camuflagem total (50% de chance de falha) contra um ataque à distância ou corpo a corpo.</p>
+      <p class="tesouro"><b>Tesouro:</b> Foco arcano de obsidiana (T$ 220), pergaminho de Escuridão e mensagens cifradas endereçadas a Escória.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PARTE III ============================ -->
+<div class="part page-pad">
+  <div class="part-banner">
+    <div class="kicker">Parte III</div>
+    <h2>Escória &amp; Veludo — Túneis e Salões</h2>
+  </div>
+
+  <div class="contexto"><b>Contexto Político:</b> Enquanto o Duque Cassian Mirel transforma Veludo (Gatos, aliado de Solária) no centro diplomático e artístico do continente, o Rato-Rei Vesper expande o império clandestino de Escória (Ratos, aliado de Nocturna) logo abaixo das cidades e rotas comerciais.</div>
+
+  <figure class="plate">
+    <img src="_print/sabotador_de_galerias.jpg" alt="Sabotador de Galerias">
+    <figcaption><b>Sabotador de Galerias</b> — nas galerias úmidas sob as cidades, o especialista de Escória acende o estopim junto à viga de sustentação.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Sabotador de Galerias — Escória <span class="tipo">Humanoide / Metamorfo Pequeno</span></span>
+      <span class="nd">ND 2</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +10 | Percepção +7 (visão no escuro) | Defesa 19 | Fort +4, Ref +10, Von +4 | PV 54 | PM 10 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 0, Des 4, Con 1, Int 3, Sab 1, Car 1.</p>
+      <p><b>Ataques:</b> Espada Curta Envenenada +11 (1d6+4 perfuração mais 1d8 veneno) ou Bomba de Fumaça e Estilhaços (alcance curto, Reflexos CD 16, 2d6 fogo e camuflagem em 3m).</p>
+      <p><b>Ataque Furtivo (+2d6):</b> Causa dano extra contra alvos desprevenidos ou flanqueados.</p>
+      <p><b>Escapar pelas Frestas (Movimento, 1 PM):</b> Move-se através de espaços ocupados por inimigos ou terreno difícil sem penalidade.</p>
+      <p class="tesouro"><b>Tesouro:</b> Ferramentas de ladrão aprimoradas, 2 doses de veneno peçonha comum e T$ 65.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/duelista_da_corte.jpg" alt="Duelista da Corte de Veludo">
+    <figcaption><b>Duelista da Corte de Veludo</b> — no salão de mármore à luz de velas, o nobre felino assume a guarda com o florete, escondendo uma carta lacrada.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Duelista / Conspirador da Corte — Veludo <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 3</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +11 | Percepção +8 | Defesa 21 | Fort +5, Ref +10, Von +9 | PV 78 | PM 18 | Desl. 9m</div>
+      <p><b>Atributos:</b> For 1, Des 4, Con 1, Int 2, Sab 1, Car 4.</p>
+      <p><b>Ataques:</b> Florete Elegante +13 (1d6+7 perfuração, 18).</p>
+      <p><b>Zombaria Cortesã (Movimento, 2 PM):</b> Teste de Enganação ou Atuação oposto à Vontade de um inimigo em alcance curto; se vencer, o alvo fica desprevenido contra o próximo ataque do duelista.</p>
+      <p><b>Aparar com Graça (Reação, 2 PM):</b> Soma seu Carisma (+4) na Defesa contra um ataque corpo a corpo.</p>
+      <p class="tesouro"><b>Tesouro:</b> Florete equilibrado (T$ 180), sinete de casa nobre de Veludo e cartas comprometedoras.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PARTE IV ============================ -->
+<div class="part page-pad">
+  <div class="part-banner">
+    <div class="kicker">Parte IV</div>
+    <h2>Alvura, Uivo-Negro &amp; Forja-Funda</h2>
+  </div>
+
+  <div class="contexto"><b>Contexto Político:</b> Na fronteira norte, a Suma-Pastora Helena mantém Alvura (Ovelhas, aliado de Solária) como santuário de cura, mas enfrenta jovens radicais de Uivo-Negro (Lobos, Chefe-Alfa Fenrir Krag) que desejam quebrar a paz. Enquanto isso, Forja-Funda (Ursos, Grão-Senhor Torin Pedra-Firme, aliado de Uivo-Negro) guarda suas cidadelas e segredos de fundição contra a cobiça de Veludo.</div>
+
+  <figure class="plate">
+    <img src="_print/batedor_de_fronteira.jpg" alt="Batedor de Fronteira de Alvura">
+    <figcaption><b>Batedor de Fronteira de Alvura</b> — o guardião pastor vigia a encosta enevoada enquanto lobos-espirituais emergem da névoa na fronteira norte.</figcaption>
+  </figure>
+
+  <figure class="plate">
+    <img src="_print/desafiante_da_alcateia.jpg" alt="Desafiante da Alcateia">
+    <figcaption><b>Desafiante da Alcateia</b> — no cume nevado, o lobo guerreiro ergue o machado e uiva contra a tempestade, desafiando a trégua de Fenrir Krag.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Desafiante da Alcateia — Uivo-Negro <span class="tipo">Humanoide / Metamorfo Médio</span></span>
+      <span class="nd">ND 4</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +8 | Percepção +7 (faro) | Defesa 20 | Fort +11, Ref +7, Von +6 | PV 124 | PM 14 | Desl. 12m</div>
+      <p><b>Atributos:</b> For 4, Des 2, Con 4, Int 0, Sab 1, Car 2.</p>
+      <p><b>Ataques:</b> Machado de Batalha +14 (1d8+9 corte, ×3) e Mordida +12 (1d6+6 perfuração).</p>
+      <p><b>Uivo de Guerra (Padrão, 2 PM):</b> Aliados em alcance médio recebem +2 em testes de ataque e dano até o fim da cena, e inimigos devem passar em Vontade (CD 17) ou ficam abalados.</p>
+      <p><b>Tática de Matilha:</b> Recebe +2 adicional em ataques e dano quando está flanqueando um oponente.</p>
+      <p class="tesouro"><b>Tesouro:</b> Machado de aço frio, pele de inverno e T$ 110.</p>
+    </div>
+  </div>
+
+  <figure class="plate">
+    <img src="_print/automato_de_fundicao_desgovernado.jpg" alt="Autômato de Fundição Desgovernado">
+    <figcaption><b>Autômato de Fundição Desgovernado</b> — nas câmaras profundas de Forja-Funda, o golem de ferro fundido avança com magma vazando da fornalha interna.</figcaption>
+  </figure>
+
+  <div class="stat">
+    <div class="stat-head">
+      <span class="nome">Autômato de Fundição Desgovernado — Forja-Funda <span class="tipo">Construto Grande</span></span>
+      <span class="nd">ND 5</span>
+    </div>
+    <div class="stat-body">
+      <div class="linha-combate">Iniciativa +3 | Percepção +5 (visão no escuro) | Defesa 25 | Fort +14, Ref +3, Von +5 | PV 165 | Desl. 6m</div>
+      <p><b>Atributos:</b> For 6, Des 0, Con —, Int —, Sab 0, Car –4.</p>
+      <p><b>Imunidades e Resistências:</b> Redução de dano 10/adamante; imunidade a fogo, veneno, efeitos mentais, sangramento e fadiga.</p>
+      <p><b>Ataques:</b> Martelo-Pilão de Ferro +16 (2d10+10 impacto) e Jato de Escória (cone de 6m, Reflexos CD 19, 4d6 fogo, recarga 1d4 rodadas).</p>
+      <p><b>Fornalha Interna:</b> Qualquer criatura que atinja o autômato com ataque corpo a corpo sofre 1d6 de dano de fogo pelo calor irradiado das placas.</p>
+      <p class="tesouro"><b>Tesouro:</b> Núcleo rúnico de fundição (T$ 450) e 2 lingotes de aço de Forja-Funda.</p>
+      <p class="gancho"><b>Gancho de Campanha:</b> Sabotadores contratados no mercado clandestino adulteraram as runas de contenção de uma câmara profunda de Forja-Funda, liberando autômatos antigos e ameaçando romper a confiança entre ursos e lobos.</p>
+    </div>
+  </div>
+
+  <footer class="fim">Beastheim • Bestiário dos Sete Reinos • Compatível com Tormenta 20</footer>
+</div>
+
+</body>
+</html>

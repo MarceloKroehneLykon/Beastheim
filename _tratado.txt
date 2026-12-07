@@ -1,0 +1,511 @@
+===== PAGE 1 =====
+UMA CAMPANHA DE FANTASIA SOMBRIA
+BEASTHEIM
+O Tratado das Sete Coroas
+Uma aventura de intriga, feras e guerra iminente
+CENÁRIO PARA TORMENTA20  •  GUIA DA MESTRA / DO MESTRE
+
+===== PAGE 2 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+2
+GUIA RÁPIDO
+Como usar este livro
+Este livro transforma a premissa de Beastheim em uma campanha pronta para conduzir: um mistério político que
+começa com duas provas impossíveis e pode terminar na véspera de uma guerra. Ele foi escrito para a pessoa que
+mestra, mas cada capítulo também contém cenas que podem ser lidas em voz alta.
+Escopo da aventura
+Campanha curta de 4 a 6 sessões, para um grupo de personagens de início de carreira. Ajuste número, resistência
+e recursos dos adversários ao nível real do grupo: o cenário fornece situações e escolhas, não fichas oficiais
+fechadas.
+O que é canônico e o que foi criado para esta aventura
+Os sete reinos, seus governantes, animais, alianças e rivalidades, a forma animal sem custo de PM, os deuses e a
+crise do carregamento desaparecido / inquisidor morto vêm dos arquivos do cenário. A investigação, os lugares
+específicos, as testemunhas, o grupo conspirador e o antagonista abaixo são material novo para esta campanha;
+mude nomes e fatos para combinar com a mesa.
+Conteúdo
+2
+Como usar este livro
+3
+A guerra que alguém está escrevendo
+3
+As Sete Coroas
+5
+Deuses, dogmas e personagens
+10
+O elenco da crise
+11
+Cinco sessões até a lua cheia
+13
+Cenas, pistas e escolhas
+14
+O preço de uma paz
+15
+Preparação da mesa
+
+===== PAGE 3 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+3
+1 • PREMISSA
+A guerra que alguém está escrevendo
+Há vinte anos, as Sete Coroas assinaram o tratado que encerrou décadas de disputas por fronteiras, minas e rotas de
+comércio. O acordo nunca apagou a desconfiança: apenas ensinou os reinos a esconder suas armas sob a mesa.
+Agora, um carregamento de minério mágico de Forja-Funda sumiu no corredor entre Veludo e Uivo-Negro. Um alto
+inquisidor de Solária apareceu morto nos limites de Nocturna. As marcas na cena apontam, ao mesmo tempo, para
+garras de lobo e para magia sombria.
+A próxima lua cheia está a poucos dias. Para os devotos de Kragor, a matilha sentirá o chamado; para os
+comandantes, é também a pior hora para acreditar que o inimigo prepara um ataque. Se ninguém provar que as
+evidências foram fabricadas, cada reino terá um motivo para mobilizar tropas.
+A verdade (somente para a pessoa que mestra)
+Dorian Vhal, escrivão itinerante da Mesa do Tratado, desviou o minério para financiar um corredor de
+contrabando sob controle próprio. Ele quer provocar uma escaramuça na lua cheia, desacreditar o tratado e
+assumir poderes de emergência sobre as rotas. A peça que torna o plano possível é a Trama de Eco, uma máquina
+alimentada pelo minério: ela grava e reproduz vestígios de magia, sons e rastros. Vhal usou-a para plantar a falsa
+assinatura lupina e encobrir o assassinato do inquisidor.
+O fio dos acontecimentos
+Quando
+O que aconteceu de verdade
+Há 3 semanas
+Vhal desviou o primeiro lote e testou a Trama de Eco numa galeria abandonada.
+Há 2 dias
+O inquisidor Caio Ardent encontrou lacunas nos registros do tratado e seguiu o rastro até Nocturna.
+Ontem
+Vhal matou Ardent; a cena foi preparada para sugerir uma aliança secreta entre Uivo-Negro e Nocturna.
+Hoje
+Os emissários chegam a Alvura. A convocação é a última tentativa de Helena de manter as coroas conversando.
+Lua cheia
+Vhal planeja encenar um ataque à coluna de negociação e exigir autoridade sobre a fronteira.
+Tom e temas
+Use fantasia sombria sem retirar dos jogadores a possibilidade de mudar o rumo dos fatos. O centro da campanha é a
+tensão entre dever e suspeita: proteger alguém pode parecer traição; seguir uma pista pode ferir uma aliança. Dê
+espaço para diplomacia, investigação, disfarces, ação e transformação animal. Evite que qualquer reino seja
+apresentado como culpado por natureza.
+2 • CENÁRIO
+As Sete Coroas
+Os sete reinos são culturas vivas, não blocos de alinhamento. A crise torna suas relações frágeis, mas nenhuma
+população inteira deve ser reduzida às decisões de seus governantes. A forma animal expressa origem e identidade:
+personagens podem assumir a forma do seu reino sem gastar PM, conforme a regra do cenário.
+Use este diagrama como mapa político, não geográfico: ele mostra alianças e rivalidades, não distâncias.
+
+===== PAGE 4 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+4
+Solária
+Escória
+Alvura
+Uivo-Negro
+Forja-Funda
+Veludo
+Nocturna
+LINHA CONTÍNUA: ALIANÇA     •     LINHA TRACEJADA: RIVALIDADE
+Reino
+Forma / sinergia
+Governante
+Aliança • rivalidade
+Solária
+Leão • Paladino
+Rei Aurélio Valen
+Alvura • Nocturna
+Escória
+Rato • Ladino
+Rato-Rei Vesper
+Nocturna • Veludo
+Alvura
+Ovelha • Clérigo
+Suma-Pastora Helena
+Solária • Uivo-Negro
+Uivo-Negro
+Lobo • Bárbaro
+Chefe-Alfa Fenrir Krag
+Forja-Funda • Alvura
+Forja-Funda
+Urso • Guerreiro
+Grão-Senhor Torin Pedra-Firme
+Uivo-Negro • Veludo
+Veludo
+Gato • Bardo
+Duque Cassian Mirel
+Solária • Escória
+Nocturna
+Morcego • conjuradores
+Arconte Malakor
+Escória • Solária
+Sete lugares para dar vida ao cenário
+Alvura, o Refúgio da Lã Branca. Hortas, hospedarias de peregrinos e casas de cura cercam um salão de madeira clara
+onde nenhum emissário pode portar lâmina desembainhada. A paz é real, mas a neutralidade também obriga Helena a
+acolher quem todos os outros temem.
+Escória, as galerias que respiram. Passagens estreitas conectam mercados construídos com metal recuperado, vidro
+rachado e peças reaproveitadas. Nada é lixo enquanto alguém souber para que serve. A cidade oferece esconderijos e
+testemunhas, mas todo favor deixa uma dívida.
+Uivo-Negro, o círculo da matilha. O vento percorre as encostas e leva notícias antes dos mensageiros. Desafios
+públicos resolvem disputas de liderança; um convite para caçar pode ser honra, interrogatório ou ambos.
+Forja-Funda, a montanha acesa. Bigornas repercutem em galerias de basalto. Os artesãos conhecem o minério
+desaparecido pelo peso, pelo cheiro e pela cor do fogo que ele produz; uma falsificação pode enganar um mercador,
+mas não uma forja experiente.
+Veludo, a cidade que observa. Salões espelhados, teatros e jardins internos fazem da etiqueta uma linguagem de
+poder. Uma humilhação pública pode fechar mais portas do que uma ameaça, e um elogio bem colocado pode abrir
+uma passagem secreta.
+
+===== PAGE 5 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+5
+Nocturna, a fronteira do eco. A luz rareia nas construções de pedra escura. Sinos e correntes ajudam viajantes a não
+se perderem; quem conhece seus ritmos percebe quando um som se repete sem uma fonte real.
+Solária, a estrada de ouro. Estátuas de antigos juramentos ladeiam as rotas para a capital. A lei é pronunciada em voz
+alta e registrada diante de testemunhas, mas a confiança no próprio senso de justiça pode transformar convicção em
+cegueira.
+3 • INTERPRETAÇÃO
+Deuses, dogmas e personagens
+As divindades de Beastheim influenciam o modo como as pessoas justificam suas escolhas. Use os dogmas para
+oferecer dilemas, não para punir jogadores por criarem personagens diferentes. Os poderes abaixo são as opções
+listadas no material do cenário; o devoto escolhe um, seguindo as regras da mesa.
+Aureon, o Sol Soberano
+Solária • Leão • Luz, justiça, liderança, juramentos e orgulho
+“A luz não pede licença para entrar na sombra. Proteja o rebanho, cumpra sua palavra diante dos homens e jamais
+recue diante do mal.”
+Obrigações e restrições: Agir com honra declarada; não atacar pelas costas ou de surpresa; intervir diante de injustiça
+flagrante.
+Poderes disponíveis (escolha 1): Espada Solar (ou Fulgor Solar) • Coragem Total • Fé Guerreira
+
+===== PAGE 6 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+6
+Vexis, a Senhora dos Cacos
+Escória • Rato • Sobrevivência, astúcia, segredos, sucata e pragas
+“O que os reis jogam fora constrói impérios no escuro. Veja tudo através dos reflexos, nunca confie em rostos inteiros e
+sobreviva a qualquer custo.”
+Obrigações e restrições: Não ostentar riquezas nem desperdiçar recursos úteis; manter uma rota de fuga ou plano
+reserva.
+Poderes disponíveis (escolha 1): Farsa do Fingidor (ou Golpista Divino) • Esquiva (ou Evasão) • Sortudo
+Lânis, a Pastora Silenciosa
+Alvura • Ovelha • Cura, sacrifício, proteção, comunidade e paz
+“O escudo mais forte é aquele que absorve o golpe para devolver esperança. Cure o ferido antes de julgar o culpado.”
+Obrigações e restrições: Não iniciar um golpe letal contra seres inteligentes; oferecer cura ou abrigo a quem pede
+socorro sem armas em punho.
+Poderes disponíveis (escolha 1): Cura Gentil (ou Aura Restauradora) • Aura de Paz • Vitalidade (ou Compreender os Ermos)
+
+===== PAGE 7 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+7
+Kragor, o Senhor das Quatro Luas
+Uivo-Negro • Lobo • Caça, instinto, ciclos lunares, fúria e matilha
+“A lua muda, o sangue ferve e a matilha decide quem vive. Nunca abandone os seus na caçada e honre a fera que
+habita sua pele.”
+Obrigações e restrições: Aceitar desafios diretos de força ou liderança no grupo; realizar ritual de uivo ou caça a cada
+fase lunar.
+Poderes disponíveis (escolha 1): Fúria Divina • Sentidos Aguçados • Ataque Poderoso
+
+===== PAGE 8 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+8
+Brundor, o Pilar de Granito
+Forja-Funda • Urso • Resistência, guerra honrada, forja, terra e persistência
+“A montanha não corre da tempestade; ela espera o vento cansar. Se o primeiro golpe falhar, bata de novo até a pedra
+ceder.”
+Obrigações e restrições: Não fugir enquanto um aliado estiver em perigo no campo de batalha; manter armas e
+armaduras reparadas.
+Poderes disponíveis (escolha 1): Sangue de Ferro • Encouraçado • Vontade de Ferro
+
+===== PAGE 9 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+9
+Miravelle, a Dama do Espelho Dourado
+Veludo • Gato • Beleza, vaidade, ilusão, sedução e intriga
+“O mundo é um palco feito para quem nasceu para brilhar. Cative os olhares, humilhe os medíocres com elegância e
+nunca suje as mãos quando uma palavra basta.”
+Obrigações e restrições: Manter a aparência impecável; recusar tarefas degradantes ou sujas; não admitir
+inferioridade artística ou social em público.
+Poderes disponíveis (escolha 1): Talento Artístico • Atraente • Acrobático
+
+===== PAGE 10 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+10
+Nyxar, o Tecelão do Véu Noturno
+Nocturna • Morcego • Magia oculta, noite, ecos, sangue e conhecimento proibido
+“Na escuridão, os olhos enganam, mas o som revela a verdade. Beba do segredo arcano, mesmo que o preço seja
+cobrado em sangue ou sanidade.”
+Obrigações e restrições: Registrar ou preservar conhecimento mágico raro; não revelar segredos de pacto ou grimório
+a não iniciados.
+Poderes disponíveis (escolha 1): Manto da Penumbra (ou Visão nas Trevas) • Bênção do Mana (ou Centelha Mágica) • Foco em Magia
+Relações divinas que podem virar cenas
+Aureon e Kragor disputam a primazia; Kragor persegue Lânis, que busca proteção junto ao Sol, embora se frustre com
+a justiça seletiva de Aureon. Brundor e Kragor respeitam a força um do outro. Miravelle inveja e admira Aureon, mas
+odeia Vexis, nascida do que ela descartou. Nyxar e Vexis compartilham segredos e furtividade; Nyxar respeita
+Brundor, embora despreze sua rudeza. Use sonhos, sermões ou sinais discretos — os deuses não precisam aparecer
+em pessoa.
+4 • PERSONAGENS DO MESTRE
+O elenco da crise
+Os personagens abaixo são adições para a aventura. Dê a cada um uma voz e um objetivo reconhecíveis; mesmo os
+suspeitos podem revelar uma verdade útil. Nenhuma pista indispensável depende de uma única personagem não
+jogadora.
+Aliados, testemunhas e autoridades
+Suma-Pastora Helena (Alvura). Anfitriã da conferência, serena sem ser ingênua. Quer manter as delegações juntas
+até a lua cheia. Oferece abrigo e acesso aos arquivos, mas não aceitará que o salão neutro vire tribunal sumário.
+Fenrir Krag (Uivo-Negro). Chefe-Alfa atento a sinais de fraqueza e à segurança da matilha. Exige que seus enviados
+sejam tratados como aliados, não como suspeitos por usarem garras. Aceitará uma investigação se os personagens
+falarem com franqueza.
+
+===== PAGE 11 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+11
+Vesper, o Rato-Rei (Escória). Controla rotas subterrâneas e sabe quais peças foram compradas antes do roubo. Ajuda
+se a investigação impedir que Escória seja transformada em bode expiatório; cobra acesso a uma cópia dos registros
+recuperados.
+Duque Cassian Mirel (Veludo). Mantém as aparências porque sua corte depende delas. Parece superficial, mas nota
+quem evita espelhos e quem troca de máscara. Exige discrição antes de permitir buscas em seus salões.
+Arconte Malakor (Nocturna). Não quer que a morte do inquisidor atraia uma invasão. Permite examinar o local do crime
+sob supervisão de uma pessoa erudita; exige que provas mágicas sejam preservadas antes de serem usadas como
+acusações.
+O antagonista
+Dorian Vhal, escrivão itinerante da Mesa do Tratado. Impecável, cordial e convencido de que uma paz frágil é apenas
+uma guerra adiada. Acredita que, se controlar o corredor de minério, poderá forçar as coroas a aceitarem uma
+autoridade central — a dele. Não é um grande guerreiro: depende de acesso, credenciais, aliados comprados e da
+crença alheia de que documentos são neutros.
+Vhal evita mentiras verificáveis. Prefere dizer que não viu uma ordem, que um lacre foi trocado antes de sua chegada
+ou que o tratado permite medidas emergenciais. Quando encurralado, oferece ao grupo um posto oficial e promete
+acabar com o contrabando; sua proposta é tentadora porque contém uma parte de verdade.
+Como interpretar a Trama de Eco
+A máquina imita sinais, não cria fatos perfeitos. Ela pode reproduzir um rastro de energia, um chamado animal
+ou uma impressão sonora, mas deixa um intervalo regular entre ecos e não consegue inventar uma lembrança
+íntima. A investigação recompensa observação e comparação; não exija um teste específico para que a história
+avance.
+5 • ESTRUTURA DA CAMPANHA
+Cinco sessões até a lua cheia
+Cada sessão abaixo funciona como um episódio completo. Se o grupo jogar mais devagar, transforme cada sessão
+em duas; se preferir uma campanha compacta, una as cenas de viagem e preserve as decisões políticas. As pistas
+principais foram repetidas em locais diferentes para que uma rolagem ruim não encerre a aventura.
+Sessão 1 — O salão sem armas
+Leia em voz alta
+O cheiro de pão quente atravessa o salão de Alvura, mas ninguém come. Sete bandeiras pendem sobre a mesa
+redonda; algumas foram colocadas de modo que seus brasões não se encarem. A Suma-Pastora Helena fecha as
+portas e anuncia: “Até a próxima lua cheia, ninguém sai daqui sem saber quem quer nos fazer lutar.”
+Entrada em cena. Deixe cada personagem explicar por que foi escolhido: emissário, guarda, especialista, peregrino ou
+sobrevivente da rota. Peça um vínculo entre duas pessoas do grupo e uma opinião inicial sobre o tratado. Isso cria
+material para as negociações sem determinar a história de ninguém.
+Incidente. Durante as primeiras falas, um mensageiro cai no pátio. Traz um fragmento de lacre de Forja-Funda e uma
+ordem de mobilização copiada às pressas. Antes que possa explicar, um sino toca duas vezes — o padrão de alerta
+de Nocturna. Um agressor mascarado tenta alcançar o mensageiro; a cena pode virar perseguição pelo jardim,
+captura ou combate breve.
+
+===== PAGE 12 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+12
+Pistas. O fragmento está coberto de pó negro de forja, mas não foi derretido junto ao lote sumido. A ordem tem duas
+tintas e uma data impossível. O mascarado carrega uma lente rachada marcada com um caco espelhado; se
+capturado, afirma que foi pago para “fazer todos olharem para o lobo”.
+Escolha de encerramento. Helena pede que o grupo investigue três lugares: o ponto da emboscada na fronteira, os
+registros de transporte em Escória e a cena do crime em Nocturna. Eles escolhem a ordem. Dê a cada delegação uma
+razão concreta para cooperar e outra para desconfiar.
+Sessão 2 — O caminho do minério
+Leia em voz alta
+A estrada termina numa faixa de neve e pedra revolvida. Uma carroça vazia está tombada de lado; no eixo partido
+há marcas de ferramenta, não de impacto. Pegadas de lobo cruzam o barro, mas a chuva recente não as deformou.
+Ao longe, uma sineta toca sem que o vento mova a torre.
+Exploração. A carroça foi aberta depois de parada. O eixo foi serrado para parecer que cedeu sob ataque. As pegadas
+são uma impressão de eco, repetida com a mesma distância entre passos. A sineta sem vento aponta para um
+pequeno emissor de ressonância escondido numa caixa de ferramentas.
+Pressão. Um grupo de saqueadores contratado para destruir rastros retorna ao local. Podem ser enfrentados,
+perseguidos ou convencidos a falar. A líder, Jori, não sabia o que havia na carga: recebeu pagamento por quebrar o
+eixo e deixar uma marca de garra. Ela viu um escriba com luvas claras entregar o dinheiro.
+Recompensa investigativa. Dentro do cubo da roda existe um selo de pesagem de Forja-Funda e um fio metálico que
+só é usado em afinadores de eco de Nocturna. Uma pessoa artesã reconhece que a liga do fio foi alterada para
+esconder seu som sob a chuva.
+Sessão 3 — O mercado que não esquece
+Leia em voz alta
+Sob as ruas, o mercado de Escória se ilumina com garrafas coloridas e lâminas polidas. As vozes chegam de
+túneis laterais; ninguém parece falar para a pessoa ao lado. Vesper apoia um caco sobre a mesa e diz:
+“Mostrem-me algo que os reis perderam. Depois eu mostro o que eles não queriam que encontrassem.”
+Negociação. Vesper quer recuperar um livro-caixa roubado de uma mensageira. A página faltante lista números de
+lacres, peso da carga e um pagamento a uma casa de leilões de Veludo. O grupo pode recuperar o livro numa busca,
+trocar por um favor ou revelar a pista em público e conquistar a confiança de Vesper.
+Cena de ação opcional. O ladrão não é um assassino, mas um intermediário que acredita queimar provas para
+proteger sua família. Ofereça uma rota de fuga pelos dutos e uma opção de conversa; perseguir sem cuidado pode
+fazer o livro cair num canal de água contaminada.
+Revelação. O registro mostra que o minério foi dividido em três lotes menores e transferido sob autorização de D. Vhal.
+O código da ordem é legítimo, mas foi usado depois do fechamento do livro. O Rato-Rei reconhece que a assinatura de
+transporte veio de alguém com acesso ao arquivo do tratado, não de um ladrão comum.
+Sessão 4 — A máscara e o espelho
+Leia em voz alta
+O baile de Veludo começa ao cair da noite. Máscaras de prata refletem centenas de rostos; um quarteto toca uma
+valsa que termina sempre um compasso cedo. O duque Cassian recebe cada convidado como se já soubesse a
+pergunta que ele fará. Num espelho alto, o salão parece estar vazio.
+
+===== PAGE 13 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+13
+Objetivo. Descobrir quem comprou os afinadores de eco e encontrar a cópia da autorização de Vhal. Os personagens
+podem investigar, dançar, blefar, usar a forma animal para atravessar uma galeria de serviço ou pedir ajuda ao duque.
+Cada abordagem dá uma pista diferente.
+Três pistas. (1) A partitura tem uma pausa idêntica ao intervalo entre os falsos passos. (2) Um catálogo de leilão
+registra o minério como “vidro de mina”, comprado por um procurador da Mesa. (3) Um espelho de serviço devolve o
+reflexo com um instante de atraso perto da sala de manutenção: ali está o resíduo da Trama de Eco.
+Complicação social. A corte exige que o grupo prove uma acusação antes de pronunciar o nome de Vhal. Se fizerem
+uma denúncia precipitada, Cassian os expulsa do salão, mas deixa uma passagem aberta para que continuem a
+investigação. Se preservarem o protocolo, o duque entrega uma carta que autoriza a busca final.
+Sessão 5 — A forja dos ecos
+Leia em voz alta
+Sob a fronteira, uma galeria esquecida pulsa com luz azulada. Veios de minério atravessam as paredes como
+nervuras. No centro, sete placas de metal giram sem tocar umas nas outras. Uma voz repete a última frase que
+vocês disseram — primeiro igual, depois com uma palavra trocada.
+Local. A Trama de Eco está instalada numa antiga estação de sinalização de Brundor, abandonada após um
+desabamento. Há três acessos: uma rampa da mina (perigosa, mas direta), um canal de manutenção (estreito, ideal
+para formas pequenas) e um corredor de serviço que exige a carta de Cassian ou um bom plano.
+Desafio em três frentes. Enquanto Vhal tenta concluir a transmissão, o grupo deve desligar os três ressonadores,
+proteger a prova física e impedir que dois guardas levem a ordem falsa até a patrulha. Resolver uma frente não exige
+combate: persuasão, magia, ferramentas e poderes de forma animal podem substituir a força.
+Confronto. Vhal oferece poder e ordem; se recusado, ativa ecos de ataques e vozes para confundir a sala. Trate cada
+cópia como uma ameaça ambiental que pode ser interrompida ao desafinar uma placa, cobri-la com lã ou quebrar o
+circuito. Vhal busca fugir quando perde o controle da máquina; capturá-lo vale mais que derrotá-lo.
+Fecho. A verdadeira assinatura do inquisidor permanece gravada na camada profunda do minério. O grupo pode
+apresentá-la às coroas, negociar uma investigação conjunta ou entregar o culpado a um reino. A escolha altera o
+tratado, não apenas a recompensa.
+6 • FERRAMENTAS DE CONDUÇÃO
+Cenas, pistas e escolhas
+Trilha de pistas redundantes
+Conclusão que importa
+Pista na fronteira
+Pista em Escória
+Pista em Veludo / Nocturna
+O ataque foi encenado
+Eixo serrado e rastros repetidos
+Pagamento por quebrar a
+carroça
+Pausa musical imita o intervalo do eco
+O minério foi desviado por
+dentro
+Selo de pesagem válido
+Livro-caixa cita o código oficial
+Autorização com horário alterado
+As marcas foram fabricadas
+Emissor escondido na caixa
+Componente comprado em lotes
+Resíduo da Trama de Eco no espelho
+Vhal tinha acesso e motivo
+Jori descreve o escrivão
+Assinatura D. Vhal fora de hora
+Carta de compra ligada à Mesa do
+Tratado
+
+===== PAGE 14 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+14
+Ritmo e falhas que movem a história
+Uma rolagem malsucedida deve custar tempo, confiança ou recursos, nunca apagar a próxima cena. Se falharem ao
+examinar os rastros, Jori é encontrada por outra delegação. Se Vesper não confiar neles, o livro-caixa aparece à venda
+e cria uma corrida. Se forem expulsos do baile, Cassian mantém um criado como contato. Se perderem a Trama de
+Eco, a transmissão ainda pode ser interrompida ao revelar a fraude diante das patrulhas.
+Relógio de tensão
+Marca
+Sinal no mundo
+Efeito narrativo
+1
+Uma delegação adia a reunião
+Dê uma chance de conversa privada ou reconciliação.
+2
+Patrulhas começam a fechar a estrada
+Viajar exige credenciais, escolta ou uma rota alternativa.
+3
+Um boato acusa Uivo-Negro
+Fenrir exige prova ou uma reparação pública.
+4
+A próxima lua já aparece ao anoitecer
+A cena final começa com menos tempo; mantenha todas as saídas
+possíveis.
+Encontros sem encontro de combate
+•  Duelo de juramentos: um emissário pede que o grupo declare em público quem protege primeiro.
+•  Caçada cerimonial: Fenrir oferece uma trilha para testar lealdade; a presa é um animal ferido, não um inimigo.
+•  Reparo sob pressão: um afinador de Brundor aceita ajudar se os personagens mantiverem a forja funcionando
+durante um tremor.
+•  Segredo em troca de segredo: Vesper só revela a rota quando alguém compartilha uma informação verdadeira e não
+pública.
+•  O palco do duque: Cassian pede uma apresentação improvisada que distraia os convidados enquanto uma prova é
+retirada do salão.
+Adversários e dificuldade
+Use criaturas, capangas e perigos de Tormenta20 adequados ao nível do grupo. Os guardas de Vhal devem ser
+vencíveis sem se tornarem o foco; o antagonista é perigoso por sua preparação, não por um bloco de estatísticas
+impossível. Dê a cada combate um objetivo adicional — proteger testemunha, conter a máquina, impedir uma fuga —
+para que força e estratégia tenham peso.
+7 • DESFECHOS
+O preço de uma paz
+A resolução deve depender tanto das provas quanto das relações construídas. Antes do epílogo, pergunte a cada
+jogador qual concessão seu personagem aceitaria para evitar a guerra e qual limite não cruzaria. Use as respostas
+para compor o conselho final.
+Três finais possíveis
+As coroas renovam o tratado. Vhal é apresentado com prova física, registros e testemunhos. O grupo convence pelo
+menos três delegações a abrir uma comissão conjunta. A paz é mantida, mas os reinos exigem inspeções mútuas e a
+confiança precisa ser reconstruída.
+
+===== PAGE 15 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+15
+A trégua fica de pé, mas a verdade se fragmenta. Vhal escapa ou algumas provas se perdem. Os personagens
+impedem o ataque imediato e salvam a coluna, mas cada reino conta uma versão diferente. A campanha pode
+continuar como investigação, perseguição política ou busca por testemunhas que ainda faltam.
+A lua cheia vira campo de batalha. A transmissão falsa chega às patrulhas e a resposta armada começa. Ainda é
+possível salvar vidas: os personagens podem revelar a fraude no meio do confronto, convencer Fenrir a conter a
+matilha ou impedir que Vhal controle a narrativa. A vitória pode ser interromper a guerra depois de seu primeiro golpe.
+Epílogos por reino
+Reino
+Se a paz prevalece
+Se o conflito começa
+Solária
+Aurélio promete justiça pública, mas exige julgamento
+formal.
+Aureon inspira juramentos; a nobreza cobra retaliação.
+Escória
+Vesper abre uma rota segura em troca de reconhecimento
+político.
+As galerias viram refúgio e rede de informação.
+Alvura
+Helena organiza a comissão e acolhe todos os feridos.
+Templos e casas de cura ficam sobrecarregados.
+Uivo-Negro
+Fenrir aceita uma guarda compartilhada na fronteira.
+A matilha responde ao ataque, mas pode ser convencida a
+proteger civis.
+Forja-Funda
+Torin exige auditoria do minério e reparação aos mineiros.
+A montanha fecha seus portões e raciona armas.
+Veludo
+Cassian financia o restauro do tratado sem admitir que
+cedeu.
+A corte disputa versões; um baile pode virar trégua secreta.
+Nocturna
+Malakor entrega os registros de eco sob custódia conjunta.
+O arconte protege os arquivos e teme uma caça às bruxas.
+Recompensas que significam algo
+Além de tesouro e avanço normal, ofereça um símbolo político útil: um salvo-conduto assinado por duas coroas, uma
+ferramenta de Brundor feita com metal recuperado, um espelho de Vexis que guarda uma imagem curta, uma canção
+de Veludo conhecida por reconhecer falsificações ou um convite para a próxima reunião do tratado. Esses itens abrem
+portas; não substituem decisões.
+8 • APÊNDICE
+Preparação da mesa
+Sessão zero em cinco perguntas
+•  Que reino, comunidade ou vínculo trouxe cada personagem para esta crise?
+•  Que promessa feita ao personagem poderia entrar em conflito com a paz?
+•  Qual divindade, se houver, orienta sua transformação ou seu modo de agir?
+•  Que tipo de intriga, horror ou violência a mesa prefere evitar ou deixar fora de cena?
+•  Que relação já existe entre dois personagens antes de a aventura começar?
+Rumores para espalhar entre capítulos
+•  “A carroça foi encontrada vazia, mas a estrada não tem marcas de arrasto.”
+•  “Dizem que o inquisidor ouviu a própria voz antes de morrer.”
+•  “Uma peça de minério apareceu num leilão como se fosse vidro colorido.”
+•  “O sino de Nocturna toca duas vezes quando não há ninguém na torre.”
+
+===== PAGE 16 =====
+BEASTHEIM  /  O TRATADO DAS SETE COROAS
+16
+•  “O Rato-Rei sabe mais do que diz — e diz mais do que parece.”
+•  “Na próxima lua cheia, os lobos não serão os únicos a ouvir um chamado.”
+Lista rápida da pessoa que mestra
+•  Antes de cada sessão, escolha uma delegação para agir por conta própria.
+•  Repita uma pista importante em pelo menos dois lugares diferentes.
+•  Mostre uma consequência política para cada decisão, sem retirar a agência do grupo.
+•  Dê aos personagens uma oportunidade de usar a forma animal fora do combate.
+•  Lembre-se: os poderes de forma animal do cenário não consomem PM.
+•  Quando a tensão aumentar, ofereça uma escolha clara em vez de uma punição inevitável.
+Créditos do material de referência
+Campanha desenvolvida a partir dos textos e ilustrações do repositório Beastheim:
+github.com/MarceloKroehneLykon/Beastheim. As regras de formas animais, divindades, dogmas, reinos, governantes,
+alianças e crise inicial foram condensadas ou adaptadas para esta aventura; os acontecimentos e personagens da
+campanha foram acrescentados para uso da mesa.
+Que a próxima lua encontre as sete coroas conversando.
