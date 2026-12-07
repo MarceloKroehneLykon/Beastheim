@@ -253,6 +253,14 @@ const mixedTraining = {
 assert.equal(T20.trainingPlan(mixedTraining).valid, true);
 mixedTraining.furtividade_treino = true;
 assert.equal(T20.trainingPlan(mixedTraining).valid, false);
+assert.equal(T20.trainingPlan(mixedTraining).validManual, false);
+assert.equal(T20.trainingPlan(mixedTraining).selected.includes("cura"), false);
+assert.equal(T20.trainingPlan(mixedTraining).selected.includes("fortitude"), true);
+assert.equal(T20.trainingPlan({ int: 3, cura_treino: true }).selected.includes("cura"), false);
+assert.equal(T20.trainingPlan({ classe: "Bárbaro", int: 0, cura_treino: true }).selected.includes("cura"), false);
+assert.equal(T20.trainingPlan({ classe: "Bárbaro", int: 1, cura_treino: true }).selected.includes("cura"), true);
+assert.equal(T20.trainingPlan({ classe: "Clérigo", int: 0, intimidacao_treino: true }).selected.includes("intimidacao"), false);
+assert.equal(T20.trainingPlan({ classe: "Clérigo", int: 1, intimidacao_treino: true }).selected.includes("intimidacao"), true);
 const originTraining = {
   classe: "Bardo", int: "0", raca: "", origem: "Acólito",
   origem_beneficio_1: "pericia:cura", origem_beneficio_2: "pericia:vontade"
@@ -270,6 +278,14 @@ originTraining.origem_beneficio_1 = "poder:Medicina";
 assert.equal(T20.trainingPlan(originTraining).valid, false);
 originTraining.origem_beneficio_1 = "pericia:religiao";
 assert.equal(T20.trainingPlan({ ...originTraining, classe: "Clérigo" }).valid, false);
+assert.equal(T20.trainingPlan({ ...originTraining, classe: "Clérigo" }).origin.skills.includes("religiao"), false);
+assert.equal(T20.trainingPlan({ ...originTraining, classe: "Clérigo", origem_beneficio_1: "pericia:cura" }).origin.skills.includes("cura"), true);
+const warriorOrigin = {
+  classe: "Guerreiro", classe_pericia_escolha_1: "luta", origem: "Soldado",
+  origem_beneficio_1: "pericia:luta", origem_beneficio_2: "pericia:guerra"
+};
+assert.equal(T20.trainingPlan(warriorOrigin).origin.skills.includes("luta"), false);
+assert.equal(T20.trainingPlan({ ...warriorOrigin, classe_pericia_escolha_1: "pontaria" }).origin.skills.includes("luta"), true);
 originTraining.origem_beneficio_1 = "pericia:pontaria";
 assert.equal(T20.trainingPlan(originTraining).valid, false);
 const amnesic = { classe: "Bárbaro", origem: "Amnésico", origem_beneficio_1: "pericia:cura", origem_poder_escolhido: "Sortudo" };
@@ -280,6 +296,16 @@ assert.equal(T20.trainingPlan({ ...amnesic, origem_poder_escolhido: "" }).valid,
 const wildcard = { classe: "Bárbaro", origem: "Capanga", origem_beneficio_1: "pericia:intimidacao", origem_beneficio_2: "poder:Poder de combate (escolha)" };
 assert.equal(T20.trainingPlan(wildcard).valid, false);
 assert.equal(T20.trainingPlan({ ...wildcard, origem_poder_escolhido: "Esquiva" }).valid, true);
+const originCraft = { classe: "Bardo", origem: "Assistente de Laboratório", origem_beneficio_1: "pericia:oficio", origem_beneficio_2: "pericia:misticismo" };
+const craftSeparate = T20.trainingPlan({ ...originCraft, oficio_nome: "ferreiro" });
+assert.equal(craftSeparate.selected.includes("oficio:alquimista"), true);
+assert.equal(craftSeparate.selected.includes("oficio"), false);
+const craftMatching = T20.trainingPlan({ ...originCraft, oficio_nome: "alquimista" });
+assert.equal(craftMatching.fixed.includes("oficio"), true);
+assert.equal(craftMatching.limit, craftSeparate.limit);
+assert.equal(T20.trainingPlan({ ...originCraft, oficio_nome: "alquimista" }, ["oficio:alquimista"]).limit, craftMatching.limit);
+assert.equal(T20.trainingPlan({ ...originCraft, origem: "Artesão", origem_beneficio_2: "poder:Sortudo" }).valid, false);
+assert.equal(T20.trainingPlan({ ...originCraft, origem: "Artesão", origem_beneficio_2: "poder:Sortudo", oficio_nome: "ferreiro" }).selected.includes("oficio"), true);
 assert.ok(t20Context.T20_DATA.originPowers["Herói Camponês"].includes("Coração Heroico"));
 
 const fighterPower = t20Context.T20_DATA.classPowers.Guerreiro.find(power => power.name === "Mestre em Arma");
