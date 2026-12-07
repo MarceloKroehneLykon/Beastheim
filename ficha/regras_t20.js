@@ -6,8 +6,8 @@ var T20Rules = (function () {
     arcanista: "Mago"
   };
   var attributeNames = {
-    for: "for", força: "for", des: "des", destreza: "des",
-    con: "con", constituição: "con", int: "int", inteligência: "int",
+    for: "for", forca: "for", des: "des", destreza: "des",
+    con: "con", constituicao: "con", int: "int", inteligencia: "int",
     sab: "sab", sabedoria: "sab", car: "car", carisma: "car"
   };
   var skillsByName = {};
@@ -23,6 +23,17 @@ var T20Rules = (function () {
   function number(value) {
     var result = Number(value);
     return isFinite(result) ? result : 0;
+  }
+  function levelRequirements(text, classe, level) {
+    var pattern = /(\d+)\s*[º°o]?\s*nível\s+de\s+([a-zá-ú]+)/ig;
+    var missing = [], unsupported = [], match;
+    while ((match = pattern.exec(text))) {
+      var isCharacterLevel = normalize(match[2]) === "personagem";
+      var requiredClass = isCharacterLevel ? classe : classLevels[normalize(match[2])];
+      if (!requiredClass) unsupported.push(match[0]);
+      else if (classe !== requiredClass || level < Number(match[1])) missing.push(match[1] + "º nível de " + requiredClass);
+    }
+    return { missing: missing, unsupported: unsupported };
   }
   var pointBuyAttributes = ["for", "des", "con", "int", "sab", "car"];
   var pointBuyCosts = { "-1": -1, "0": 0, "1": 1, "2": 2, "3": 4, "4": 7 };
@@ -143,7 +154,8 @@ var T20Rules = (function () {
       .map(function (name) { return name + ": " + summaries[name] + "."; });
   }
   function externalPowerPlan(text, level, classe, patrono, beastData) {
-    var classPowers = T20_DATA.classPowers[classe] || [];
+    var classPowers = (T20_DATA.classPowers[classe] || []).slice();
+    if (T20_DATA.classes[classe]) classPowers.push({ name: "Aumento de Atributo" });
     var general = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [],
       T20_DATA.generalMagic || [], T20_DATA.generalTormenta || []);
     var divine = (beastData.powers[patrono] || []).map(function (name) { return { name: name }; });
@@ -154,10 +166,25 @@ var T20Rules = (function () {
       var parts = line.split("|").map(function (part) { return part.trim(); });
       var acquiredLevel = Number(parts[0]);
       var power = catalog.find(function (item) { return normalize(item.name) === normalize(parts[1]); });
+      var levels = power ? levelRequirements(power.requirements || "", classe, acquiredLevel) : { missing: [], unsupported: [] };
       if (parts.length < 2 || parts.length > 3 || !/^\d+$/.test(parts[0]) || acquiredLevel < 1 || acquiredLevel > level || !power) {
         result.reasons.push("Linha " + (index + 1) + ": informe nível válido e poder do catálogo disponível à classe e à divindade.");
-      } else if (repeatablePowers[power.name] && !parts[2]) {
+      } else if (levels.missing.length || levels.unsupported.length) {
+        result.reasons.push("Linha " + (index + 1) + ": requisito de nível não atendido ou não reconhecido: " + levels.missing.concat(levels.unsupported).join(", ") + ".");
+      } else if (specialtyPowers[power.name] && !parts[2]) {
         result.reasons.push("Linha " + (index + 1) + ": informe a escolha específica.");
+      } else if (power.name === "Proficiência" && ["armas marciais", "armas de fogo", "armaduras pesadas", "escudos", "armas exoticas"].indexOf(normalize(parts[2])) === -1) {
+        result.reasons.push("Linha " + (index + 1) + ": proficiência desconhecida.");
+      } else if (power.name === "Aumento de Atributo" && !attributeId(parts[2])) {
+        result.reasons.push("Linha " + (index + 1) + ": atributo desconhecido.");
+      } else if (isSpellLearningPower(power.name) && spellChoices(parts[2]).length !== 2) {
+        result.reasons.push("Linha " + (index + 1) + ": informe duas magias diferentes separadas por ponto e vírgula.");
+      } else if ((power.name === "Foco em Perícia" || power.name === "Treinamento em Perícia") && (!skillId(parts[2]) || skillId(parts[2]) === "oficio" || (power.name === "Foco em Perícia" && ["luta", "pontaria"].indexOf(skillId(parts[2])) !== -1))) {
+        result.reasons.push("Linha " + (index + 1) + ": perícia inválida para o poder.");
+      } else if ((power.name === "Foco em Arma" || power.name === "Especialização em Arma" || power.name === "Mestre em Arma") && !weaponGroup(parts[2])) {
+        result.reasons.push("Linha " + (index + 1) + ": arma não consta do catálogo básico.");
+      } else if (power.name === "Golpe Pessoal") {
+        result.reasons.push("Linha " + (index + 1) + ": construção de Golpe Pessoal ainda não é validada.");
       } else {
         result.entries.push({ name: power.name, choice: parts[2] || "", level: acquiredLevel, line: index + 1 });
       }
@@ -275,7 +302,7 @@ var T20Rules = (function () {
     if (result.selected < 2) result.reasons.push(amnesic ? "Registre a perícia e o poder escolhidos pelo mestre." : "Escolha dois benefícios de origem.");
     return result;
   }
-  function trainingPlan(values) {
+  function trainingPlan(values, powerSkills) {
     var rule = T20_DATA.classes[values.classe] || { skills: [], skillChoiceGroups: [], freeSkills: 0, classSkills: [] };
     var reasons = [];
     var fixed = rule.skills.slice();
@@ -287,7 +314,17 @@ var T20Rules = (function () {
     var origin = originPlan(values, fixed);
     var originSelections = origin.skills;
     reasons = reasons.concat(origin.reasons);
-    var fixedAll = fixed.concat(originSelections);
+    var powerSpecialties = Array.from(new Set((powerSkills || []).filter(function (skill) {
+      return skill.indexOf("oficio:") === 0;
+    })));
+    var primaryCraft = normalize(values.oficio_nome);
+    var matchingCraft = primaryCraft && powerSpecialties.indexOf("oficio:" + primaryCraft) !== -1;
+    var baseHasCraft = fixed.indexOf("oficio") !== -1 || originSelections.indexOf("oficio") !== -1;
+    var powerTraining = Array.from(new Set((powerSkills || []).filter(function (skill) {
+      return Beast.skills.some(function (item) { return item[0] === skill; });
+    }))).filter(function (skill) { return fixed.indexOf(skill) === -1 && originSelections.indexOf(skill) === -1; });
+    if (matchingCraft && !baseHasCraft && powerTraining.indexOf("oficio") === -1) powerTraining.push("oficio");
+    var fixedAll = fixed.concat(originSelections, powerTraining);
     var manual = Beast.skills.filter(function (skill) {
       return values[skill[0] + "_treino"] === true || values[skill[0] + "_treino"] === "true";
     }).map(function (skill) { return skill[0]; }).filter(function (skill) {
@@ -302,10 +339,13 @@ var T20Rules = (function () {
     if (classSelections.length + otherSelections.length > allowedManual) reasons.push("As perícias escolhidas excedem o limite de " + allowedManual + " treinamentos livres da classe, Inteligência e poderes.");
     if (otherSelections.length > allowedOther) reasons.push("Perícias fora da lista da classe excedem os " + intBonus + " treinamentos por Inteligência e " + extra + " extra(s).");
     var originSlots = originSelections.length;
-    var slots = rule.skills.length + rule.skillChoiceGroups.length + rule.freeSkills + intBonus + originSlots + extra;
-    var selected = Array.from(new Set(fixedAll.concat(manual)));
+    var additionalCrafts = powerSpecialties.filter(function (skill) {
+      return !(matchingCraft && skill === "oficio:" + primaryCraft);
+    });
+    var slots = rule.skills.length + rule.skillChoiceGroups.length + rule.freeSkills + intBonus + originSlots + extra + powerTraining.length + additionalCrafts.length;
+    var selected = Array.from(new Set(fixedAll.concat(manual, additionalCrafts)));
     return {
-      fixed: Array.from(new Set(fixed.concat(originSelections))),
+      fixed: Array.from(new Set(fixedAll)),
       origin: origin,
       slots: slots,
       selected: selected,
@@ -323,6 +363,11 @@ var T20Rules = (function () {
     var entry = Beast.skills.find(function (skill) { return skill[0] === id; });
     return entry ? entry[1] : id;
   }
+  function skillId(name) {
+    var craft = String(name || "").match(/^\s*of[ií]cio\s*\(\s*([^)]+?)\s*\)\s*$/i);
+    if (craft && normalize(craft[1])) return "oficio:" + normalize(craft[1]);
+    return skillsByName[normalize(name)] || "";
+  }
   function prerequisiteStatus(power, context) {
     var text = String(power.requirements || "").trim();
     var missing = [], unsupported = [];
@@ -331,13 +376,10 @@ var T20Rules = (function () {
     if (!text) return { valid: missing.length === 0, missing: missing, unsupported: unsupported };
 
     var levelPattern = /(\d+)\s*[º°o]?\s*nível\s+de\s+([a-zá-ú]+)/ig, match;
-    while ((match = levelPattern.exec(text))) {
-      var isCharacterLevel = normalize(match[2]) === "personagem";
-      var requiredClass = isCharacterLevel ? context.classe : classLevels[normalize(match[2])];
-      if (!requiredClass) unsupported.push(match[0]);
-      else if (context.classe !== requiredClass || context.nivel < Number(match[1])) missing.push(match[1] + "º nível de " + requiredClass);
-      remaining = remaining.replace(match[0], " ");
-    }
+    var levelStatus = levelRequirements(text, context.classe, context.nivel);
+    missing = missing.concat(levelStatus.missing);
+    unsupported = unsupported.concat(levelStatus.unsupported);
+    remaining = remaining.replace(levelPattern, " ");
 
     var attributePattern = /\b(For(?:ça)?|Des(?:treza)?|Con(?:stituição)?|Int(?:eligência)?|Sab(?:edoria)?|Car(?:isma)?)\s*(\d+)\b/ig;
     while ((match = attributePattern.exec(text))) {
@@ -410,8 +452,19 @@ var T20Rules = (function () {
     "Especialização em Arma": "arma", "Golpe Pessoal": "golpe",
     "Proficiência": "proficiência", "Foco em Arma": "arma",
     "Foco em Perícia": "perícia", "Foco em Magia": "magia",
-    "Treinamento em Perícia": "perícia"
+    "Treinamento em Perícia": "perícia", "Aumento de Atributo": "atributo",
+    "Conhecimento Mágico": "par de magias", "Aumentar Repertório": "par de magias"
   };
+  function isSpellLearningPower(name) {
+    return name === "Conhecimento Mágico" || name === "Aumentar Repertório";
+  }
+  function spellChoices(value) {
+    var names = String(value || "").split(";").map(function (name) { return name.trim(); }).filter(Boolean);
+    return names.length === 2 && normalize(names[0]) !== normalize(names[1]) ? names : [];
+  }
+  var specialtyPowers = Object.assign({ "Mestre em Arma": "arma" }, repeatablePowers);
+  function attributeId(name) { return attributeNames[normalize(name)] || ""; }
+  function levelTier(level) { return level < 5 ? 1 : level < 11 ? 2 : level < 17 ? 3 : 4; }
   var weaponGroups = {
     simples: ["Adaga", "Espada curta", "Foice", "Clava", "Lança", "Maça", "Bordão", "Pique", "Tacape", "Azagaia", "Besta leve", "Funda", "Arco curto"],
     marciais: ["Machadinha", "Cimitarra", "Espada longa", "Florete", "Machado de batalha", "Mangual", "Martelo de guerra", "Picareta", "Tridente", "Alabarda", "Alfange", "Gadanho", "Lança montada", "Machado de guerra", "Marreta", "Montante", "Arco longo", "Besta pesada"],
@@ -422,6 +475,57 @@ var T20Rules = (function () {
     return Object.keys(weaponGroups).find(function (group) {
       return weaponGroups[group].some(function (weapon) { return normalize(weapon) === normalize(choice); });
     });
+  }
+  var strikeEffects = [
+    { id: "amplo", label: "Amplo", cost: 3 },
+    { id: "atordoante", label: "Atordoante", cost: 2 },
+    { id: "brutal", label: "Brutal", cost: 1 },
+    { id: "conjurador", label: "Conjurador", cost: 1 },
+    { id: "destruidor", label: "Destruidor", cost: 2 },
+    { id: "distante", label: "Distante", cost: 1 },
+    { id: "elemental_acido", label: "Elemental: ácido", cost: 2, max: null },
+    { id: "elemental_eletricidade", label: "Elemental: eletricidade", cost: 2, max: null },
+    { id: "elemental_fogo", label: "Elemental: fogo", cost: 2, max: null },
+    { id: "elemental_frio", label: "Elemental: frio", cost: 2, max: null },
+    { id: "impactante", label: "Impactante", cost: 1 },
+    { id: "letal", label: "Letal", cost: 2, max: 2 },
+    { id: "penetrante", label: "Penetrante", cost: 1 },
+    { id: "preciso", label: "Preciso", cost: 1 },
+    { id: "qualquer", label: "Qualquer Arma", cost: 1 },
+    { id: "ricocheteante", label: "Ricocheteante", cost: 1 },
+    { id: "teleguiado", label: "Teleguiado", cost: 1 },
+    { id: "lento", label: "Lento", cost: -2 },
+    { id: "perto", label: "Perto da Morte", cost: -2 },
+    { id: "sacrificio", label: "Sacrifício", cost: -2 }
+  ];
+  function strikeStatus(strike) {
+    var missing = [], unsupported = [], cost = 0, selected = 0, counts = {};
+    strike = strike || {};
+    strikeEffects.forEach(function (effect) {
+      var raw = strike[effect.id] == null || strike[effect.id] === "" ? "0" : String(strike[effect.id]);
+      var count = Number(raw);
+      var max = Object.prototype.hasOwnProperty.call(effect, "max") ? effect.max : 1;
+      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(count) || (max !== null && count > max)) {
+        missing.push("quantidade inválida de " + effect.label);
+        return;
+      }
+      counts[effect.id] = count;
+      selected += count;
+      cost += count * effect.cost;
+    });
+    var weapon = normalize(strike.arma);
+    if (!selected) missing.push("ao menos um efeito");
+    if (!counts.qualquer && !weapon) missing.push("arma do golpe");
+    else if (weapon && !weaponGroup(weapon)) unsupported.push("arma fora do catálogo básico");
+    if (counts.ricocheteante && !counts.qualquer && weapon && ["adaga", "lanca", "azagaia", "machadinha", "tridente", "rede"].indexOf(weapon) === -1) {
+      missing.push("arma de arremesso para Ricocheteante");
+    }
+    if (counts.conjurador) unsupported.push("Conjurador exige validar a magia, círculo, alvo e custo; ainda não automatizado");
+    var signature = (counts.qualquer ? "*" : weapon) + "|" + strikeEffects.map(function (effect) {
+      return counts[effect.id] || 0;
+    }).join(",");
+    return { valid: missing.length === 0 && unsupported.length === 0, missing: missing,
+      unsupported: unsupported, cost: Math.max(1, cost), signature: signature };
   }
   function powerChoiceStatus(power, context, acquired, choice, preview) {
     var weaponFocus = power.name === "Foco em Arma";
@@ -434,25 +538,51 @@ var T20Rules = (function () {
       result.valid = false;
     }
     var repeatable = repeatablePowers[power.name];
-    if (repeatable && !preview && !String(choice || "").trim()) {
-      result.missing.push("informe a " + repeatable + " escolhida");
+    var specialty = specialtyPowers[power.name];
+    if (specialty && !preview && !String(choice || "").trim()) {
+      result.missing.push("informe a " + specialty + " escolhida");
       result.valid = false;
     }
-    if ((weaponFocus || power.name === "Especialização em Arma") && !preview && String(choice || "").trim()) {
+    if (power.name === "Aumento de Atributo" && !preview && String(choice || "").trim() && !attributeId(choice)) {
+      result.missing.push("atributo desconhecido");
+      result.valid = false;
+    }
+    if (isSpellLearningPower(power.name) && !preview && String(choice || "").trim()) {
+      var spells = spellChoices(choice);
+      if (spells.length !== 2) result.missing.push("duas magias diferentes separadas por ponto e vírgula");
+      else if (spells.some(function (spell) {
+        return (context.spells || []).some(function (known) { return normalize(known) === normalize(spell); });
+      })) result.missing.push("magia já conhecida no histórico");
+      if (!context.spellChoiceConfirmed) result.unsupported.push("confirme as magias, escolas e círculos com o mestre");
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
+    }
+    if ((weaponFocus || power.name === "Especialização em Arma" || power.name === "Mestre em Arma") && !preview && String(choice || "").trim()) {
       var group = weaponGroup(choice);
       if (!group) result.unsupported.push("arma não consta do catálogo básico; confira armas naturais ou especiais com o mestre");
       else if (weaponFocus && group !== "simples") {
         var proficiencyName = { marciais: "armas marciais", exoticas: "armas exoticas", fogo: "armas de fogo" }[group];
         var weaponProficiencies = (context.proficiencies || []).map(normalize);
-        if (weaponProficiencies.indexOf(proficiencyName) === -1 && weaponProficiencies.indexOf(normalize(choice)) === -1) {
+        var martialTwoHanded = ["katana", "espada bastarda"].indexOf(normalize(choice)) !== -1
+          && weaponProficiencies.indexOf("armas marciais") !== -1;
+        if (weaponProficiencies.indexOf(proficiencyName) === -1 && weaponProficiencies.indexOf(normalize(choice)) === -1 && !martialTwoHanded) {
           result.missing.push("proficiência com " + choice);
         }
       }
       result.valid = result.missing.length === 0 && result.unsupported.length === 0;
     }
-    if (power.name === "Golpe Pessoal" && !preview && String(choice || "").trim()) {
-      result.unsupported.push("construção e efeitos do Golpe Pessoal exigem conferência com o mestre");
+    if (power.name === "Mestre em Arma" && !preview && String(choice || "").trim()
+      && !acquired.some(function (entry) {
+        return typeof entry !== "string" && normalize(entry.name) === normalize("Especialização em Arma")
+          && normalize(entry.choice) === normalize(choice);
+      })) {
+      result.missing.push("Especialização em Arma com a arma escolhida");
       result.valid = false;
+    }
+    if (power.name === "Golpe Pessoal" && !preview) {
+      var strike = strikeStatus(context.personalStrike);
+      result.missing = result.missing.concat(strike.missing);
+      result.unsupported = result.unsupported.concat(strike.unsupported);
+      result.valid = result.missing.length === 0 && result.unsupported.length === 0;
     }
     if (power.name === "Proficiência" && !preview && String(choice || "").trim()) {
       var proficiency = normalize(choice);
@@ -464,8 +594,9 @@ var T20Rules = (function () {
       result.valid = result.missing.length === 0 && result.unsupported.length === 0;
     }
     if ((power.name === "Foco em Perícia" || power.name === "Treinamento em Perícia") && !preview && String(choice || "").trim()) {
-      var skill = skillsByName[normalize(choice)];
+      var skill = skillId(choice);
       if (!skill) result.missing.push("perícia desconhecida");
+      else if (skill === "oficio") result.unsupported.push("Ofício exige uma especialidade; a ficha ainda não valida essa escolha");
       else if (power.name === "Foco em Perícia" && (skill === "luta" || skill === "pontaria")) result.missing.push("Foco em Perícia não se aplica a Luta ou Pontaria");
       else if (power.name === "Foco em Perícia" && context.trained.indexOf(skill) === -1) result.missing.push("treinamento na perícia escolhida");
       else if (power.name === "Treinamento em Perícia" && context.trained.indexOf(skill) !== -1) result.missing.push("perícia já treinada");
@@ -482,6 +613,20 @@ var T20Rules = (function () {
       if (normalize(name) !== normalize(power.name)) return false;
       if (!repeatable) return true;
       if (preview) return false;
+      if (power.name === "Aumento de Atributo") {
+        return typeof entry === "string" || !entry.level || !attributeId(previousChoice)
+          || (attributeId(previousChoice) === attributeId(choice) && levelTier(entry.level) === levelTier(context.nivel));
+      }
+      if (isSpellLearningPower(power.name)) {
+        var oldSpells = spellChoices(previousChoice), newSpells = spellChoices(choice);
+        return oldSpells.length !== 2 || newSpells.some(function (spell) {
+          return oldSpells.some(function (old) { return normalize(old) === normalize(spell); });
+        });
+      }
+      if (power.name === "Golpe Pessoal") {
+        return typeof entry === "string" || !entry.strikeSignature
+          || entry.strikeSignature === strikeStatus(context.personalStrike).signature;
+      }
       return !previousChoice || normalize(previousChoice) === normalize(choice);
     })) {
       result.missing.push(repeatable ? "escolha repetida ou anterior sem detalhe; confira a escolha anterior" : "poder já escolhido");
@@ -494,6 +639,7 @@ var T20Rules = (function () {
     attributePoints: attributePoints,
     canAdjustAttribute: canAdjustAttribute,
     originPlan: originPlan,
+    skillId: skillId,
     externalPowerPlan: externalPowerPlan,
     tormentaNames: tormentaNames,
     tormentaPenalty: tormentaPenalty,
@@ -501,6 +647,13 @@ var T20Rules = (function () {
     tormentaSummary: tormentaSummary,
     powerChoiceStatus: powerChoiceStatus,
     repeatablePowers: repeatablePowers,
+    specialtyPowers: specialtyPowers,
+    attributeId: attributeId,
+    levelTier: levelTier,
+    isSpellLearningPower: isSpellLearningPower,
+    spellChoices: spellChoices,
+    strikeEffects: strikeEffects,
+    strikeStatus: strikeStatus,
     classFeatures: classFeatures,
     classPowerSlots: classPowerSlots,
     applyClassEffects: applyClassEffects,

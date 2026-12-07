@@ -2,6 +2,7 @@
   "use strict";
   var key = "beastheim-ficha-v2", legacyKey = "beastheim-ficha-v1";
   var reviewAttributes = false;
+  var activeIncreases = {}, activePowerSkills = [];
   var attributes = [["for", "Força"], ["des", "Destreza"], ["con", "Constituição"], ["int", "Inteligência"], ["sab", "Sabedoria"], ["car", "Carisma"]];
   var attrs = document.getElementById("attributes");
   var attributeControls = [];
@@ -79,6 +80,26 @@
     var detailLabel = document.createElement("label"); detailLabel.hidden = true; detailLabel.textContent = "Escolha para este poder";
     var detailInput = document.createElement("input"); detailInput.type = "text"; detailInput.maxLength = 100;
     detailInput.dataset.field = "poder_detalhe_" + powerIndex; detailLabel.appendChild(detailInput);
+    var spellConfirmation = document.createElement("label"); spellConfirmation.hidden = true; spellConfirmation.className = "spell-confirmation";
+    spellConfirmation.textContent = "Confirmei com o mestre as magias, suas escolas e círculos no nível da escolha";
+    var spellConfirmInput = document.createElement("input"); spellConfirmInput.type = "checkbox";
+    spellConfirmInput.dataset.field = "magias_poder_" + powerIndex + "_confirmado"; spellConfirmation.appendChild(spellConfirmInput);
+    var strikeBuilder = document.createElement("details"); strikeBuilder.className = "strike-builder"; strikeBuilder.hidden = true;
+    var strikeSummary = document.createElement("summary"); strikeSummary.textContent = "Construir Golpe Pessoal"; strikeBuilder.appendChild(strikeSummary);
+    var weaponLabel = document.createElement("label"); weaponLabel.textContent = "Arma específica";
+    var strikeWeapon = document.createElement("input"); strikeWeapon.dataset.field = "golpe_" + powerIndex + "_arma";
+    weaponLabel.appendChild(strikeWeapon); strikeBuilder.appendChild(weaponLabel);
+    var strikeGrid = document.createElement("div"); strikeGrid.className = "strike-effects";
+    T20Rules.strikeEffects.forEach(function (effect) {
+      var label = document.createElement("label"); label.textContent = effect.label + " (" + (effect.cost > 0 ? "+" : "") + effect.cost + " PM)";
+      var input = document.createElement("input"); input.type = "number"; input.min = "0";
+      if (!Object.prototype.hasOwnProperty.call(effect, "max") || effect.max !== null) input.max = String(effect.max || 1);
+      input.step = "1";
+      input.defaultValue = "0"; input.value = "0"; input.dataset.field = "golpe_" + powerIndex + "_" + effect.id;
+      label.appendChild(input); strikeGrid.appendChild(label);
+    });
+    strikeBuilder.appendChild(strikeGrid);
+    var strikeCost = document.createElement("p"); strikeCost.className = "rule-status"; strikeBuilder.appendChild(strikeCost);
     var history = document.createElement("details"); history.className = "power-history no-print";
     var summary = document.createElement("summary"); summary.textContent = "Histórico no " + (powerIndex + 1) + "º nível"; history.appendChild(summary);
     attributes.forEach(function (item) {
@@ -94,8 +115,8 @@
     var historyLabel = document.createElement("label"); historyLabel.textContent = "Histórico conferido";
     var historyCheck = document.createElement("input"); historyCheck.type = "checkbox"; historyCheck.dataset.field = "historico_" + powerIndex + "_confirmado";
     historyLabel.appendChild(historyCheck); history.appendChild(historyLabel);
-    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); powerRow.appendChild(detailLabel); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
-    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, detail: detailLabel, index: powerIndex });
+    powerRow.appendChild(powerLabel); powerRow.appendChild(powerState); powerRow.appendChild(detailLabel); powerRow.appendChild(spellConfirmation); powerRow.appendChild(strikeBuilder); powerRow.appendChild(history); classPowerContainer.appendChild(powerRow);
+    classPowerRows.push({ row: powerRow, select: powerSelect, state: powerState, detail: detailLabel, spellConfirmation: spellConfirmation, strikeBuilder: strikeBuilder, strikeCost: strikeCost, index: powerIndex });
   }
   var weapons = document.getElementById("weapons");
   for (var i = 1; i <= 4; i++) {
@@ -212,6 +233,7 @@
     var level = Math.max(1, Math.min(20, Math.floor(Number(v.nivel) || 1)));
     var allowed = T20Rules.classPowerSlots(v.classe, level);
     var classOptions = (T20_DATA.classPowers[v.classe] || []).slice();
+    if (T20_DATA.classes[v.classe]) classOptions.push({ name: "Aumento de Atributo", requirements: "" });
     var generalOptions = (T20_DATA.generalCombat || []).concat(T20_DATA.generalDestiny || [], T20_DATA.generalMagic || [], T20_DATA.generalTormenta || []);
     var featureData = T20_DATA.classFeatures.find(function (item) { return item.class === v.classe; });
     var automaticFeatures = new Set(featureData ? featureData.features.map(function (feature) { return feature.nome; }) : []);
@@ -261,6 +283,10 @@
           var name = typeof old === "string" ? old : old.name;
           var detail = typeof old === "string" ? "" : old.choice;
           if (T20Rules.normalize(name) !== T20Rules.normalize(entry.name)) return false;
+          if (entry.name === "Aumento de Atributo") {
+            return typeof old === "string" || !old.level || !T20Rules.attributeId(detail)
+              || (T20Rules.attributeId(detail) === T20Rules.attributeId(entry.choice) && T20Rules.levelTier(old.level) === T20Rules.levelTier(entry.level));
+          }
           return !T20Rules.repeatablePowers[entry.name] || !detail || T20Rules.normalize(detail) === T20Rules.normalize(entry.choice);
         });
         var tormenta = T20_DATA.generalTormenta.find(function (power) { return power.name === entry.name; });
@@ -268,6 +294,16 @@
         var priorCount = T20Rules.tormentaNames(previous).length;
         var requiredPower = tormenta && tormenta.requirements;
         if (duplicate) external.reasons.push("Linha " + entry.line + ": poder ou escolha já obtido.");
+        else if (T20Rules.isSpellLearningPower(entry.name) && acquiredPowers().some(function (power) {
+          return typeof power !== "string" && T20Rules.isSpellLearningPower(power.name)
+            && T20Rules.spellChoices(power.choice).some(function (old) {
+              return T20Rules.spellChoices(entry.choice).some(function (spell) { return T20Rules.normalize(old) === T20Rules.normalize(spell); });
+            });
+        })) external.reasons.push("Linha " + entry.line + ": uma magia já foi escolhida em outro poder.");
+        else if (entry.name === "Mestre em Arma" && !acquiredPowers().some(function (power) {
+          return typeof power !== "string" && T20Rules.normalize(power.name) === T20Rules.normalize("Especialização em Arma")
+            && T20Rules.normalize(power.choice) === T20Rules.normalize(entry.choice);
+        })) external.reasons.push("Linha " + entry.line + ": falta Especialização em Arma com a arma escolhida.");
         else if (tormenta && ((tormenta.tormentaMin || 0) > priorCount || (requiredPower && previous.indexOf(requiredPower) === -1))) {
           external.reasons.push("Linha " + entry.line + ": faltam poderes anteriores da Tormenta ou o poder exigido.");
         } else externalValid.push(entry);
@@ -311,21 +347,29 @@
       }
       var historicalSkills = [];
       entries("treinos").forEach(function (name) {
-        var skill = Beast.skills.find(function (item) {
-          return T20Rules.normalize(item[1]) === T20Rules.normalize(name) || item[0] === T20Rules.normalize(name);
-        });
-        if (skill) historicalSkills.push(skill[0]);
+        var id = T20Rules.skillId(name);
+        if (id) historicalSkills.push(id);
         else historyMissing.push("perícia desconhecida: " + name);
       });
       var historyComplete = confirmed && historyMissing.length === 0;
+      var learnedSpells = acquiredPowers().reduce(function (spells, power) {
+        return typeof power !== "string" && T20Rules.isSpellLearningPower(power.name)
+          ? spells.concat(T20Rules.spellChoices(power.choice)) : spells;
+      }, []);
       var context = {
         classe: v.classe, nivel: choiceLevel, attributes: historyComplete ? historicalAttributes : attributes,
-        trained: historyComplete ? historicalSkills : plan.selected,
+        trained: historyComplete ? historicalSkills : plan.selected.concat(
+          plan.selected.indexOf("oficio") !== -1 && v.oficio_nome ? [T20Rules.skillId("Ofício (" + v.oficio_nome + ")")] : []),
         proficiencies: historyComplete ? entries("proficiencias") : (T20_DATA.classes[v.classe] || {}).proficiencies || [],
-        patrono: v.patrono, powers: acquiredPowers().map(function (item) { return typeof item === "string" ? item : item.name; }).concat(historyComplete ? entries("magias") : knownSpells), features: features,
-        spells: historyComplete ? entries("magias") : knownSpells,
+        patrono: v.patrono, powers: acquiredPowers().map(function (item) { return typeof item === "string" ? item : item.name; }).concat(historyComplete ? entries("magias") : knownSpells, learnedSpells), features: features,
+        spells: (historyComplete ? entries("magias") : knownSpells).concat(learnedSpells),
+        spellChoiceConfirmed: v["magias_poder_" + entry.index + "_confirmado"] === true,
         tormentaCount: T20Rules.tormentaNames(acquiredPowers()).length
       };
+      context.personalStrike = { arma: v["golpe_" + entry.index + "_arma"] };
+      T20Rules.strikeEffects.forEach(function (effect) {
+        context.personalStrike[effect.id] = v["golpe_" + entry.index + "_" + effect.id];
+      });
       var acquired = acquiredPowers();
       options.forEach(function (power) {
         var status = T20Rules.powerChoiceStatus(power, context, acquired, "", true);
@@ -341,7 +385,16 @@
       document.getElementById("external-power-status").textContent = external.reasons.join(" ");
       document.getElementById("external-power-status").classList.toggle("invalid", external.reasons.length > 0);
       var selectedPower = options.find(function (power) { return power.name === selected; });
-      entry.detail.hidden = !selectedPower || !T20Rules.repeatablePowers[selectedPower.name];
+      entry.detail.hidden = !selectedPower || !T20Rules.specialtyPowers[selectedPower.name];
+      entry.spellConfirmation.hidden = !T20Rules.isSpellLearningPower(selected);
+      if (T20Rules.isSpellLearningPower(selected)) entry.detail.firstChild.textContent = "Duas magias diferentes, separadas por ponto e vírgula";
+      else entry.detail.firstChild.textContent = "Escolha para este poder";
+      entry.strikeBuilder.hidden = selected !== "Golpe Pessoal";
+      if (selected === "Golpe Pessoal") {
+        var strike = T20Rules.strikeStatus(context.personalStrike);
+        entry.strikeCost.textContent = (Number(context.personalStrike.conjurador) ? "Custo parcial (sem a magia): " : "Custo: ") + strike.cost + " PM" + (strike.cost > level ? " — acima do limite de PM por ação para o nível atual." : ".")
+          + " Conjurador ainda exige validação da magia. Refaça a construção ao subir de nível, quando desejar.";
+      }
       if (selected && !selectedPower) {
         var missingOption = document.createElement("option"); missingOption.value = selected; missingOption.textContent = selected + " — incompatível com a classe"; missingOption.disabled = true; entry.select.appendChild(missingOption);
       }
@@ -358,7 +411,7 @@
         } else {
           var selectedDetail = v["poder_detalhe_" + entry.index];
           var selectedStatus = T20Rules.powerChoiceStatus(selectedPower, context, acquired, selectedDetail, false);
-          if ((selectedPower.requirements || ["Proficiência", "Foco em Perícia", "Treinamento em Perícia"].indexOf(selectedPower.name) !== -1) && !historyComplete) {
+          if ((selectedPower.requirements || T20Rules.isSpellLearningPower(selectedPower.name) || ["Proficiência", "Foco em Perícia", "Treinamento em Perícia"].indexOf(selectedPower.name) !== -1) && !historyComplete) {
             selectedStatus.valid = false;
             selectedStatus.unsupported.push(confirmed && historyMissing.length
               ? "histórico incompleto: " + historyMissing.join(", ")
@@ -372,10 +425,17 @@
             invalidCount++;
           } else {
             entry.state.textContent = historyComplete ? "Requisitos conferidos no histórico informado." : "Requisitos de nível e poderes anteriores atendidos.";
-            if (T20Rules.repeatablePowers[selectedPower.name]) entry.state.textContent += " Confira a escolha específica e seus efeitos manualmente.";
+            if (["Treinamento em Perícia", "Aumento de Atributo"].indexOf(selectedPower.name) !== -1) entry.state.textContent += " Efeito aplicado automaticamente.";
+            else if (T20Rules.specialtyPowers[selectedPower.name]) entry.state.textContent += " Confira os efeitos e condições de uso com o mestre.";
+            if (selectedPower.name === "Foco em Arma" && ["katana", "espada bastarda"].indexOf(T20Rules.normalize(selectedDetail)) !== -1
+              && context.proficiencies.map(T20Rules.normalize).indexOf("armas exoticas") === -1
+              && context.proficiencies.map(T20Rules.normalize).indexOf(T20Rules.normalize(selectedDetail)) === -1) {
+              entry.state.textContent += " Com proficiência marcial, use esta arma com duas mãos.";
+            }
             entry.state.className = "power-state valid";
             validPowers.push(selected);
-            validChoices.push({ name: selected, choice: selectedDetail });
+            validChoices.push({ name: selected, choice: selectedDetail, level: choiceLevel,
+              strikeSignature: selected === "Golpe Pessoal" ? T20Rules.strikeStatus(context.personalStrike).signature : "" });
           }
         }
       } else {
@@ -440,9 +500,35 @@
     var powerPlan = updateClassPowerChoices(currentValues, result, training);
     var validPowers = powerPlan.classPowers;
     var effectPowers = validPowers.concat(powerPlan.externalPowers.map(function (power) { return power.name; }));
+    var powerSkills = powerPlan.allPowers.filter(function (power) {
+      return typeof power !== "string" && power.name === "Treinamento em Perícia";
+    }).map(function (power) { return T20Rules.skillId(power.choice); }).filter(Boolean);
+    var increases = {};
+    powerPlan.allPowers.forEach(function (power) {
+      if (typeof power === "string" || power.name !== "Aumento de Atributo") return;
+      var id = T20Rules.attributeId(power.choice);
+      if (id) increases[id] = (increases[id] || 0) + 1;
+    });
+    activeIncreases = increases;
+    activePowerSkills = powerSkills;
+    function withIncreases(values) {
+      var adjusted = Object.assign({}, values);
+      Object.keys(increases).forEach(function (id) { adjusted[id] = String((Number(values[id]) || 0) + increases[id]); });
+      return adjusted;
+    }
+    training = T20Rules.trainingPlan(withIncreases(currentValues), powerSkills);
+    syncFixedSkillCheckboxes(training);
+    currentValues = values();
+    training = T20Rules.trainingPlan(withIncreases(currentValues), powerSkills);
     var penalty = T20Rules.tormentaPenalty(powerPlan.allPowers);
-    var adjustedValues = Object.assign({}, currentValues, { car: String((Number(currentValues.car) || 0) - penalty) });
+    var adjustedValues = withIncreases(currentValues);
+    adjustedValues.car = String((Number(adjustedValues.car) || 0) - penalty);
     result = Beast.calculate(adjustedValues, BEAST_DATA);
+    document.getElementById("attribute-powers-status").textContent = Object.keys(increases).length
+      ? "Aumentos de atributo aplicados: " + Object.keys(increases).map(function (id) {
+        return id.toUpperCase() + " +" + increases[id];
+      }).join(", ") + ". Não os repita na base."
+      : "";
     result.habilidades_classe_auto = T20Rules.classFeatures(currentValues.classe, level).join("\n");
     var tormentaCount = T20Rules.tormentaNames(powerPlan.allPowers).length;
     document.getElementById("tormenta-status").textContent = tormentaCount
@@ -467,6 +553,21 @@
       : "";
     result = T20Rules.applyClassEffects(currentValues, result, effectPowers);
     result = T20Rules.applyTormentaEffects(currentValues, result, powerPlan.allPowers);
+    document.getElementById("power-spells").textContent = powerPlan.allPowers.reduce(function (spells, power) {
+      return typeof power !== "string" && T20Rules.isSpellLearningPower(power.name)
+        ? spells.concat(T20Rules.spellChoices(power.choice)) : spells;
+    }, []).join(" · ");
+    var craftPowers = powerPlan.allPowers.filter(function (power) {
+      return typeof power !== "string" && power.name === "Treinamento em Perícia"
+        && T20Rules.skillId(power.choice).indexOf("oficio:") === 0;
+    });
+    document.getElementById("power-crafts").textContent = craftPowers.map(function (power) {
+      var skill = T20Rules.skillId(power.choice);
+      if (currentValues.oficio_nome && skill === T20Rules.skillId("Ofício (" + currentValues.oficio_nome + ")")) return "";
+      var trainedBonus = level < 7 ? 2 : level < 15 ? 4 : 6;
+      var total = result.oficio_total - (Number(currentValues.oficio_outros) || 0) + (currentValues.oficio_treino ? 0 : trainedBonus);
+      return power.choice + ": " + total + " (sem outros modificadores específicos).";
+    }).filter(Boolean).join("\n");
     var trainingStatus = document.getElementById("training-status");
     var classRule = T20_DATA.classes[currentValues.classe];
     document.getElementById("class-training-count").textContent = classRule ? " · " + training.manualCount + "/" + training.allowedManual + " escolhas livres; " + training.otherSelections.length + "/" + training.allowedOther + " fora da classe" : "";
@@ -597,7 +698,10 @@
     if (!validNumbers()) return;
     if (event.target.type === "checkbox" && /_treino$/.test(event.target.dataset.field) && event.target.checked) {
       var selectedTraining = values();
-      var plan = T20Rules.trainingPlan(selectedTraining);
+      Object.keys(activeIncreases).forEach(function (id) {
+        selectedTraining[id] = String((Number(selectedTraining[id]) || 0) + activeIncreases[id]);
+      });
+      var plan = T20Rules.trainingPlan(selectedTraining, activePowerSkills);
       if (plan.manualCount > plan.allowedManual || plan.otherSelections.length > plan.allowedOther) {
         event.target.checked = false;
         refresh();
