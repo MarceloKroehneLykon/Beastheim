@@ -33,7 +33,12 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18p
   min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: 8px;
   background: linear-gradient(140deg, #292825, #1b1d1c 58%); box-shadow: 0 14px 35px #0005;
 }
-.intro-panel, .core-panel, .faith-panel, .skills-panel { grid-column: 1 / -1; }
+.intro-panel, .core-panel, .faith-panel, .skills-panel, .spells-panel { grid-column: 1 / -1; }
+.choice-card, #spell-card { margin: 14px 0; padding: 16px; border: 1px solid #62533d; border-radius: 6px; background: #1b1d1b; }
+.choice-card h3 { margin: 0; color: #f4dfb9; font: 700 15px Arial, sans-serif; }
+.choice-card .hint { margin: 8px 0; }
+.spell-controls, .spell-circles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.spell-circles textarea { min-height: 120px; }
 .section-title { display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid #594d3b; margin-bottom: 17px; padding-bottom: 12px; }
 .section-title > span { color: var(--gold); border: 1px solid #7e6646; border-radius: 50%; min-width: 32px; height: 32px; display: grid; place-items: center; font: 700 11px Arial, sans-serif; }
 .section-title h2 { color: #f4e7d0; font-size: 23px; font-weight: normal; letter-spacing: .02em; margin: 0; line-height: 1.2; }
@@ -178,6 +183,8 @@ footer span { display: block; color: var(--muted); font-weight: normal; margin-t
   .load-cards > div { background: white; border-color: #777; }
   .load-cards span, .load-cards strong, .load-cards > p { color: #111; }
   .inventory-heading button { display: none; }
+  .choice-card, #spell-card { background: white; border-color: #777; }
+  .choice-card h3 { color: #111; }
 }
 .tormenta-effects { white-space: pre-line; }
 .strike-builder { margin: .5rem 0; }

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Ficha de Personagem | Beastheim</title>
-  <link rel="stylesheet" href="estilo.css?v=correcoes-2">
+  <link rel="stylesheet" href="estilo.css?v=magias-1">
   <script defer src="dados.js?v=correcoes-2"></script>
   <script defer src="regras_t20_dados.js?v=correcoes-2"></script>
   <script defer src="regras.js?v=maldicoes-1"></script>
-  <script defer src="regras_t20.js?v=correcoes-2"></script>
-  <script defer src="ficha.js?v=maldicoes-1"></script>
+  <script defer src="regras_t20.js?v=magias-1"></script>
+  <script defer src="ficha.js?v=magias-1"></script>
 </head>
 <body>
 <div class="page">
@@ -122,6 +122,13 @@
     </section>
     <section class="panel skills-panel"><div class="section-title"><span>04</span><div><h2>Perícias &amp; resistências</h2></div></div>
       <p class="hint">Total = metade do nível + atributo + treino + outros + penalidade aplicável. † apenas treinada · * penalidade de armadura. Informe a especialidade principal no campo Ofício 1; outras especialidades de origem ou poderes aparecem abaixo sem modificadores específicos.</p>
+      <div class="choice-card" aria-labelledby="skill-options-title">
+        <h3 id="skill-options-title">Escolhas de perícias</h3>
+        <p id="skill-options-class" class="hint"></p>
+        <p id="skill-options-list" class="hint"></p>
+        <p id="skill-options-origin" class="hint"></p>
+        <p class="hint">Marque os treinamentos livres na tabela abaixo. Inteligência e treinamentos extras permitem escolhas fora da lista da classe; benefícios de origem são escolhidos em “Mais detalhes de identidade e reino”.</p>
+      </div>
       <div class="training-controls">
         <div id="class-skill-choices"></div>
         <label>Outros treinamentos extras não automatizados<input data-field="treinos_extra" type="number" min="0" max="20" step="1" value="0"></label>
@@ -184,10 +191,37 @@
       <div class="text-grid">
         <label>Anotações raciais / forma animal<textarea data-field="habilidades_raca" rows="6"></textarea></label>
         <label>Habilidades de classe e poderes<textarea data-field="habilidades_classe" rows="6"></textarea></label>
-        <label>Magias, CDs e recursos (uma magia por linha para requisitos)<textarea data-field="magias" rows="5"></textarea></label>
         <label>Obrigações e restrições<textarea data-field="obrigacoes" rows="5"></textarea></label>
       </div>
-      <p class="hint">Magias aprendidas por poderes: <span id="power-spells"></span></p>
+    </section>
+    <section class="panel spells-panel">
+      <div class="section-title"><span>✦</span><div><h2>Magias</h2><p>Repertório, dificuldade e custos de conjuração.</p></div></div>
+      <label id="other-magic-option">Magias de outra fonte
+        <select data-field="magias_outra_fonte"><option value="Não">Não</option><option value="Sim">Sim</option></select>
+      </label>
+      <div id="spell-card" hidden>
+        <div class="spell-controls">
+          <label id="spell-path-option" hidden>Referência de caminho do arcanista
+            <select data-field="magias_caminho"><option value="Mago">Mago</option><option value="Bruxo">Bruxo</option><option value="Feiticeiro">Feiticeiro</option></select>
+          </label>
+          <label>Atributo da CD
+            <select data-field="magias_atributo"><option value="">Padrão da classe / caminho</option><option value="for">Força</option><option value="des">Destreza</option><option value="con">Constituição</option><option value="int">Inteligência</option><option value="sab">Sabedoria</option><option value="car">Carisma</option></select>
+          </label>
+          <label>CD de magias<input data-output="magias_cd" readonly></label>
+        </div>
+        <p id="spell-cd-status" class="hint" aria-live="polite"></p>
+        <p id="spell-path-status" class="hint" hidden>Esta referência altera apenas o padrão da CD. A ficha ainda automatiza as demais regras de arcanista como Mago; confira o caminho e seus efeitos com o mestre.</p>
+        <p class="hint">Custo base por lançamento, sem aprimoramentos ou modificadores. Registre uma magia por linha; confira acesso aos círculos, listas e escolas com o mestre.</p>
+        <div class="spell-circles">
+          <label>1º círculo · 1 PM<textarea data-field="magias_circulo_1" rows="4"></textarea></label>
+          <label>2º círculo · 3 PM<textarea data-field="magias_circulo_2" rows="4"></textarea></label>
+          <label>3º círculo · 6 PM<textarea data-field="magias_circulo_3" rows="4"></textarea></label>
+          <label>4º círculo · 10 PM<textarea data-field="magias_circulo_4" rows="4"></textarea></label>
+          <label>5º círculo · 15 PM<textarea data-field="magias_circulo_5" rows="4"></textarea></label>
+        </div>
+        <label>Magias e recursos anteriores / sem círculo informado<textarea data-field="magias" rows="5"></textarea></label>
+        <p class="hint">Magias aprendidas por poderes: <span id="power-spells"></span></p>
+      </div>
     </section>
     <section class="panel"><div class="section-title"><span>07</span><div><h2>Equipamento &amp; jornada</h2></div></div>
       <div class="inventory-heading"><p class="hint">Informe o peso em <strong>espaços</strong>, a unidade de carga de Tormenta20. A carga máxima sem sobrecarga é 10 + 2 por Força positiva (ou +1 por Força negativa); acima disso, a penalidade de armadura aumenta em −5 e o deslocamento diminui em 3 m. O limite absoluto é o dobro da carga máxima.</p>
