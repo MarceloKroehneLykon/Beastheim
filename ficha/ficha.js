@@ -2,6 +2,8 @@
   "use strict";
   var key = "beastheim-ficha-v2", legacyKey = "beastheim-ficha-v1";
   var reviewAttributes = false;
+  var creation = { ativa: true, etapa: 0 };
+  var creationSteps = Array.prototype.slice.call(document.querySelectorAll("[data-wizard-step]"));
   var activeIncreases = {}, activePowerSkills = [];
   var attributes = [["for", "Força"], ["des", "Destreza"], ["con", "Constituição"], ["int", "Inteligência"], ["sab", "Sabedoria"], ["car", "Carisma"]];
   var attrs = document.getElementById("attributes");
@@ -722,14 +724,43 @@
     try { localStorage.setItem(key, JSON.stringify(record())); status.textContent = "Salvo neste navegador"; }
     catch (err) { status.textContent = "Não foi possível salvar neste navegador. Exporte o personagem."; }
   }
-  function record() { return { versao: 2, valores: values(), revisarAtributos: reviewAttributes }; }
+  function record() { return { versao: 2, valores: values(), revisarAtributos: reviewAttributes, criacao: creation }; }
   function unpack(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Arquivo de personagem inválido.");
     if (Object.prototype.hasOwnProperty.call(data, "versao")) {
       if (data.versao !== 2 || typeof data.revisarAtributos !== "boolean") throw new Error("Versão de ficha inválida.");
-      return { values: data.valores, review: data.revisarAtributos };
+      if (Object.prototype.hasOwnProperty.call(data, "criacao") &&
+        (!data.criacao || typeof data.criacao.ativa !== "boolean" || !Number.isInteger(data.criacao.etapa)
+          || data.criacao.etapa < 0 || data.criacao.etapa >= creationSteps.length)) throw new Error("Etapa de criação inválida.");
+      return { values: data.valores, review: data.revisarAtributos, creation: data.criacao || { ativa: false, etapa: 0 } };
     }
-    return { values: data, review: true };
+    return { values: data, review: true, creation: { ativa: false, etapa: 0 } };
+  }
+  function renderCreation(focus) {
+    document.body.classList.toggle("creating", creation.ativa);
+    document.getElementById("wizard").hidden = !creation.ativa;
+    document.getElementById("wizard-toggle").textContent = creation.ativa ? "Ver ficha completa" : "Criação em etapas";
+    document.getElementById("wizard-progress").textContent = "Etapa " + (creation.etapa + 1) + " de " + creationSteps.length;
+    document.getElementById("wizard-previous").disabled = creation.etapa === 0;
+    document.getElementById("wizard-next").textContent = creation.etapa === creationSteps.length - 1 ? "Ver ficha completa" : "Próxima etapa";
+    creationSteps.forEach(function (button, index) {
+      if (index === creation.etapa) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("[data-creation-step]").forEach(function (panel) {
+      panel.classList.toggle("creation-current", Number(panel.dataset.creationStep) === creation.etapa);
+    });
+    if (creation.ativa && creation.etapa === 0) document.querySelector(".intro-panel details").open = true;
+    if (focus && creation.ativa) {
+      var heading = document.querySelector(".creation-current h2");
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+  }
+  function navigateCreation(step) {
+    creation.etapa = step;
+    renderCreation(true);
+    save();
   }
   function resetInputs() {
     visibleInventoryRows = 5;
@@ -789,10 +820,13 @@
     var parsed = unpack(data);
     apply(parsed.values);
     reviewAttributes = parsed.review;
+    creation = parsed.creation;
+    renderCreation(false);
     refresh();
   }
   try { var saved = localStorage.getItem(key) || localStorage.getItem(legacyKey); if (saved) load(JSON.parse(saved)); else refresh(); }
   catch (err) { status.textContent = "Não foi possível carregar a ficha salva: " + err.message; refresh(); }
+  renderCreation(false);
   function validNumbers() {
     var invalid = inputs.find(function (el) { return el.type === "number" && !el.validity.valid; });
     if (invalid) {
@@ -841,7 +875,29 @@
   document.getElementById("clear").addEventListener("click", function () {
     if (!window.confirm("Criar uma ficha nova? Os dados salvos neste navegador serão substituídos.")) return;
     resetInputs(); reviewAttributes = false;
+    creation = { ativa: true, etapa: 0 };
+    renderCreation(true);
     refresh(); save();
+  });
+  document.getElementById("wizard-toggle").addEventListener("click", function () {
+    creation.ativa = !creation.ativa;
+    renderCreation(creation.ativa);
+    save();
+  });
+  creationSteps.forEach(function (button, index) {
+    button.addEventListener("click", function () { navigateCreation(index); });
+  });
+  document.getElementById("wizard-previous").addEventListener("click", function () {
+    if (creation.etapa > 0) navigateCreation(creation.etapa - 1);
+  });
+  document.getElementById("wizard-next").addEventListener("click", function () {
+    if (creation.etapa < creationSteps.length - 1) navigateCreation(creation.etapa + 1);
+    else {
+      creation.ativa = false;
+      renderCreation(false);
+      document.getElementById("wizard-toggle").focus();
+      save();
+    }
   });
   document.getElementById("migration-confirm").addEventListener("click", function () { reviewAttributes = false; refresh(); save(); });
   document.getElementById("origin-legacy-confirm").addEventListener("click", function () {

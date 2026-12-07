@@ -24,11 +24,28 @@
     <button type="button" id="export">Exportar personagem</button>
     <label class="button" for="import">Importar personagem</label><input id="import" type="file" accept=".json,application/json">
     <button type="button" id="clear" class="secondary">Nova ficha</button>
+    <button type="button" id="wizard-toggle" class="secondary">Criação em etapas</button>
     <a href="Beastheim-Ficha-Editavel.pdf">Baixar PDF editável</a>
     <span id="save-status" role="status"></span>
   </div>
+  <nav id="wizard" class="wizard no-print" aria-label="Etapas de criação" hidden>
+    <div class="wizard-heading"><strong>Criação do personagem</strong><span id="wizard-progress" aria-live="polite"></span></div>
+    <div class="wizard-steps">
+      <button type="button" data-wizard-step="0">1. Identidade</button>
+      <button type="button" data-wizard-step="1">2. Atributos</button>
+      <button type="button" data-wizard-step="2">3. Perícias</button>
+      <button type="button" data-wizard-step="3">4. Poderes e combate</button>
+      <button type="button" data-wizard-step="4">5. Magias</button>
+      <button type="button" data-wizard-step="5">6. História e jornada</button>
+    </div>
+    <div class="wizard-actions">
+      <button type="button" id="wizard-previous">Anterior</button>
+      <button type="button" id="wizard-next">Próxima etapa</button>
+    </div>
+    <p class="hint">Você pode mudar de etapa a qualquer momento. A ficha completa continua disponível no botão acima.</p>
+  </nav>
   <main>
-    <section class="panel intro-panel"><div class="section-title"><span>01</span><div><h2>Seu personagem</h2><p>Escolha sua origem e comece a criar sua história.</p></div></div>
+    <section class="panel intro-panel" data-creation-step="0"><div class="section-title"><span>01</span><div><h2>Seu personagem</h2><p>Escolha sua origem e comece a criar sua história.</p></div></div>
       <div class="grid identity-primary">
         <label>Nome do personagem<input data-field="nome" maxlength="100"></label>
         <label>Raça / forma animal<select data-field="raca" id="raca"><option value="">Selecione</option></select></label>
@@ -58,7 +75,7 @@
         </label>
       </details>
     </section>
-    <section class="panel core-panel"><div class="section-title"><span>02</span><div><h2>Atributos &amp; sobrevivência</h2><p>Seu poder e seus recursos em um só lugar.</p></div></div>
+    <section class="panel core-panel" data-creation-step="1"><div class="section-title"><span>02</span><div><h2>Atributos &amp; sobrevivência</h2><p>Seu poder e seus recursos em um só lugar.</p></div></div>
       <div class="vital-cards">
         <div class="vital-card life"><span class="vital-title">Pontos de vida <b>PV</b></span><div class="vital-pair"><label>Atual<input data-field="pv_atual" type="number" placeholder="—"></label><span class="vital-divider">/</span><label>Máximo<input data-output="pv_max" readonly></label></div></div>
         <div class="vital-card mana"><span class="vital-title">Pontos de mana <b>PM</b></span><div class="vital-pair"><label>Atual<input data-field="pm_atual" type="number" placeholder="—"></label><span class="vital-divider">/</span><label>Máximo<input data-output="pm_max" readonly></label></div></div>
@@ -95,7 +112,7 @@
       </div>
       </details>
     </section>
-    <section class="panel faith-panel"><div class="section-title"><span>03</span><div><h2>Devoção &amp; forma animal</h2><p>Os dons e as consequências de sua fé.</p></div></div>
+    <section class="panel faith-panel" data-creation-step="0"><div class="section-title"><span>03</span><div><h2>Devoção &amp; forma animal</h2><p>Os dons e as consequências de sua fé.</p></div></div>
       <div class="divine">
         <label>Poder concedido<select data-field="poder" id="poder"><option value="">Selecione a deidade</option></select></label>
         <label id="poder2-opcao" hidden>Segundo poder concedido (Clérigo ou Paladino)<select data-field="poder2" id="poder2"><option value="">Selecione a deidade</option></select></label>
@@ -122,7 +139,7 @@
         <label>Estado / observações da punição<textarea data-field="punicao_nota" rows="2" placeholder="Registre gatilhos, efeitos ativos ou decisão da mesa"></textarea></label>
       </div>
     </section>
-    <section class="panel skills-panel"><div class="section-title"><span>04</span><div><h2>Perícias &amp; resistências</h2></div></div>
+    <section class="panel skills-panel" data-creation-step="2"><div class="section-title"><span>04</span><div><h2>Perícias &amp; resistências</h2></div></div>
       <p class="hint">Total = metade do nível + atributo + treino + outros + penalidade aplicável. † apenas treinada · * penalidade de armadura. Informe a especialidade principal no campo Ofício 1; outras especialidades de origem ou poderes aparecem abaixo sem modificadores específicos.</p>
       <div class="choice-card" aria-labelledby="skill-options-title">
         <h3 id="skill-options-title">Escolhas de perícias</h3>
@@ -141,11 +158,11 @@
       <div id="skills"></div>
       <label>Outras resistências / redução de dano<textarea data-field="resistencias" rows="3"></textarea></label>
     </section>
-    <section class="panel"><div class="section-title"><span>05</span><div><h2>Armas &amp; combate</h2></div></div>
+    <section class="panel" data-creation-step="3"><div class="section-title"><span>05</span><div><h2>Armas &amp; combate</h2></div></div>
       <p class="hint">Anote bônus finais, alcance, margem de ameaça e dano conforme sua arma e situação.</p>
       <div id="weapons"></div>
     </section>
-    <section class="panel"><div class="section-title"><span>06</span><div><h2>Herança &amp; poderes</h2></div></div>
+    <section class="panel" data-creation-step="3"><div class="section-title"><span>06</span><div><h2>Herança &amp; poderes</h2></div></div>
       <label>Poderes da forma animal · preenchidos pela raça
         <textarea id="poderes-raciais" data-output="poderes_raciais" readonly rows="4" placeholder="Escolha uma raça para consultar seus poderes."></textarea>
       </label>
@@ -196,7 +213,7 @@
         <label>Obrigações e restrições<textarea data-field="obrigacoes" rows="5"></textarea></label>
       </div>
     </section>
-    <section class="panel spells-panel">
+    <section class="panel spells-panel" data-creation-step="4">
       <div class="section-title"><span>✦</span><div><h2>Magias</h2><p>Repertório, dificuldade e custos de conjuração.</p></div></div>
       <label id="other-magic-option">Magias de outra fonte
         <select data-field="magias_outra_fonte"><option value="Não">Não</option><option value="Sim">Sim</option></select>
@@ -226,7 +243,7 @@
         <p class="hint">Magias aprendidas por poderes: <span id="power-spells"></span></p>
       </div>
     </section>
-    <section class="panel"><div class="section-title"><span>07</span><div><h2>Equipamento &amp; jornada</h2></div></div>
+    <section class="panel" data-creation-step="5"><div class="section-title"><span>07</span><div><h2>Equipamento &amp; jornada</h2></div></div>
       <div class="inventory-heading"><p class="hint">Informe o peso em <strong>espaços</strong>, a unidade de carga de Tormenta20. A carga máxima sem sobrecarga é 10 + 2 por Força positiva (ou +1 por Força negativa); acima disso, a penalidade de armadura aumenta em −5 e o deslocamento diminui em 3 m. O limite absoluto é o dobro da carga máxima.</p>
         <button type="button" id="add-item" class="secondary">Adicionar item</button></div>
       <div class="load-cards" aria-live="polite">
@@ -240,7 +257,7 @@
       <div class="text-grid campaign-notes"><label>Anotações de campanha<textarea data-field="notas" rows="8"></textarea></label></div>
       <div class="grid money"><label>Dinheiro / tesouros<input data-field="dinheiro"></label><label>Ofício 1 / especialidade<input data-field="oficio_nome"></label><label>Ofício 2 / especialidade<input data-field="oficio2_nome"></label></div>
     </section>
-    <section class="panel story-panel"><div class="section-title"><span>08</span><div><h2>História do personagem</h2><p>Conte o que move seu personagem e quem faz parte de sua história.</p></div></div>
+    <section class="panel story-panel" data-creation-step="5"><div class="section-title"><span>08</span><div><h2>História do personagem</h2><p>Conte o que move seu personagem e quem faz parte de sua história.</p></div></div>
       <label>Qual é a motivação para se aventurar?
         <textarea data-field="historia_motivacao" rows="4"></textarea>
       </label>

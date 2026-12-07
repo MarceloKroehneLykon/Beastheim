@@ -2,6 +2,8 @@
 
 Abra **[a ficha web](index.html)** no navegador, inclusive offline após baixar o repositório completo. Ela recalcula os valores ao editar, salva automaticamente neste navegador e oferece exportação/importação JSON. Faça backups pelo botão de exportação: limpar os dados do navegador pode apagar a ficha. Use **Imprimir / Salvar em PDF** para uma cópia com texto expandido.
 
+Fichas novas começam na **criação em etapas**: navegue pelas etapas na ordem desejada e termine em **Ver ficha completa**. O botão na barra superior alterna entre os dois modos sem apagar dados; a etapa e o modo também são salvos e exportados. Fichas anteriores abrem diretamente na visão completa. A impressão inclui toda a ficha, mesmo durante a criação.
+
 Na seção **História do personagem**, registre a motivação para se aventurar, as relações com um inimigo, uma pessoa neutra e um amigo, outras relações que desejar e a meta de vida. Esses campos são salvos e exportados junto com a ficha.
 
 O **[PDF preenchível](Beastheim-Ficha-Editavel.pdf)** contém campos AcroForm e cálculos em JavaScript. Use um leitor com suporte a JavaScript de formulário, como Adobe Acrobat Reader com JavaScript habilitado. Alguns leitores de navegador, celulares e visualizadores nativos não executam esses cálculos; nesses casos use a ficha web. O seletor de poder divino é filtrado pela divindade quando o JavaScript está ativo; sem ele, o PDF apresenta todos os poderes e a escolha deve ser conferida manualmente. A aparência e a impressão de campos longos podem variar entre leitores.

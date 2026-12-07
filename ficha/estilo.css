@@ -28,6 +28,18 @@ body {
 }
 .toolbar .secondary { background: transparent; color: var(--gold); }
 #save-status { color: var(--muted); font: 12px Arial, sans-serif; }
+.wizard { margin-bottom: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #1b1d1b; }
+.wizard-heading, .wizard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wizard-heading { color: #f4dfb9; font: 700 14px Arial, sans-serif; }
+.wizard-heading span { color: var(--muted); font-weight: normal; }
+.wizard-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.wizard button { border: 1px solid #a68b60; border-radius: 4px; background: #30291e; color: var(--ink); padding: 9px 12px; cursor: pointer; font: 700 12px Arial, sans-serif; }
+.wizard button[aria-current="step"] { background: #d3ab6b; color: #20170d; }
+.wizard button:disabled { opacity: .4; cursor: not-allowed; }
+.wizard .hint { margin: 10px 0 0; }
+@media screen {
+  .creating main > .panel:not(.creation-current) { display: none; }
+}
 main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .panel {
   min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: 8px;
